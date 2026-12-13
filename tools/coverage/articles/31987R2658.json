@@ -15,12 +15,13 @@
       "16",
       "17"
     ],
-    "covered": [],
-    "note": "Ordinary CN/TARIC codes (Art. 3(1)-(2)) and the annual CN (Art. 12(1)) are modelled. Additional codes (Art. 3(3)), electronic dissemination and laboratory coordination (Art. 12(2)-(3)) are outside scope. Annex I classification and duty rules do not count towards article coverage.",
-    "partly": [
-      "1",
+    "covered": [
       "3",
       "12"
+    ],
+    "note": "Ordinary CN/TARIC codes (Art. 3(1)-(2)) and the annual CN (Art. 12(1)) are modelled. Additional codes (Art. 3(3)), electronic dissemination and laboratory coordination (Art. 12(2)-(3)) are outside scope. Annex I classification and duty rules do not count towards article coverage.",
+    "partly": [
+      "1"
     ],
     "version": "01987R2658-20260101"
   }

@@ -8,13 +8,13 @@
    "other (mostly pre-Lisbon)": 1749
   },
   "modelled_by_kind": {
-   "delegated": 13,
-   "implementing": 24,
-   "other (mostly pre-Lisbon)": 21
+   "delegated": 14,
+   "implementing": 27,
+   "other (mostly pre-Lisbon)": 29
   },
-  "modelled": 58,
+  "modelled": 70,
   "modelled_by_status": {
-   "formalised": 30,
+   "formalised": 42,
    "partial": 28
   },
   "chapters": [
@@ -58,7 +58,7 @@
     "chapter": "05",
     "name": "Freedom of movement for workers and social policy",
     "total": 149,
-    "modelled": 2,
+    "modelled": 8,
     "delegated": 35,
     "implementing": 49,
     "other (mostly pre-Lisbon)": 65
@@ -76,7 +76,7 @@
     "chapter": "07",
     "name": "Transport policy",
     "total": 157,
-    "modelled": 2,
+    "modelled": 3,
     "delegated": 31,
     "implementing": 77,
     "other (mostly pre-Lisbon)": 49
@@ -130,7 +130,7 @@
     "chapter": "13",
     "name": "Industrial policy and internal market",
     "total": 722,
-    "modelled": 2,
+    "modelled": 6,
     "delegated": 67,
     "implementing": 499,
     "other (mostly pre-Lisbon)": 156
@@ -148,7 +148,7 @@
     "chapter": "15",
     "name": "Environment, consumers and health protection",
     "total": 1746,
-    "modelled": 12,
+    "modelled": 13,
     "delegated": 43,
     "implementing": 1630,
     "other (mostly pre-Lisbon)": 73
@@ -202,6 +202,16 @@
     "title": "Commission Directive 70/50/EEC of 22 December 1969 based on the provisions of Article 33 (7), on the abolition of measures which have an effect equivalent to quantitative restrictions on imports and are not covered by other provisions adopted in pursuance of the EEC Treaty"
    },
    {
+    "celex": "31992L0002",
+    "act": "Dir 92/2",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "13",
+    "status": "formalised",
+    "modules": "Food/QuickFrozenInspection",
+    "title": "Commission Directive 92/2/EEC of 13 January 1992 laying down the sampling procedure and the Community method of analysis for the official control of the temperatures of quick-frozen foods intended for human consumption"
+   },
+   {
     "celex": "32002L0077",
     "act": "Dir 2002/77",
     "by": "COM",
@@ -242,6 +252,16 @@
     "title": "Commission Regulation (EC) No 794/2004 of 21 April 2004 implementing Council Regulation (EC)No 659/1999 laying down detailed rules for the application of Article 93 of the EC Treaty"
    },
    {
+    "celex": "32005R0037",
+    "act": "Reg 37/2005",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "07",
+    "status": "formalised",
+    "modules": "Food/QuickFrozenMonitoring",
+    "title": "Commission Regulation (EC) No 37/2005 of 12 January 2005 on the monitoring of temperatures in the means of transport, warehousing and storage of quick-frozen foodstuffs intended for human consumptionText with EEA relevance"
+   },
+   {
     "celex": "32005R0378",
     "act": "Reg 378/2005",
     "by": "COM",
@@ -260,6 +280,26 @@
     "status": "partial",
     "modules": "Competition/TransparencyDirective",
     "title": "Commission Directive 2006/111/EC of 16 November 2006 on the transparency of financial relations between Member States and public undertakings as well as on financial transparency within certain undertakings (Codified version)   (Text with EEA relevance)"
+   },
+   {
+    "celex": "32006R2023",
+    "act": "Reg 2023/2006",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "15",
+    "status": "formalised",
+    "modules": "Food/ContactGMP",
+    "title": "Commission Regulation (EC) No 2023/2006 of 22 December 2006 on good manufacturing practice for materials and articles intended to come into contact with food   (Text with EEA relevance)"
+   },
+   {
+    "celex": "32007L0042",
+    "act": "Dir 2007/42",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "13",
+    "status": "formalised",
+    "modules": "Food/RegeneratedCelluloseFilm",
+    "title": "Commission Directive 2007/42/EC of 29 June 2007 relating to materials and articles made of regenerated cellulose film intended to come into contact with foodstuffs (Codified version) (Text with EEA relevance)"
    },
    {
     "celex": "32007R1322",
@@ -282,6 +322,26 @@
     "title": "Commission Directive 2008/63/EC of 20 June 2008 on competition in the markets in telecommunications terminal equipment (Codified version) (Text with EEA relevance)"
    },
    {
+    "celex": "32008R0010",
+    "act": "Reg 10/2008",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "05",
+    "status": "formalised",
+    "modules": "Statistics/ESSPROSClassifications",
+    "title": "Commission Regulation (EC) No 10/2008 of 8 January 2008 implementing Regulation (EC) No 458/2007 of the European Parliament and of the Council on the European system of integrated social protection statistics (ESSPROS) as regards the definitions, detailed classifications and updating of the rules for dissemination for the ESSPROS core system and the module on pension beneficiaries (Text with EEA relevance )"
+   },
+   {
+    "celex": "32009R0450",
+    "act": "Reg 450/2009",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "13",
+    "status": "formalised",
+    "modules": "Food/ActiveFoodContact",
+    "title": "Commission Regulation (EC) No 450/2009 of 29 May 2009 on active and intelligent materials and articles intended to come into contact with food (Text with EEA relevance)"
+   },
+   {
     "celex": "32010R0461",
     "act": "Reg 461/2010",
     "by": "COM",
@@ -290,6 +350,26 @@
     "status": "formalised",
     "modules": "Competition/BlockExemptions, MotorVehicleAgreements",
     "title": "Commission Regulation (EU) No 461/2010 of 27 May 2010 on the application of Article 101(3) of the Treaty on the Functioning of the European Union to categories of vertical agreements and concerted practices in the motor vehicle sector  (Text with EEA relevance)"
+   },
+   {
+    "celex": "32011R0110",
+    "act": "Reg 110/2011",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "05",
+    "status": "formalised",
+    "modules": "Statistics/ESSPROSNetBenefits",
+    "title": "Commission Regulation (EU) No 110/2011 of 8 February 2011 implementing Regulation (EC) No 458/2007 of the European Parliament and of the Council on the European system of integrated social protection statistics (ESSPROS) as regards the appropriate formats for the transmission of data, the results to be transmitted and the criteria for measuring quality for the ESSPROS module on net social protection benefits  Text with EEA relevance"
+   },
+   {
+    "celex": "32011R0263",
+    "act": "Reg 263/2011",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "05",
+    "status": "formalised",
+    "modules": "Statistics/ESSPROSNetBenefitsLaunch",
+    "title": "Commission Regulation (EU) No 263/2011 of 17 March 2011 implementing Regulation (EC) No 458/2007 of the European Parliament and of the Council on the European system of integrated social protection statistics (ESSPROS) as regards the launch of full data collection for the ESSPROS module on net social protection benefits  Text with EEA relevance"
    },
    {
     "celex": "32012R0965",
@@ -320,6 +400,16 @@
     "status": "partial",
     "modules": "Competition/AgriculturalDeMinimis",
     "title": "Commission Regulation (EU) No 1408/2013 of 18 December 2013 on the application of Articles 107 and 108 of the Treaty on the Functioning of the European Union to de minimis aid in the agriculture sector"
+   },
+   {
+    "celex": "32014R0643",
+    "act": "Reg 643/2014",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "05",
+    "status": "formalised",
+    "modules": "Finance/IORPPrudentialReporting",
+    "title": "Commission Implementing Regulation (EU) No 643/2014 of 16 June 2014 laying down implementing technical standards with regard to the reporting of national provisions of prudential nature relevant to the field of occupational pension schemes according to Directive 2003/41/EC of the European Parliament and of the Council  Text with EEA relevance"
    },
    {
     "celex": "32014R0651",
@@ -542,6 +632,16 @@
     "title": "Commission Implementing Regulation (EU) 2019/1842 of 31 October 2019 laying down rules for the application of Directive 2003/87/EC of the European Parliament and of the Council as regards further arrangements for the adjustments to free allocation of emission allowances due to activity level changes"
    },
    {
+    "celex": "32020R1668",
+    "act": "Reg 2020/1668",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "13",
+    "status": "formalised",
+    "modules": "InternalMarket/ICSMSNotifications",
+    "title": "Commission Implementing Regulation (EU) 2020/1668 of 10 November 2020 specifying the details and functionalities of the information and communication system to be used for the purposes of Regulation (EU) 2019/515 of the European Parliament and of the Council on the mutual recognition of goods lawfully marketed in another Member State (Text with EEA relevance)"
+   },
+   {
     "celex": "32021R0447",
     "act": "Reg 2021/447",
     "by": "COM impl",
@@ -660,6 +760,26 @@
     "status": "formalised",
     "modules": "Competition/StateAidDeMinimis",
     "title": "Commission Regulation (EU) 2023/2832 of 13 December 2023 on the application of Articles 107 and 108 of the Treaty on the Functioning of the European Union to de minimis aid granted to undertakings providing services of general economic interest"
+   },
+   {
+    "celex": "32024R0203",
+    "act": "Reg 2024/203",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "05",
+    "status": "formalised",
+    "modules": "Social/EGFIrregularities",
+    "title": "Commission Implementing Regulation (EU) 2024/203 of 18 December 2023 setting out the format to be used for the reporting of irregularities concerning the European Globalisation Adjustment Fund for Displaced Workers (EGF) under Regulation (EU) 2021/691 of the European Parliament and of the Council"
+   },
+   {
+    "celex": "32024R0204",
+    "act": "Reg 2024/204",
+    "by": "COM del",
+    "kind": "delegated",
+    "chapter": "05",
+    "status": "formalised",
+    "modules": "Social/EGFIrregularities",
+    "title": "Commission Delegated Regulation (EU) 2024/204 of 18 December 2023 supplementing Regulation (EU) 2021/691 of the European Parliament and of the Council with specific provisions on the reporting of irregularities concerning the European Globalisation Adjustment Fund for Displaced Workers (EGF)"
    },
    {
     "celex": "32024R1673",
@@ -969,6 +1089,7 @@
     ],
     "36": [
      "EuLawLean/Culture/ReturnOfObjects.lean",
+     "EuLawLean/InternalMarket/GoodsRecognition.lean",
      "EuLawLean/InternalMarket/MEQR.lean",
      "EuLawLean/InternalMarket/MEQRTests.lean",
      "EuLawLean/Procurement/DefenceProcurement.lean"
@@ -1001,7 +1122,8 @@
      "EuLawLean/Nuclear/Safety.lean"
     ],
     "48": [
-     "EuLawLean/Social/FreeMovementWorkers.lean"
+     "EuLawLean/Social/FreeMovementWorkers.lean",
+     "EuLawLean/Social/OldPensionCoordination.lean"
     ],
     "49": [
      "EuLawLean/Company/SocietasEuropaea.lean",
@@ -1563,6 +1685,7 @@
     "EuLawLean/InternalMarket/ATEX.lean",
     "EuLawLean/InternalMarket/CriticalRawMaterials.lean",
     "EuLawLean/InternalMarket/Fertilisers.lean",
+    "EuLawLean/InternalMarket/GoodsRecognition.lean",
     "EuLawLean/InternalMarket/IMI.lean",
     "EuLawLean/InternalMarket/LawyersServices.lean",
     "EuLawLean/InternalMarket/MEQR.lean",
@@ -1612,6 +1735,7 @@
     "EuLawLean/Social/FreeMovementWorkers.lean",
     "EuLawLean/Social/GenderEquality.lean",
     "EuLawLean/Social/MinimumWages.lean",
+    "EuLawLean/Social/OldPensionCoordination.lean",
     "EuLawLean/Social/PartTimeWork.lean",
     "EuLawLean/Social/PensionProcedure.lean",
     "EuLawLean/Social/PensionProcedureTests.lean",
@@ -1954,22 +2078,27 @@
   }
  },
  "case_law": {
-  "distinct": 1137,
+  "distinct": 1143,
   "by_court": {
-   "Court of Justice": 1109,
+   "Court of Justice": 1115,
    "General Court": 26,
    "Civil Service Tribunal": 2
   },
-  "files": 638,
+  "files": 644,
   "cases": {
    "120/73": [
     "EuLawLean/Competition/StateAidProcedure.lean"
+   ],
+   "24/75": [
+    "EuLawLean/Social/OldPensionCoordination.lean"
    ],
    "21/76": [
     "EuLawLean/CivilJustice/Jurisdiction.lean",
     "EuLawLean/CivilJustice/Tests.lean"
    ],
    "64/77": [
+    "EuLawLean/Social/OldPensionCoordination.lean",
+    "EuLawLean/Social/OldPensionCoordinationTests.lean",
     "EuLawLean/Social/PensionCoordination.lean",
     "EuLawLean/Social/PensionCoordinationTests.lean"
    ],
@@ -1992,6 +2121,7 @@
     "EuLawLean/CivilJustice/LisPendens.lean"
    ],
    "22/81": [
+    "EuLawLean/Social/OldPensionCoordination.lean",
     "EuLawLean/Social/PensionCoordination.lean"
    ],
    "53/81": [
@@ -2023,6 +2153,13 @@
     "EuLawLean/InternalMarket/MEQR.lean",
     "EuLawLean/InternalMarket/MEQRTests.lean"
    ],
+   "300/84": [
+    "EuLawLean/Social/SelfEmployedExtension.lean",
+    "EuLawLean/Social/SelfEmployedExtensionTests.lean"
+   ],
+   "60/85": [
+    "EuLawLean/Social/SelfEmployedExtension.lean"
+   ],
    "71/85": [
     "EuLawLean/Social/EqualTreatmentSocialSecurity.lean",
     "EuLawLean/Social/EqualTreatmentSocialSecurityTests.lean"
@@ -2050,6 +2187,9 @@
    "109/88": [
     "EuLawLean/Social/GenderEquality.lean",
     "EuLawLean/Social/GenderEqualityTests.lean"
+   ],
+   "128/88": [
+    "EuLawLean/Social/SelfEmployedExtension.lean"
    ],
    "145/88": [
     "EuLawLean/InternalMarket/MEQR.lean",
@@ -2086,6 +2226,10 @@
    ],
    "C-428/92": [
     "EuLawLean/Social/CoordinationCooperation.lean"
+   ],
+   "C-51/93": [
+    "EuLawLean/Consumer/CrystalGlass.lean",
+    "EuLawLean/Consumer/CrystalGlassTests.lean"
    ],
    "C-68/93": [
     "EuLawLean/CivilJustice/Jurisdiction.lean",
@@ -3331,6 +3475,9 @@
    "C-281/11": [
     "EuLawLean/Environment/ContainedUse.lean",
     "EuLawLean/Environment/ContainedUseTests.lean"
+   ],
+   "C-282/11": [
+    "EuLawLean/Social/OldPensionCoordination.lean"
    ],
    "C-294/11": [
     "EuLawLean/Tax/VATAdmin.lean"
@@ -7176,6 +7323,12 @@
     "C-49/00",
     "C-5/00"
    ],
+   "EuLawLean/Social/OldPensionCoordination.lean": [
+    "22/81",
+    "24/75",
+    "64/77",
+    "C-282/11"
+   ],
    "EuLawLean/Social/WorkersFreeMovement.lean": [
     "C-401/15",
     "C-402/15",
@@ -7522,6 +7675,11 @@
     "C-253/08",
     "C-298/08",
     "C-96/19"
+   ],
+   "EuLawLean/Social/SelfEmployedExtension.lean": [
+    "128/88",
+    "300/84",
+    "60/85"
    ],
    "EuLawLean/Social/SicknessBenefitsTests.lean": [
     "C-243/19",
@@ -8369,6 +8527,12 @@
    "EuLawLean/Consumer/CPC.lean": [
     "C-510/23"
    ],
+   "EuLawLean/Consumer/CrystalGlass.lean": [
+    "C-51/93"
+   ],
+   "EuLawLean/Consumer/CrystalGlassTests.lean": [
+    "C-51/93"
+   ],
    "EuLawLean/Consumer/FootwearLabelling.lean": [
     "C-95/14"
    ],
@@ -8873,6 +9037,9 @@
    "EuLawLean/Social/MinimumWagesTests.lean": [
     "C-19/23"
    ],
+   "EuLawLean/Social/OldPensionCoordinationTests.lean": [
+    "64/77"
+   ],
    "EuLawLean/Social/PensionCoordinationTests.lean": [
     "64/77"
    ],
@@ -8884,6 +9051,9 @@
    ],
    "EuLawLean/Social/SeafarersWorkingTime.lean": [
     "C-410/03"
+   ],
+   "EuLawLean/Social/SelfEmployedExtensionTests.lean": [
+    "300/84"
    ],
    "EuLawLean/Social/WorkersFreeMovementTests.lean": [
     "C-401/15"
@@ -9027,6 +9197,8 @@
     "EuLawLean/CivilJustice/Tests.lean"
    ],
    "64/77": [
+    "EuLawLean/Social/OldPensionCoordination.lean",
+    "EuLawLean/Social/OldPensionCoordinationTests.lean",
     "EuLawLean/Social/PensionCoordination.lean",
     "EuLawLean/Social/PensionCoordinationTests.lean"
    ],
@@ -9042,6 +9214,10 @@
     "EuLawLean/CivilJustice/Jurisdiction.lean",
     "EuLawLean/CivilJustice/LisPendens.lean"
    ],
+   "22/81": [
+    "EuLawLean/Social/OldPensionCoordination.lean",
+    "EuLawLean/Social/PensionCoordination.lean"
+   ],
    "96/84": [
     "EuLawLean/InternalMarket/Prepackages.lean",
     "EuLawLean/InternalMarket/PrepackagesTests.lean"
@@ -9049,6 +9225,10 @@
    "103/84": [
     "EuLawLean/InternalMarket/MEQR.lean",
     "EuLawLean/InternalMarket/MEQRTests.lean"
+   ],
+   "300/84": [
+    "EuLawLean/Social/SelfEmployedExtension.lean",
+    "EuLawLean/Social/SelfEmployedExtensionTests.lean"
    ],
    "71/85": [
     "EuLawLean/Social/EqualTreatmentSocialSecurity.lean",
@@ -9077,6 +9257,10 @@
    "C-9/91": [
     "EuLawLean/Social/EqualTreatmentSocialSecurity.lean",
     "EuLawLean/Social/EqualTreatmentSocialSecurityTests.lean"
+   ],
+   "C-51/93": [
+    "EuLawLean/Consumer/CrystalGlass.lean",
+    "EuLawLean/Consumer/CrystalGlassTests.lean"
    ],
    "C-68/93": [
     "EuLawLean/CivilJustice/Jurisdiction.lean",
@@ -11202,16 +11386,22 @@
     "EuLawLean/Climate/NeutralityPlans.lean"
    ]
   },
-  "ecli_distinct": 74,
+  "ecli_distinct": 76,
   "ecli": {
    "ECLI:EU:C:1979:14": [
     "EuLawLean/Institutions/OfficialJournal.lean"
+   ],
+   "ECLI:EU:C:1979:42": [
+    "EuLawLean/InternalMarket/GoodsRecognition.lean"
    ],
    "ECLI:EU:C:1985:154": [
     "EuLawLean/InternalMarket/Prepackages.lean"
    ],
    "ECLI:EU:C:1990:1": [
     "EuLawLean/Institutions/OfficialJournal.lean"
+   ],
+   "ECLI:EU:C:1994:312": [
+    "EuLawLean/Consumer/CrystalGlass.lean"
    ],
    "ECLI:EU:C:1995:451": [
     "EuLawLean/Economy/Capital.lean"

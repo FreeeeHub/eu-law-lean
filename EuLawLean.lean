@@ -1879,3 +1879,5 @@ import EuLawLean.InternalMarket.GoodsRecognition
 import EuLawLean.InternalMarket.GoodsRecognitionTests
 import EuLawLean.InternalMarket.ICSMSNotifications
 import EuLawLean.InternalMarket.ICSMSNotificationsTests
+import EuLawLean.Social.GlobalisationFund
+import EuLawLean.Social.GlobalisationFundTests

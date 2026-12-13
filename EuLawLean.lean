@@ -588,6 +588,8 @@ import EuLawLean.Social.PlatformWork
 import EuLawLean.Social.PlatformWorkTests
 import EuLawLean.Social.UnemploymentFamilyProcedure
 import EuLawLean.Social.UnemploymentFamilyProcedureTests
+import EuLawLean.Social.OldUnemploymentFamilyProcedure
+import EuLawLean.Social.OldUnemploymentFamilyProcedureTests
 import EuLawLean.Social.PostingEnforcement
 import EuLawLean.Social.PostingEnforcementTests
 import EuLawLean.Social.TransferOfUndertakings

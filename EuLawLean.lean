@@ -1953,3 +1953,5 @@ import EuLawLean.Migration.AsylumProcedureDirective2005
 import EuLawLean.Migration.AsylumProcedureDirective2005Tests
 import EuLawLean.Finance.CreditServicers
 import EuLawLean.Finance.CreditServicersTests
+import EuLawLean.Migration.SchengenEvaluation
+import EuLawLean.Migration.SchengenEvaluationTests

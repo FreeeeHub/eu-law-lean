@@ -1901,3 +1901,5 @@ import EuLawLean.InternalMarket.MeasurementUnits
 import EuLawLean.InternalMarket.MeasurementUnitsTests
 import EuLawLean.Social.CouncilEquality
 import EuLawLean.Social.CouncilEqualityTests
+import EuLawLean.Citizenship.DisabilityCards
+import EuLawLean.Citizenship.DisabilityCardsTests

@@ -11,6 +11,13 @@ namespace EuLaw.Social.SicknessProcedureTests
 
 open EuLaw.Time EuLaw.Social.SocialSecurity EuLaw.Social.SicknessProcedure
 
+/-! ## Art. 22(1): information on benefits in kind abroad -/
+
+-- A person insured in Germany who receives care in Spain is entitled to the information; care in
+-- Germany itself is outside Art. 22(1).
+#guard art22_1InformationDue .ES .DE
+#guard !art22_1InformationDue .DE .DE
+
 /-! ## Art. 22(2): pension claimants -/
 
 -- A claimant who applied for a pension in Belgium only: Belgium may bear the cost, a Member State
@@ -217,6 +224,33 @@ def trip : TravelStay :=
 #guard refusalNotifiedTo == [.insuredPerson, .residenceInstitution]
 #guard ltcClaimAddressedTo == .competent
 
+-- Art. 27(4): a certificate forwarded in time does not dispense the employee from notifying the
+-- employer as national law requires; the employer may invite the employee to a return-to-work
+-- programme, the institution of residence may not.
+#guard !obligationsInOrder true false
+#guard mayCallForReturnToWork .employer
+#guard !mayCallForReturnToWork .localInstitution
+-- Art. 27(5), (6) and (10): an insured person of Belgium on holiday in Italy; the Belgian
+-- institution asks the Italian institution of the place of stay for a check and also sends its
+-- own doctor.
+#guard examinations .incapacity false true (some .doctor) ==
+  [.byLocalInstitution .placeOfStay, .byCompetentChoice .doctor]
+-- For incapacity for work a nurse chosen by the competent institution is not provided for; for
+-- long-term care (Art. 28(3)) any expert may be chosen.
+#guard examinations .incapacity true false (some .otherExpert) == []
+#guard examinations .longTermCare true true (some .otherExpert) ==
+  [.byLocalInstitution .placeOfResidence, .byCompetentChoice .otherExpert]
+#guard reportSentTo == .competent
+
+-- Art. 27(8) and Paletta I: an Italian certificate of 21 days of incapacity binds the German
+-- employer that pays continued wages, unless it had the worker examined by a doctor of its
+-- choice (who found 10 days) or a German court found abuse (Paletta II).
+def italianCertificate : IncapacityEvidence := { issuedIn := .IT, certifiedDays := 21 }
+#guard recognisedIncapacityDays italianCertificate == 21
+#guard recognisedIncapacityDays { italianCertificate with issuedIn := .DE } == 21
+#guard recognisedIncapacityDays { italianCertificate with ownExaminationDays := some 10 } == 10
+#guard recognisedIncapacityDays { italianCertificate with abuseFound := true } == 0
+
 /-! ## Art. 29: former frontier workers -/
 
 -- A retired frontier worker who worked in Luxembourg and is now covered by France returns to
@@ -245,6 +279,11 @@ def overDeducted : List PensionDeduction :=
 #guard allowedDeduction nineOne overDeducted == 182
 
 /-! ## Art. 31: overlapping long-term care benefits -/
+
+-- Art. 31(1), first sentence: a person receiving a long-term care allowance from Austria is
+-- informed of Art. 34 of the basic Regulation by the Austrian (competent) institution.
+#guard art34NoticeDue true == some .competent
+#guard art34NoticeDue false == none
 
 -- A long-term care cash benefit of 700 from the competent State; benefits in kind worth 250
 -- received in the State of residence. Reducing the cash by 250 keeps the total at 700.

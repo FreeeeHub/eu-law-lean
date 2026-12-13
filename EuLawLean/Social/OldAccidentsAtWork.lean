@@ -99,7 +99,8 @@ Operative parts read on CELLAR on 13 December 2026:
 * Joined Cases 173/78 and 174/78 Villano and Barion, 29 May 1979: Art. 61(5) in the 1971 text
   (whose content, as the Court restates it, is that of today's paragraph 5) does not require the
   competent institution to take into consideration accidents or diseases which occurred
-  subsequently under the legislation of another Member State. Later accidents are governed by Art. 61(6), under its two conditions.
+  subsequently under the legislation of another Member State. Later accidents are governed by
+  Art. 61(6), under its two conditions.
 * Case 28/85 Deghillage, 11 March 1986: a diagnosis that a person is suffering from an
   occupational disease must be recognised by the Member State which must pay the benefits under
   Art. 57(1), even if it was made in another Member State under its legislation (the operative

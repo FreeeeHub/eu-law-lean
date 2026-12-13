@@ -95,4 +95,24 @@ open EuLaw.Social.PeriodConversion
 #guard convertYearly .months .quarters [5, 7, 12] == 9
 #guard convertAggregate .months .quarters 24 == 8
 
+/-! ## Art. 13(1)(d): periods expressed in fractions -/
+
+-- 2.5 years communicated by an institution counting in years: 30 months for an institution
+-- counting in months; 10 quarters for one counting in quarters (fractions of years go into
+-- quarters where the scheme is based on quarters).
+#guard convertFractional .six .years .months ⟨2, 1, 2⟩ == some 30
+#guard convertFractional .six .years .quarters ⟨2, 1, 2⟩ == some 10
+-- A third of a year is 4 months, that is 4 * 26 / 6 = 17.3, so 18 weeks.
+#guard convertFractional .six .years .weeks ⟨0, 1, 3⟩ == some 18
+-- 10.5 months go into weeks: 10.5 * 26 / 6 = 45.5, so 46 weeks, then 46 / 13 = 3.5, so 4
+-- quarters.
+#guard convertFractional .six .months .quarters ⟨10, 1, 2⟩ == some 4
+-- 3.5 weeks go into 21 days of a six-day scheme, then 21 / 26 of a month, so one month.
+#guard convertFractional .six .weeks .months ⟨3, 1, 2⟩ == some 1
+-- 4/4 of a year is a whole year: 12 months, no fraction.
+#guard convertFractional .six .years .months ⟨0, 4, 4⟩ == some 12
+-- A fraction of a day (half a day) is not converted here; a zero denominator is no period.
+#guard convertFractional .five (.days .five) .weeks ⟨3, 1, 2⟩ == none
+#guard convertFractional .six .years .months ⟨1, 1, 0⟩ == none
+
 end EuLaw.Social.PeriodConversionTests

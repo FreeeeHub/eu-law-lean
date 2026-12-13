@@ -27,6 +27,9 @@ converts the periods communicated by the institution of another Member State int
    for each year.
 6. Art. 13(4): periods in days always come with the scheme (five, six or seven days): the type
    `PeriodUnit.days` carries it.
+7. Art. 13(1)(d): periods expressed in fractions (a fraction is two natural numbers): the
+   fraction is converted into the next smaller integer unit, fractions of years into months or,
+   in a scheme based on quarters, into quarters.
 
 Assumptions (also stated at each definition):
 * Between two schemes based on days, the table has no direct entry. The conversion uses the
@@ -38,10 +41,15 @@ Assumptions (also stated at each definition):
 * Art. 13(2), second subparagraph: the "maximum annual amount of periods" of each legislation is
   taken to be the maximum of the table (or 52 weeks, 12 months, four quarters, one year).
 * The hours column is recorded but schemes counting in hours are not converted.
+* Art. 13(1)(d): the next smaller unit of a quarter is the month, of a month the week, of a week
+  the day of a given scheme (the text names only the unit for years); "the scheme involved" is
+  the scheme of the converting institution; the whole period with its fraction ("those
+  figures") goes into the smaller unit, then into the target unit, each step rounded up.
 
-Not modelled: Art. 13(1)(d) (periods expressed in fractions, which need non-integer inputs) and
-the choice of the basis of the conversion in Art. 13(1)(a) (the period communicated by the
-institution of the Member State under whose legislation it was completed is the input).
+Not modelled: fractions of a day (the next smaller unit would be the hour of the table, and
+schemes counting in hours are not converted) and the choice of the basis of the conversion in
+Art. 13(1)(a) (the period communicated by the institution of the Member State under whose
+legislation it was completed is the input).
 -/
 
 namespace EuLaw.Social.PeriodConversion
@@ -285,5 +293,92 @@ theorem convertYearly_le (s t : PeriodUnit) (years : List Nat) :
     simp only [List.map_cons, total, List.length_cons, Nat.add_mul, Nat.one_mul]
     have := convertYear_le_max s t y
     omega
+
+/-! ## Periods expressed in fractions (Art. 13(1)(d)) -/
+
+/-- Art. 13(1)(d): a period expressed with a fraction: `whole` units and the fraction `num / den`
+    of one unit (for example 2.5 years is `⟨2, 1, 2⟩`). A fraction of `num ≥ den` adds
+    `num / den` whole units. -/
+structure FractionalPeriod where
+  whole : Nat
+  num : Nat
+  den : Nat
+  deriving DecidableEq, Repr
+
+/-- Art. 13(1)(d): the next smaller integer unit into which the fraction of a unit is converted.
+    The text fixes the case of years: months, or quarters where "the scheme involved is based on
+    quarters" (`quarterBased`). Assumption for the other units, following the units of point (c)
+    in decreasing order: a fraction of a quarter goes into months, of a month into weeks, of a
+    week into days of the day scheme `s` (point (b); the scheme is an input). The next smaller
+    unit of a day would be the hour of the table's first column; schemes counting in hours are
+    not converted in this module, so a fraction of a day gives `none`. -/
+def nextSmaller (quarterBased : Bool) (s : DayScheme) : PeriodUnit → Option PeriodUnit
+  | .years => some (if quarterBased then .quarters else .months)
+  | .quarters => some .months
+  | .months => some .weeks
+  | .weeks => some (.days s)
+  | .days _ => none
+
+/-- Art. 13(1)(d) and (e): the fraction `num / den` of one unit `u` expressed in the smaller unit
+    `v`, with the rules of points (b) and (c) (`rate`), rounded up to the next higher integer
+    unit (point (e)). -/
+def fractionIn (u v : PeriodUnit) (num den : Nat) : Nat :=
+  ceilDiv (num * (rate u v).1) (den * (rate u v).2)
+
+/-- Art. 13(1)(d): a fractional period of `source` converted into `target`. "Those figures",
+    the whole period expressed with its fraction, are converted into the next smaller integer
+    unit (rounded up under point (e)), and the result is converted into `target` under the rules
+    of points (b) and (c). "The scheme involved" is read as the scheme of the institution that
+    carries out the conversion: it is based on quarters when `target` is quarters. A fraction
+    that makes whole units is no fraction. `none` for a zero denominator or a fraction of a
+    day. -/
+def convertFractional (s : DayScheme) (source target : PeriodUnit) (p : FractionalPeriod) :
+    Option Nat :=
+  if p.den = 0 then none
+  else if p.num % p.den = 0 then some (convert source target (p.whole + p.num / p.den))
+  else
+    match nextSmaller (target == .quarters) s source with
+    | none => none
+    | some v => some (convert v target (fractionIn source v (p.whole * p.den + p.num) p.den))
+
+/-- Converting zero units gives zero, whatever the units. -/
+theorem convert_zero (s t : PeriodUnit) : convert s t 0 = 0 := by
+  have h := rate_den_pos s t
+  simp only [convert, ceilDiv, Nat.zero_mul, Nat.zero_add]
+  exact Nat.div_eq_of_lt (by omega)
+
+/-- Art. 13(1)(d) and (e): no fraction is lost: a positive fraction of a unit counts at least one
+    smaller unit. -/
+theorem fractionIn_pos (u v : PeriodUnit) (num den : Nat) (hn : 0 < num) (hd : 0 < den) :
+    1 ≤ fractionIn u v num den := by
+  have h1 := rate_den_pos u v
+  have h2 : 0 < den * (rate u v).2 := Nat.mul_pos hd h1
+  have h3 : 0 < (rate u v).1 := by
+    cases u with
+    | days s =>
+      cases v with
+      | days t => cases s <;> cases t <;> decide
+      | _ => cases s <;> decide
+    | _ =>
+      cases v with
+      | days t => cases t <;> decide
+      | _ => decide
+  have h4 : 1 ≤ num * (rate u v).1 := Nat.mul_pos hn h3
+  unfold fractionIn ceilDiv
+  apply (Nat.le_div_iff_mul_le h2).mpr
+  omega
+
+/-- Art. 13(1)(d): a period without fraction is converted as an integer period. -/
+theorem convertFractional_whole (s : DayScheme) (source target : PeriodUnit) (n d : Nat)
+    (hd : 0 < d) :
+    convertFractional s source target ⟨n, 0, d⟩ = some (convert source target n) := by
+  have : d ≠ 0 := by omega
+  simp [convertFractional, this]
+
+/-- Art. 13(1)(d): a fraction of a year goes into months, unless the scheme is based on quarters:
+    half a year is six months, or two quarters. -/
+theorem half_year :
+    fractionIn .years .months 1 2 = 6 ∧ fractionIn .years .quarters 1 2 = 2 := by
+  decide
 
 end EuLaw.Social.PeriodConversion

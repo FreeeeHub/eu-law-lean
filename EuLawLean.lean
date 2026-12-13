@@ -1889,3 +1889,5 @@ import EuLawLean.Food.ContactGMP
 import EuLawLean.Food.ContactGMPTests
 import EuLawLean.Food.ActiveFoodContact
 import EuLawLean.Food.ActiveFoodContactTests
+import EuLawLean.Food.QuickFrozenFood
+import EuLawLean.Food.QuickFrozenFoodTests

@@ -934,4 +934,47 @@ theorem over12_refugee_exempt :
     individuals are reached through the national measures. -/
 def art22Addressees : List String := ["Member States"]
 
+/-! ## Purpose, individual assessment and legal challenge (Arts. 1, 17 and 18) -/
+
+/-- Art. 1: the Directive determines the conditions for the exercise of the right to family
+    reunification by third-country nationals residing lawfully in a Member State. -/
+def withinPurpose (sponsorThirdCountryNational residesLawfully : Bool) : Bool :=
+  sponsorThirdCountryNational && residesLawfully
+
+/-- Arts. 17 and 18: the adverse decisions concerned. -/
+inductive AdverseDecision where
+  | rejection | withdrawal | nonRenewal | removal
+  deriving DecidableEq, Repr
+
+/-- Art. 17: the factors the Member State must take into due account in an adverse decision. -/
+structure Art17Assessment where
+  natureAndSolidityOfRelationships : Bool
+  durationOfResidence : Bool
+  tiesWithCountryOfOrigin : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 17 (C-540/03 Parliament v Council, C-578/08 Chakroun): every factor is weighed in the
+    individual examination; an automatic decision without them is unlawful. -/
+def Art17Assessment.dueAccount (a : Art17Assessment) : Bool :=
+  a.natureAndSolidityOfRelationships && a.durationOfResidence && a.tiesWithCountryOfOrigin
+
+/-- Art. 17: an adverse decision is lawful only after that individual examination, whatever the
+    ground under Arts. 6, 7, 16. -/
+def adverseDecisionLawful (_d : AdverseDecision) (groundMet : Bool) (a : Art17Assessment) :
+    Bool :=
+  groundMet && a.dueAccount
+
+/-- Art. 18: the sponsor or the family members may challenge any of the four adverse
+    decisions; procedure and competence are for the Member State. -/
+def mayChallenge (_d : AdverseDecision) (isSponsorOrFamilyMember : Bool) : Bool :=
+  isSponsorOrFamilyMember
+
+/-- Art. 18: no adverse decision is excluded from legal challenge. -/
+theorem every_decision_challengeable (d : AdverseDecision) : mayChallenge d true = true := rfl
+
+/-- Art. 17: a ground for refusal is never enough on its own. -/
+theorem ground_not_enough (d : AdverseDecision) (a : Art17Assessment)
+    (h : a.durationOfResidence = false) : adverseDecisionLawful d true a = false := by
+  simp [adverseDecisionLawful, Art17Assessment.dueAccount, h]
+
 end EuLaw.Migration.FamilyReunification

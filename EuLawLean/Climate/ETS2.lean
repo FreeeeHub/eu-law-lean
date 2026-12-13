@@ -3,26 +3,31 @@ import EuLawLean.Time.Calendar
 /-!
 # Directive 2003/87/EC, Chapter IVa (ETS2: buildings, road transport, additional sectors)
 
-Sources, retrieved from CELLAR on 10 December 2026: consolidated Directive 02003L0087-20240301
-(Arts. 30a to 30k, Annex IIIa); Regulation (EU) 2026/667 of 11 March 2026 (OJ L 18.3.2026, in
-force 7 April 2026), Art. 2; Decision (EU) 2026/2402 (MSR, see `EuLaw.Climate.MSR`).
+Sources checked on 13 December 2026: [Directive 2003/87/EC, consolidation of 1 March 2024](https://eur-lex.europa.eu/eli/dir/2003/87/2024-03-01/eng),
+[Regulation (EU) 2026/667, Art. 2](https://eur-lex.europa.eu/eli/reg/2026/667/oj/eng),
+[Delegated Regulation (EU) 2023/2830, consolidation of 16 June 2026](https://eur-lex.europa.eu/eli/reg_del/2023/2830/2026-06-16/eng)
+and Decision (EU) 2026/2402 (MSR, see `EuLaw.Climate.MSR`).
 
-## Postponement to 2028
+## Postponement to 2028 and early auctioning
 
-Regulation 2026/667, Art. 2: "The operation of emissions trading for buildings, road transport and
-additional sectors set out in Chapter IVa of Directive 2003/87/EC shall be postponed until 2028.
-The rules set out in Article 30k(2), points (a) to (e), of Directive 2003/87/EC shall apply. The
-provisions of Article 10a(8b) of Directive 2003/87/EC shall apply also in 2026." So:
-* Art. 30k(2)(a): the first year with a Union-wide quantity is 2028 (adjustments from 2029);
-* (b): auctioning starts in 2028 (not 2027; press summaries saying auctioning still starts in
-  2027 do not match the text);
+Art. 2 of Regulation 2026/667 postpones operation to 2028 and applies Art. 30k(2)(a) to (e):
+* (a): the first year with a Union-wide quantity is 2028 (adjustments from 2029);
+* (b): the first auction volume under Art. 30d(2) is that for 2028. Art. 8(5) of Delegated
+  Regulation 2023/2830, as amended by [2026/787, Art. 1(1)(b)](https://eur-lex.europa.eu/eli/reg_del/2026/787/oj/eng),
+  distributes that volume between 1 January 2027 and 31 December 2028. The first common-platform
+  auction is scheduled for 18 January 2027 ([Commission calendar notice, 1 October 2026](https://climate.ec.europa.eu/news-other-reads/news/revised-2027-eu-ets1-and-initial-2027-eu-ets2-auction-calendars-published-2026-10-01_en)).
+  Individual auction dates, volumes and the national implementation condition in Art. 13(7)
+  of the Delegated Regulation are outside the window calculation.
 * (c): the 30 % front-loading is deducted from the 2030 to 2032 auction volumes and the initial
   600 million MSR holdings are created in 2028;
 * (d): first surrender by 31 May 2029, for 2028 emissions;
 * (e): the Art. 30i review is due by 1 January 2029.
-Monitoring and reporting under Arts. 30b and 30f continue (they apply from 2025). Under
-Art. 30d(4), last subparagraph, with the postponement the Social Climate Fund maximum is
-EUR 54.6 billion, with at most EUR 4 billion for 2026 and 2027 together.
+
+Arts. 30b and 30f permit and reporting duties continue. [Commission notice C/2026/3901](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026XC03901)
+records that neither Art. 30k(1) price condition was met. Art. 30d(4), fifth subparagraph,
+reserves the lower Social Climate Fund ceiling for a postponement under Art. 30k. Regulation
+2026/667 applies the dates in Art. 30k(2)(a) to (e) independently. The ordinary ceiling of
+EUR 65 billion therefore applies. See also Art. 10(1) of Regulation 2023/955.
 
 ## Surrender, Art. 30e(2)
 
@@ -68,15 +73,32 @@ open EuLaw.Time
 /-- Reg 2026/667 Art. 2 with Art. 30k(2)(a): the first year with an ETS2 cap. -/
 def firstCapYear : Nat := 2028
 
-/-- Art. 30k(2)(b): the first year of ETS2 auctions. -/
-def firstAuctionYear : Nat := 2028
+/-- Art. 30d(2), as postponed by Art. 30k(2)(b): the year for which the first auction
+    volume is determined. -/
+def firstAuctionReferenceYear : Nat := 2028
+
+/-- Art. 8(5) of Delegated Regulation 2023/2830: the first year of auctions of that volume. -/
+def firstAuctionYear : Nat := 2027
+
+/-- Art. 8(5) of Delegated Regulation 2023/2830: calendar dates in the prescribed distribution
+    window for the first volume. A scheduled auction may occupy only some dates in this window. -/
+def inInitialAuctionWindow (d : Date) : Bool :=
+  decide (d.Valid ∧ firstAuctionYear ≤ d.year ∧ d.year ≤ firstAuctionReferenceYear)
 
 /-- Art. 30e(2), Art. 30k(2)(d): surrender deadline for emissions of year `y` (from 2028). -/
 def surrenderDeadline (y : Nat) : Option Date :=
   if y < 2028 then none else some ⟨y + 1, 5, 31⟩
 
-/-- Art. 30d(4): Social Climate Fund maximum with the postponement, in EUR. -/
-def socialClimateFundMax : Nat := 54600000000
+/-- Art. 30k(1): Commission notice C/2026/3901 records the outcome of both price tests. -/
+def art30kPriceTriggerMet : Bool := false
+
+/-- Art. 30d(4), first and fifth subparagraphs: maximum Fund resources in euros under the
+    ordinary ceiling or the derogation for exceptionally high energy prices. -/
+def socialClimateFundMaxFor (priceTriggerMet : Bool) : Nat :=
+  if priceTriggerMet then 54_600_000_000 else 65_000_000_000
+
+/-- Art. 30d(4): applicable ceiling following notice C/2026/3901. -/
+def socialClimateFundMax : Nat := socialClimateFundMaxFor art30kPriceTriggerMet
 
 /-- Art. 30c(2): the ETS2 cap for year `y` (2028 on) from the 2024-2026 average emissions. -/
 def cap (avg y : Nat) : Nat := avg - avg * 538 * (y - 2025) / 10000
@@ -127,6 +149,15 @@ def priceRelease (p : PriceSignal) : Nat :=
 def threshold45 (index index2020 : Nat) : Nat := 4500 * index / index2020
 
 /-! ## Theorems -/
+
+/-- Art. 8(5) of Delegated Regulation 2023/2830 and Art. 30k(2)(a),(b),(d): any date
+    in the first auction year lies in the distribution window, before the cap and reference
+    years; emissions in that calendar year carry no ETS2 surrender deadline. -/
+theorem early_auction_year {d : Date} (hv : d.Valid) (hy : d.year = firstAuctionYear) :
+    inInitialAuctionWindow d = true ∧ d.year < firstCapYear ∧
+    d.year < firstAuctionReferenceYear ∧ surrenderDeadline d.year = none := by
+  simp [inInitialAuctionWindow, hv, hy, firstAuctionYear, firstCapYear,
+    firstAuctionReferenceYear, surrenderDeadline]
 
 /-- Reg 2026/667: no ETS2 surrender for emissions before 2028; the first is on 31 May 2029. -/
 theorem first_surrender : surrenderDeadline 2027 = none ∧

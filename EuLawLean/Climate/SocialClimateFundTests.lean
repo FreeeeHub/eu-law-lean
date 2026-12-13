@@ -4,8 +4,8 @@ import EuLawLean.Climate.SocialClimateFund
 # Tests for Regulation (EU) 2023/955 (Social Climate Fund)
 
 Annex II figures are those of the Regulation. The Plans, submission dates, payment requests and
-annual caps below are illustrative round figures, not the content of any Member State's Plan,
-Commission decision or the Art. 30d(4) amounts of Directive 2003/87/EC.
+annual caps below are illustrative, except for the reported Lithuanian Fund contribution
+identified in the Art. 14 test.
 -/
 
 namespace EuLaw.Climate.SocialClimateFundTests
@@ -19,11 +19,12 @@ open EuLaw.Climate.EffortSharing (MemberState)
 #guard inPeriod 2033 == false
 #guard inForce == ⟨2023, 6, 5⟩
 
--- Art. 10(1): EUR 65 billion, or EUR 54.6 billion with the postponement to 2028.
+-- Art. 10(1): the lower ceiling is specific to the Art. 30k energy-price derogation.
 #guard maxAmount .base == 65000000000 * 100
 #guard maxAmount .postponed == 54600000000 * 100
-#guard current == Scenario.postponed
-#guard scenarioOf false == Scenario.base
+#guard current == Scenario.base
+#guard maxAmount current == 65_000_000_000 * 100
+#guard scenarioOf true == Scenario.postponed
 
 -- Art. 10(1), second subparagraph: annual amounts (illustrative caps).
 #guard annualAmountsOk .postponed [200000000000, 200000000000] [200000000000, 200000000000] == true
@@ -42,6 +43,12 @@ open EuLaw.Climate.EffortSharing (MemberState)
 #guard requestOk .postponed .MT 3822000000 == true
 #guard requestOk .postponed .MT 3822000001 == false
 #guard requestOk .base .MT 3822000001 == true
+
+-- The [Commission's Lithuanian plan summary](https://employment-social-affairs.ec.europa.eu/policies-and-activities/funding/social-climate-fund/social-climate-fund-national-plans/lithuanias-social-climate-plan_en)
+-- reports EUR 662.9 million from the Fund. Only the ordinary Annex II ceiling admits it.
+#guard requestOk current .LT (662_900_000 * 100)
+#guard !requestOk .postponed .LT (662_900_000 * 100)
+#guard !requestOk current .LT (664_171_367 * 100 + 1)
 
 -- Art. 2, point (9): micro-enterprises.
 #guard isMicroEnterprise 9 300000000 150000000 == true
@@ -127,7 +134,8 @@ def withTsi : Plan := { spain with tsiInvestEU := 22974956360 }
 
 -- Art. 19(1): the agreement from 2026 in both scenarios.
 #guard earliestAgreementYear .postponed 2028 == 2026
-#guard earliestAgreementYear .base 2027 == 2026
+#guard earliestAgreementYear current EuLaw.Climate.ETS2.firstAuctionYear == 2026
+#guard earliestAgreementYear current EuLaw.Climate.ETS2.firstAuctionYear != 2025
 
 -- Art. 20(1), (3): payment rounds and decision windows.
 #guard requestDeadline 2027 .july == ⟨2027, 7, 31⟩

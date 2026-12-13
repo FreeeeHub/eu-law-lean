@@ -125,6 +125,17 @@ def bothConditions : FreeAllocation.Conditionality :=
 
 /-! ## ETS2 -/
 
+-- Art. 30k(2)(a),(b): the 2028 reference volume is distributed in 2027 and 2028
+-- under Art. 8(5) of Delegated Regulation 2023/2830. The Commission's published first
+-- common-platform auction is scheduled for 18 January 2027.
+#guard ETS2.firstAuctionYear == 2027
+#guard ETS2.firstAuctionReferenceYear == 2028
+#guard ETS2.firstCapYear == 2028
+#guard !ETS2.inInitialAuctionWindow ⟨2026, 12, 31⟩
+#guard ETS2.inInitialAuctionWindow ⟨2027, 1, 1⟩
+#guard ETS2.inInitialAuctionWindow ⟨2027, 1, 18⟩
+#guard ETS2.inInitialAuctionWindow ⟨2028, 12, 31⟩
+#guard !ETS2.inInitialAuctionWindow ⟨2029, 1, 1⟩
 #guard ETS2.surrenderDeadline 2028 == some ⟨2029, 5, 31⟩
 #guard ETS2.surrenderDeadline 2027 == none
 #guard ETS2.cap 1000000000 2028 == 838600000

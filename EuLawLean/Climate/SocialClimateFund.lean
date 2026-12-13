@@ -91,11 +91,13 @@ either way (`postponed_close`), not consistently down or to nearest.
 ## Assumptions
 
 * Amounts are euro cents and rates are tested exactly in integers.
-* Regulation (EU) 2026/667, Art. 2 (as read for `EuLaw.Climate.ETS2`), postponed ETS2 until 2028
-  and applied the rules of Art. 30k(2) directly. That is read as a postponement "pursuant to
-  Article 30k" for Art. 10(1), third subparagraph, so the current scenario is the EUR 54.6 billion
-  one (`current_postponed`), consistent with `ETS2.socialClimateFundMax`. The scenario is a
-  parameter, so the EUR 65 billion one stays available.
+* The Art. 10(1) price-triggered derogation refers specifically to a postponement under
+  Art. 30k of Directive 2003/87/EC. [Commission notice C/2026/3901](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026XC03901)
+  found that neither price condition was met. Regulation 2026/667, Art. 2, separately applies
+  the dates in Art. 30k(2)(a) to (e). On that reading the ordinary financial ceiling applies.
+  The Commission's [COM(2026) 596, sec. 4.6](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026DC0596)
+  reports EUR 86.7 billion including minimum national co-financing, consistent with EUR 65
+  billion from the Fund. The lower ceiling remains available for the statutory counterfactual.
 * Deadlines of the Commission and the Member States counted "from" an event (Arts. 16(1), 17(1),
   18(3), 18(4), 20(4), 20(6)) use Regulation 1182/71 (`Reg1182_71.periodEndDate`, holidays as a
   parameter). The window of Art. 20(3) runs from the request deadline plus two months
@@ -170,24 +172,27 @@ inductive Scenario where
 
 /-- Art. 10(1): the maximum amount of the Fund, in euro cents. -/
 def maxAmount : Scenario → Nat
-  | .base => 6500000000000
-  | .postponed => 5460000000000
+  | .base => ETS2.socialClimateFundMaxFor false * 100
+  | .postponed => ETS2.socialClimateFundMaxFor true * 100
 
-/-- Art. 10(1), third subparagraph: the scenario given whether ETS2 was postponed until 2028. -/
-def scenarioOf (postponedUntil2028 : Bool) : Scenario :=
-  if postponedUntil2028 then .postponed else .base
+/-- Art. 10(1), third subparagraph: select the lower ceiling only for the Art. 30k(1)
+    price-triggered postponement. -/
+def scenarioOf (art30kPriceTriggerMet : Bool) : Scenario :=
+  if art30kPriceTriggerMet then .postponed else .base
 
-/-- Art. 10(1), third subparagraph, with Regulation (EU) 2026/667, Art. 2 (see
-    `EuLaw.Climate.ETS2.firstAuctionYear`): the scenario now applicable (assumption in the
-    module docstring). -/
-def current : Scenario := scenarioOf (ETS2.firstAuctionYear == 2028)
+/-- Art. 10(1): Commission notice C/2026/3901 records that the Art. 30k(1) trigger was absent. -/
+def current : Scenario := scenarioOf ETS2.art30kPriceTriggerMet
 
-/-- Art. 10(1): with the postponement by Regulation 2026/667 the EUR 54.6 billion scenario
-    applies. -/
-theorem current_postponed : current = .postponed := by decide
+/-- Art. 10(1): the ordinary financing scenario applies under the published price findings. -/
+theorem current_base : current = .base := by decide
 
-/-- Art. 10(1), third subparagraph, and Art. 30d(4) of Directive 2003/87/EC: the amount agrees
-    with `ETS2.socialClimateFundMax` (in euros). -/
+/-- Art. 10(1) and Art. 30d(4) of Directive 2003/87/EC: ceilings in the two acts agree
+    under either outcome of the statutory price test, after conversion to cents. -/
+theorem maxAmount_scenarioOf (priceTriggerMet : Bool) :
+    maxAmount (scenarioOf priceTriggerMet) = ETS2.socialClimateFundMaxFor priceTriggerMet * 100 := by
+  cases priceTriggerMet <;> rfl
+
+/-- Art. 10(1) and Art. 30d(4) of Directive 2003/87/EC: the applicable ceiling in cents. -/
 theorem maxAmount_current : maxAmount current = ETS2.socialClimateFundMax * 100 := by decide
 
 /-- Art. 10(1): the postponed amount is exactly 84 % of the base amount. -/
@@ -578,7 +583,8 @@ def earliestAgreementYear (s : Scenario) (firstAuctionYear : Nat) : Nat :=
   | .base => firstAuctionYear - 1
   | .postponed => firstAuctionYear - 2
 
-/-- Art. 19(1) with `ETS2.firstAuctionYear`: agreements may be concluded from 2026. -/
+/-- Art. 19(1): under the ordinary financing scenario an agreement may be concluded after
+    a positive Art. 17 decision from the year before early auctions start, hence from 2026. -/
 theorem earliestAgreement_current :
     earliestAgreementYear current ETS2.firstAuctionYear = 2026 := by decide
 

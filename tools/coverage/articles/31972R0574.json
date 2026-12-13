@@ -135,9 +135,24 @@
       "121",
       "122"
     ],
-    "covered": [],
+    "covered": [
+      "93",
+      "94",
+      "95",
+      "96",
+      "97",
+      "99",
+      "100",
+      "104",
+      "105",
+      "107"
+    ],
     "note": "implementing Regulation of Reg 1408/71, modelled chapter by chapter, see the description in coverage.py; repealed by Art. 96 of Reg 987/2009, residual application as for Reg 1408/71",
-    "partly": [],
+    "partly": [
+      "101",
+      "102",
+      "106"
+    ],
     "version": "01972R0574-20090302"
   }
 }

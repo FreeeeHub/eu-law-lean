@@ -132,6 +132,30 @@
       "98"
     ],
     "covered": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "9a",
+      "10",
+      "10a",
+      "11",
+      "12",
+      "13",
+      "14",
+      "14a",
+      "14b",
+      "14c",
+      "14e",
+      "14f",
+      "15",
+      "16",
+      "17",
+      "17a",
       "18",
       "19",
       "20",
@@ -158,8 +182,11 @@
       "51",
       "51a"
     ],
-    "note": "Title III, Chapter 3 (pensions) only; act repealed by Art. 90 of Reg 883/2004, residual application modelled",
-    "partly": [],
+    "note": "modelled chapter by chapter, see the description in coverage.py; act repealed by Art. 90 of Reg 883/2004, residual application modelled",
+    "partly": [
+      "1",
+      "14d"
+    ],
     "version": "01971R1408-20080707"
   }
 }

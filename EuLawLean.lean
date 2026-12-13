@@ -100,6 +100,8 @@ import EuLawLean.MDR.PostMarket
 import EuLawLean.MDR.Vigilance
 import EuLawLean.Migration.AdvancePassengerInfo
 import EuLawLean.Migration.AdvancePassengerInfoTests
+import EuLawLean.Migration.ResettlementFramework
+import EuLawLean.Migration.ResettlementFrameworkTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure

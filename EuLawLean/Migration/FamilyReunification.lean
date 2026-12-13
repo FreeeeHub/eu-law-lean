@@ -49,11 +49,14 @@ EC (now Art. 79(2)(a) TFEU).
 * Art. 15: autonomous residence permit at the latest after five years.
 * Art. 16: refusal and withdrawal grounds, family contributions on renewal (Art. 16(1)(a)), end
   of the sponsor's residence (Art. 16(3)).
-* Art. 17: individual examination (a condition of compliance, see the case law).
+* Art. 1: purpose (third-country national sponsors residing lawfully).
+* Art. 17: individual examination weighing the three factors, a condition of every adverse
+  decision (see the case law).
+* Art. 18: legal challenge against the four adverse decisions (procedure left to national law).
 * Arts. 19 to 21: first report by 3 October 2007, transposition by 3 October 2005, entry into
   force on the day of publication (3 October 2003).
 
-Not modelled: Art. 18 (legal challenge, procedure left to national law); the content of the
+Not modelled: the content of the
 "grounds other than family reunification" of Art. 4(6); Art. 13(3) (sponsor's permit expiry,
 "in principle" only).
 

@@ -18,15 +18,15 @@ Sources, retrieved from CELLAR on 10 December 2026:
   1 November 2026 (Art. 3: first day of the month following publication), but most of its
   substantive changes apply later, under the new Art. 91 of 883/2004 and Art. 97 of 987/2009:
   - from 1 November 2026: Art. 11(5) (flight crew, home base), Art. 50(2), Art. 72(ea),
-    Arts. 75a, 86 to 88c, most Annexes; in 987/2009 e.g. Art. 1(2) (definition of fraud),
-    Art. 65, Art. 87a;
+    Arts. 75a and 86, Art. 87a(2) (deleted), Arts. 87b to 88c, most Annexes; in 987/2009 e.g.
+    Art. 1(2) (definition of fraud), Art. 65, Art. 87a;
   - from 1 January 2027: Art. 64 of 987/2009 (monthly fixed amounts for the reimbursement of
     benefits in kind; Art. 97, second paragraph, point (3), of 987/2009);
   - from 2 November 2028: Art. 11(2), Art. 12 (posting), Art. 13(4a) and (5), Arts. 60a to 63,
     64(1)(c) and (3) (export of unemployment benefits: six months instead of three), 64a, 65
     (unemployed persons who resided in another Member State) and the deletion of Art. 65a; in
     987/2009 Art. 14(1), (1a), (3), (5a), (10), (12), Art. 15 (prior notification of postings)
-    and Art. 16;
+    and Art. 16(1), (2), (3) and (5);
   - Luxembourg: for persons for whom Luxembourg was the competent Member State during their last
     activity, Arts. 65, 65a and 86 in the version in force before 1 November 2026 apply until
     2 November 2031, which Luxembourg may prolong until 2 November 2033.

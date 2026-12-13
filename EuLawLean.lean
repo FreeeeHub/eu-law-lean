@@ -110,6 +110,8 @@ import EuLawLean.Migration.FacilitatedTransitDocuments
 import EuLawLean.Migration.FacilitatedTransitDocumentsTests
 import EuLawLean.Migration.SeaBorders
 import EuLawLean.Migration.SeaBordersTests
+import EuLawLean.Migration.ResettlementFramework
+import EuLawLean.Migration.ResettlementFrameworkTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure

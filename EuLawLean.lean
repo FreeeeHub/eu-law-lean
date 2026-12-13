@@ -1877,3 +1877,5 @@ import EuLawLean.Social.EGFIrregularities
 import EuLawLean.Social.EGFIrregularitiesTests
 import EuLawLean.InternalMarket.GoodsRecognition
 import EuLawLean.InternalMarket.GoodsRecognitionTests
+import EuLawLean.InternalMarket.ICSMSNotifications
+import EuLawLean.InternalMarket.ICSMSNotificationsTests

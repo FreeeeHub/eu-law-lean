@@ -13,8 +13,8 @@ from CELLAR on 13 December 2026 (see `EuLawLean/Social/OldPensionCoordination.le
 later CELLAR entry that only records the repeal). The text of Arts. 37 to 43 is the one of
 Regulation (EC) No 118/97 (the base `B` of the consolidation); Art. 43a was inserted by
 Regulation (EC) No 1606/98 (`M3`); the entries of Annex IV, part A, are those of Regulation (EC)
-No 1791/2006 (`M10`), with the Dutch entries (b) and (c) added by Regulations (EC) No 1606/98
-and No 1992/2006 (`M2`, `M12`).
+No 1791/2006 (`M10`), with the Dutch entries (b) and (c) added by Regulations (EC) No 1223/98
+(`M2`) and No 592/2008 (`M12`).
 
 Three errors of the English consolidated text are read as the French text (`01971R1408-20080707`,
 French expression, also from CELLAR):

@@ -142,7 +142,9 @@ def selfEmployedClaim : PensionSpecialSchemes.SpecialSchemeClaim :=
 -- until 31 March 2005, with no invalidity benefit there: the right starts on 1 April 2005.
 #guard rightFrom ⟨2005, 2, 1⟩ none ⟨2005, 3, 31⟩ == ⟨2005, 4, 1⟩
 -- An invalidity right in the second State from 1 March 2005: under point (i) the right starts on
--- 1 March 2005; the other reading (the later of the two dates) would give 1 April 2005.
+-- 1 March 2005; the other reading (the later of the two dates) would give 1 April 2005. The two
+-- readings differ only when the entitlement to sickness benefits in the second State runs past
+-- the start of its invalidity right, as assumed here to show the difference.
 #guard rightFrom ⟨2005, 2, 1⟩ (some ⟨2005, 3, 1⟩) ⟨2005, 3, 31⟩ == ⟨2005, 3, 1⟩
 #guard rightFromLater ⟨2005, 2, 1⟩ (some ⟨2005, 3, 1⟩) ⟨2005, 3, 31⟩ == ⟨2005, 4, 1⟩
 -- A preliminary period expiring later than both dates: its expiry.

@@ -6,6 +6,9 @@ Regulation (EU) No 806/2014 (SRMR), Arts. 15(1)(a), (b), (f), (g), (h), 17, 20(1
 10 December 2026: consolidated SRMR 02014R0806-20260611 and BRRD 02014L0059-20260511, and the
 CMDI amending acts (see `EuLaw.Banking.Resolution` for the legal status and the dates).
 
+Sources: <https://eur-lex.europa.eu/eli/reg/2014/806/2026-06-11/eng> and
+<https://eur-lex.europa.eu/eli/reg_del/2018/344/oj/eng> (Art. 3(c), individual comparison).
+
 ## The order of loss absorption
 
 * SRMR Art. 15(1)(a), (b): shareholders bear first losses; creditors bear losses after the
@@ -52,7 +55,8 @@ liabilities, each with a rank, an amount and a flag for a discretionary exclusio
 (0 = most junior); classes at the same level are pari passu. The loss to be imposed is allocated
 level by level with `absorb`: each level absorbs `min amount remaining`. Within a level, the loss
 is shared pro rata (`proRata`), rounded down, in favour of the creditor (so the shares may sum to
-slightly less than the level's loss).
+slightly less than the level's loss). The individual NCWO calculation keeps exact shares throughout;
+the size and timing of any cash payment depend on the independent valuation and applicable rules.
 
 Assumptions:
 * A write-down and a conversion are both counted at face value as a contribution to loss
@@ -320,15 +324,94 @@ theorem proRata_le (ll lt a : Nat) (h : ll ≤ lt) : proRata ll lt a ≤ a := by
 
 /-! ## No creditor worse off -/
 
-/-- Art. 20(17)(c): NCWO holds when, level by level, the loss in resolution does not exceed the
-    loss in the insolvency counterfactual. -/
-def ncwo (res ins : List Nat) : Bool :=
-  (res.zip ins).all fun p => p.1 ≤ p.2
+/-- Arts. 15(1)(g), 20(16)-(18) and 76(1)(e). The two valuations of the same
+shareholder's or creditor's position, measured as losses from a common baseline.
+Supply the complete valuation, using the same identifier for the positions attributed
+to a single claimant in the same legal capacity. The valuer can supply these figures directly, including the value of
+instruments received in resolution. Amounts use exact rational monetary units. -/
+structure ValuedPosition where
+  claimant : Nat
+  resolutionLoss : Rat
+  insolvencyLoss : Rat
+  deriving Repr
 
-/-- Art. 76(1)(e): the compensation owed to each level, the excess of its resolution loss over
-    its insolvency loss. -/
-def ncwoCompensation (res ins : List Nat) : List Nat :=
-  List.zipWith (fun r i => r - i) res ins
+/-- Art. 20(17)(c) and Delegated Regulation 2018/344, Art. 3(c).
+Compare the two treatments for this claimant across its matched positions. -/
+def lossDifference (positions : List ValuedPosition) (claimant : Nat) : Rat :=
+  ((positions.filter (fun p => p.claimant == claimant)).map
+    (fun p => p.resolutionLoss - p.insolvencyLoss)).sum
+
+/-- Art. 76(1)(e). An individual claimant receives the positive difference. A gain of
+another claimant cannot reduce it. -/
+def compensationFor (positions : List ValuedPosition) (claimant : Nat) : Rat :=
+  let loss := lossDifference positions claimant
+  if 0 ≤ loss then loss else 0
+
+/-- Art. 20(17)(c). Each holder's outcome must be at least as good as in liquidation. -/
+def ncwo (positions : List ValuedPosition) : Bool :=
+  positions.all (fun p => decide (lossDifference positions p.claimant ≤ 0))
+
+/-- Art. 76(1)(e). Return the payment for each distinct holder, in order of appearance. -/
+def ncwoCompensation (positions : List ValuedPosition) : List (Nat × Rat) :=
+  (positions.map (·.claimant)).eraseDups.map (fun id => (id, compensationFor positions id))
+
+/-- Arts. 15(1)(f) and 20(17). For the stylised face-value waterfall, allocate the level's
+loss exactly among participating positions, including any fractional monetary unit.
+An excluded position takes no resolution loss. The insolvency comparator includes it.
+One input entry identifies both valuations. The loss of value on a conversion is
+approximated by the full face amount on this illustrative route. -/
+def waterfallPositions (reg : Regime) (claims : List (Nat × Liability))
+    (resolutionNeed insolvencyLoss : Nat) : List ValuedPosition :=
+  let liabilities := claims.map Prod.snd
+  let resTotals := levelAmounts reg liabilities true
+  let insTotals := levelAmounts reg liabilities false
+  let resLosses := absorb resTotals resolutionNeed
+  let insLosses := absorb insTotals insolvencyLoss
+  let share (levels losses : List Nat) (k amount : Nat) : Rat :=
+    let total := levels.getD k 0
+    if total = 0 then 0 else (losses.getD k 0 : Rat) * amount / total
+  claims.map fun (id, x) =>
+    let k := x.rank.level reg
+    ⟨id, if x.bailinable then share resTotals resLosses k x.amount else 0,
+      share insTotals insLosses k x.amount⟩
+
+/-- Art. 76(1)(e). Introducing a valued position of a different creditor cannot
+change this creditor's compensation, even at the same rank. -/
+theorem compensation_independent (ps : List ValuedPosition) (p : ValuedPosition) (id : Nat)
+    (other : p.claimant ≠ id) : compensationFor (p :: ps) id = compensationFor ps id := by
+  have equal : lossDifference (p :: ps) id = lossDifference ps id := by
+    simp [lossDifference, other]
+  unfold compensationFor
+  rw [equal]
+
+/-- Art. 76(1)(e). When this creditor has suffered a greater loss, the payment equals
+its exact difference in treatment. -/
+theorem compensation_of_worse (ps : List ValuedPosition) (id : Nat)
+    (h : 0 ≤ lossDifference ps id) : compensationFor ps id = lossDifference ps id := by
+  simp [compensationFor, h]
+
+/-- Arts. 20(17)(c), 76(1)(e). A claimant receives no compensation precisely when
+its resolution losses are no greater than its counterfactual losses. -/
+theorem compensation_zero_iff (ps : List ValuedPosition) (id : Nat) :
+    compensationFor ps id = 0 ↔ lossDifference ps id ≤ 0 := by
+  unfold compensationFor
+  dsimp only
+  split
+  · next h =>
+      constructor
+      · intro same
+        rw [same]
+        exact Rat.le_refl
+      · intro below
+        exact Rat.le_antisymm below h
+  · next h =>
+      exact ⟨fun _ => Rat.le_of_lt (Rat.not_le.mp h), fun _ => rfl⟩
+
+/-- Art. 15(1)(g). The safeguard holds exactly when no claimant in the complete
+valuation is entitled to payment under Art. 76(1)(e). -/
+theorem ncwo_iff_no_compensation (ps : List ValuedPosition) :
+    ncwo ps = true ↔ ∀ p ∈ ps, compensationFor ps p.claimant = 0 := by
+  simp only [ncwo, List.all_eq_true, decide_eq_true_eq, compensation_zero_iff]
 
 /-- If the total imposed in resolution does not exceed the insolvency loss and the same hierarchy
     applies without exclusions, no creditor is worse off: each tranche loses at most what it
@@ -339,24 +422,6 @@ theorem ncwo_of_le (as : List Nat) {need loss : Nat} (h : need ≤ loss) (j : Na
 
 /-- After the compensation is paid, no level is worse off than in insolvency. -/
 theorem compensated_not_worse (r i : Nat) : r - (r - i) ≤ i := by omega
-
-/-- `ncwo` holds exactly when no compensation is owed. -/
-theorem ncwo_iff_no_compensation (res ins : List Nat) :
-    ncwo res ins = (ncwoCompensation res ins).all (· == 0) := by
-  induction res generalizing ins with
-  | nil => simp [ncwo, ncwoCompensation]
-  | cons r rs ih =>
-    cases ins with
-    | nil => simp [ncwo, ncwoCompensation]
-    | cons i is =>
-      have := ih is
-      simp only [ncwo, ncwoCompensation, List.zip_cons_cons, List.all_cons,
-        List.zipWith_cons_cons] at this ⊢
-      rw [this]
-      congr 1
-      by_cases hri : r ≤ i
-      · simp [hri]
-      · simp [hri]; omega
 
 /-- Art. 132 of 32014L0059: the act is addressed to the Member States, which are bound by it;
     individuals are reached through the national measures. -/

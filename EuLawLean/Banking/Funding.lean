@@ -8,9 +8,17 @@ Regulation (EU) No 806/2014 (SRMR), Arts. 12a, 12d, 12e, 27(6) to (9), 69 to 71,
 on 10 December 2026 (consolidated 02014R0806-20260611) and as amended by Regulation (EU) 2026/808
 (applicable from 11 May 2028); Regulation (EU) No 575/2013 (CRR), Arts. 92(1)(d) and 92a.
 
+Sources: <https://eur-lex.europa.eu/eli/reg/2014/806/2026-06-11/eng>,
+<https://eur-lex.europa.eu/eli/reg/2026/808/oj/eng> and the SRB MREL Policy,
+paragraphs 21-24 and 27-29, <https://www.srb.europa.eu/system/files/media/document/MREL%20Policy%202024_clean%20version_web.pdf>.
+
 ## The Fund only after 8 % bail-in, Art. 27(7)
 
-Current text: the Fund may contribute only where (a) shareholders, holders of relevant capital
+Article 27(6) requires a full or partial exclusion under paragraph 5 and resulting losses
+that have not been fully passed on. The Board may cover those losses to restore net asset
+value to zero or purchase eligible instruments to recapitalise the institution, or both.
+The calculation gives the maximum for those evidenced purposes. Funding is discretionary.
+Under paragraph 7, further conditions apply: (a) shareholders, holders of relevant capital
 instruments and other bail-inable liabilities have made a contribution to loss absorption and
 recapitalisation of not less than 8 % of the total liabilities including own funds (TLOF) of the
 institution, measured at the time of resolution action on the Art. 20 valuation, and (b) the Fund
@@ -38,9 +46,10 @@ Art. 79(7): in all cases the DGS contribution is capped (covered deposits, least
   (TREA) and (b) the total exposure measure (TEM, leverage).
 * Art. 12d(3), resolution entities: TREA-based = loss absorption amount (Pillar 1 total capital
   8 %, CRR Art. 92(1)(c), plus the Pillar 2 requirement, CRD Art. 104a) + recapitalisation amount
-  (the same, on the TREA after the preferred strategy, rounded down here) + market confidence charge (combined buffer requirement minus the
-  countercyclical buffer, may be adjusted down); TEM-based = leverage ratio requirement (3 %, CRR
-  Art. 92(1)(d)) twice.
+  (the same plus the market confidence charge, applied to projected post-resolution TREA).
+  The default charge uses the applicable post-resolution combined buffer less the countercyclical
+  buffer. The Board can use a different charge. The leverage component uses the 3 % CRR
+  Art. 92(1)(d) requirement on the pre- and post-resolution exposures separately.
 * Art. 12d(4): resolution entities of resolution groups with total assets above EUR 100 billion
   (not G-SIIs): at least 13.5 % TREA and 5 % TEM (with subordination); Art. 12d(5): the same for
   smaller banks on request of the national resolution authority ("fished" banks).
@@ -105,6 +114,15 @@ structure Case where
   dgsConditions : Bool := false
   /-- The caps of Art. 79(7) (covered deposits, least cost, 62.5 % of the DGS target level). -/
   dgsCap : Nat := 0
+  /-- Art. 27(5)-(6): loss attributable to an actual discretionary exclusion that was
+      not passed on to other creditors. Zero where there was no qualifying exclusion. -/
+  unreallocatedLoss : Nat := 0
+  /-- Art. 27(6)(a), (13)(a): how much of that loss still needs coverage to restore net
+      asset value to zero, after other financing. By default the entire loss remains. -/
+  netLossToCover : Option Nat := none
+  /-- Art. 27(6)(b), (13)(b): eligible capital purchases required for recapitalisation
+      in addition to the loss-covering purpose. Both amounts are net of other financing. -/
+  fundRecapitalisation : Nat := 0
   deriving Repr
 
 /-- Art. 79(4)(a): total assets (EUR million) not above EUR 80 billion. -/
@@ -133,12 +151,32 @@ def Case.dgs (c : Case) (reg : Regime) : Nat :=
 def Case.threshold (c : Case) (reg : Regime) : Bool :=
   decide (8 * c.tlof ≤ 100 * (c.bailin + c.dgs reg))
 
-/-- Art. 27(6), (7): the Fund contribution, at most the remaining need and 5 % of TLOF, and only
-    once the 8 % threshold is met. -/
-def Case.fund (c : Case) (reg : Regime) : Nat :=
-  if c.threshold reg then min (c.need - c.bailin - c.dgs reg) (pctDown 5 c.tlof) else 0
+/-- Art. 27(6). Both loss coverage and recapitalisation require an actual discretionary
+exclusion whose losses were not fully passed on. The two statutory purposes may be combined. -/
+def Case.exclusionFundingLimit (c : Case) : Nat :=
+  if c.unreallocatedLoss = 0 then 0 else
+    min c.unreallocatedLoss (c.netLossToCover.getD c.unreallocatedLoss) + c.fundRecapitalisation
 
-/-- Art. 27(9): what remains for alternative financing sources. -/
+/-- Art. 27(6)-(7). Maximum available for the evidenced purposes, limited by the
+remaining need and 5 % of TLOF after reaching the 8 % threshold. -/
+def Case.fund (c : Case) (reg : Regime) : Nat :=
+  if c.threshold reg then
+    min c.exclusionFundingLimit (min (c.need - c.bailin - c.dgs reg) (pctDown 5 c.tlof))
+  else 0
+
+/-- Art. 27(6). The 8 % threshold alone cannot open the exclusion contribution. -/
+theorem fund_zero_without_unreallocated_loss (c : Case) (reg : Regime)
+    (h : c.unreallocatedLoss = 0) : c.fund reg = 0 := by
+  simp [Case.fund, Case.exclusionFundingLimit, h]
+
+/-- Art. 27(6). Capital purchases and coverage of unabsorbed losses bound the maximum. -/
+theorem fund_le_exclusion_purposes (c : Case) (reg : Regime) :
+    c.fund reg ≤ c.exclusionFundingLimit := by
+  unfold Case.fund
+  split <;> omega
+
+/-- Art. 27(9): remaining need. Access to alternative financing separately requires the
+exceptional circumstances, exhaustion of qualifying liabilities and Fund use under Art. 27(9). -/
 def Case.residual (c : Case) (reg : Regime) : Nat :=
   c.need - c.bailin - c.dgs reg - c.fund reg
 
@@ -224,9 +262,9 @@ structure MrelInputs where
   tem : Nat
   /-- Pillar 2 requirement (CRD Art. 104a). -/
   p2r : Nat
-  /-- Combined buffer requirement. -/
+  /-- Combined buffer rate applicable after the resolution tools, for Art. 12d(3). -/
   cbr : Nat
-  /-- Countercyclical buffer (part of the CBR). -/
+  /-- Post-resolution countercyclical buffer rate included in that CBR. -/
   ccyb : Nat
   /-- G-SII resolution entity (CRR Art. 92a). -/
   gsii : Bool := false
@@ -238,6 +276,10 @@ structure MrelInputs where
       remains after the preferred resolution strategy, on which the recapitalisation amount is
       calibrated (100 for an open-bank bail-in). -/
   postResolutionShare : Nat := 100
+  /-- Art. 12d(3), sixth to eighth subparagraphs: the charge set by the Board in basis
+      points of post-resolution TREA. Zero is possible. Without a decision supplied,
+      the model uses the standard post-resolution CBR less the countercyclical buffer. -/
+  marketConfidenceBp : Option Nat := none
   deriving Repr
 
 /-- CRR Art. 92(1)(c): Pillar 1 total capital ratio, 8 %. -/
@@ -245,15 +287,23 @@ def pillar1 : Nat := 800
 /-- CRR Art. 92(1)(d): leverage ratio requirement, 3 %. -/
 def leverageRatio : Nat := 300
 
-/-- Art. 12d(3)(a): loss absorption + recapitalisation + market confidence charge, in bp of
-    TREA (the market confidence charge is the CBR minus the countercyclical buffer). -/
-def MrelInputs.calibratedTrea (m : MrelInputs) : Nat :=
-  (pillar1 + m.p2r) + (pillar1 + m.p2r) * m.postResolutionShare / 100 + (m.cbr - m.ccyb)
+/-- Art. 12d(3)(a). Exact TREA calibration in hundredths of a basis point. The
+Pillar 2 requirement is assumed unchanged following resolution. Both the post-resolution
+capital requirement and the confidence charge apply to projected TREA. -/
+def MrelInputs.treaHundredthBp (m : MrelInputs) : Nat :=
+  let capital := pillar1 + m.p2r
+  let confidence := m.marketConfidenceBp.getD (m.cbr - m.ccyb)
+  100 * capital + m.postResolutionShare * (capital + confidence)
 
-/-- Art. 12d(3)(b): the leverage ratio requirement for loss absorption plus the same for
-    recapitalisation (scaled to the post-resolution exposure), in bp of TEM. -/
-def MrelInputs.calibratedTem (m : MrelInputs) : Nat :=
-  leverageRatio + leverageRatio * m.postResolutionShare / 100
+/-- Art. 12d(3)(b). Exact leverage calibration in hundredths of a basis point. -/
+def MrelInputs.temHundredthBp (m : MrelInputs) : Nat :=
+  100 * leverageRatio + m.postResolutionShare * leverageRatio
+
+/-- Art. 12d(3)(a). Whole-basis-point quotation, rounded down for display. -/
+def MrelInputs.calibratedTrea (m : MrelInputs) : Nat := m.treaHundredthBp / 100
+
+/-- Art. 12d(3)(b). Whole-basis-point quotation, rounded down for display. -/
+def MrelInputs.calibratedTem (m : MrelInputs) : Nat := m.temHundredthBp / 100
 
 /-- Minimum levels (TREA bp, TEM bp) applicable under a regime. -/
 def MrelInputs.floor (m : MrelInputs) (reg : Regime) : Nat × Nat :=
@@ -263,14 +313,15 @@ def MrelInputs.floor (m : MrelInputs) (reg : Regime) : Nat × Nat :=
   | .cmdi => if m.transferStrategy && !m.gsii then (max base.1 1600, max base.2 475) else base
   | .current => base
 
-/-- The requirement (TREA bp, TEM bp): the calibrated amount, at least the floors. -/
+/-- Art. 12d. Whole basis points for display. Compliance retains the fractional remainder. -/
 def MrelInputs.requirement (m : MrelInputs) (reg : Regime) : Nat × Nat :=
   (max m.calibratedTrea (m.floor reg).1, max m.calibratedTem (m.floor reg).2)
 
 /-- Art. 12a(1): compliance, both ratios met by own funds and eligible liabilities. -/
 def MrelInputs.complies (m : MrelInputs) (reg : Regime) (ofel : Nat) : Bool :=
-  decide ((m.requirement reg).1 * m.trea ≤ 10000 * ofel) &&
-    decide ((m.requirement reg).2 * m.tem ≤ 10000 * ofel)
+  let floors := m.floor reg
+  decide (max m.treaHundredthBp (100 * floors.1) * m.trea ≤ 1000000 * ofel) &&
+    decide (max m.temHundredthBp (100 * floors.2) * m.tem ≤ 1000000 * ofel)
 
 /-- G-SIIs: at least the TLAC levels, 18 % of TREA and 6.75 % of TEM. -/
 theorem gsii_tlac (m : MrelInputs) (reg : Regime) (h : m.gsii = true) :
@@ -294,7 +345,7 @@ theorem transfer_floor (m : MrelInputs) (h : m.transferStrategy = true) :
     is 6 % of TEM. -/
 theorem calibratedTem_eq (m : MrelInputs) (h : m.postResolutionShare = 100) :
     m.calibratedTem = 600 := by
-  simp [MrelInputs.calibratedTem, h, leverageRatio]
+  simp [MrelInputs.calibratedTem, MrelInputs.temHundredthBp, h, leverageRatio]
 
 /-- Compliance is monotone in the amount of own funds and eligible liabilities. -/
 theorem complies_mono (m : MrelInputs) (reg : Regime) {a b : Nat} (hab : a ≤ b)

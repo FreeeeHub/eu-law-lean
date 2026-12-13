@@ -19,7 +19,7 @@ and the amending acts below), retrieved 10 December 2026.
   provisional political agreement in trilogue of 25 June 2025), adopted on 30 March 2026 and
   published in OJ L of 20 April 2026, in force on 10 May 2026 (twentieth day after publication):
   - Regulation (EU) 2026/808 amending the SRMR "as regards early intervention measures, conditions
-    for resolution and funding of resolution action". Art. 3: applies from 11 May 2028; the
+    for resolution and funding of resolution action". Art. 2: applies from 11 May 2028; the
     amendments that concern only the functioning of the SRM apply from 11 June 2026 (hence the
     consolidated version 02014R0806-20260611).
   - Directive (EU) 2026/806 amending the BRRD (and Directive 2014/24/EU on valuation services).
@@ -91,9 +91,9 @@ open EuLaw.Time
 def cmdiPublication : Date := ⟨2026, 4, 20⟩
 /-- Entry into force of the CMDI acts (twentieth day following publication). -/
 def cmdiEntryIntoForce : Date := ⟨2026, 5, 10⟩
-/-- Regulation 2026/808, Art. 3: SRM-only amendments apply from 11 June 2026. -/
+/-- Regulation 2026/808, Art. 2: SRM-only amendments apply from 11 June 2026. -/
 def srmrCmdiEarly : Date := ⟨2026, 6, 11⟩
-/-- Regulation 2026/808, Art. 3: the amended SRMR applies from 11 May 2028. -/
+/-- Regulation 2026/808, Art. 2: the amended SRMR applies from 11 May 2028. -/
 def srmrCmdiApplication : Date := ⟨2028, 5, 11⟩
 /-- Directive 2026/806, Art. 3(1): national measures apply from 12 May 2028. -/
 def brrdCmdiApplication : Date := ⟨2028, 5, 12⟩

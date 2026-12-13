@@ -84,9 +84,28 @@ def lossesA : List Nat := resolutionLosses .current (bankP false false) 7000
 #guard lossesA.sum = 7000
 #guard (({ tlof := 150000, totalAssets := 150000, need := 7000, bailin := 7000 } : Case).fund
   .current) = 0
+/-- Each row here represents a different holder; the identifier pairs its valuations. -/
+private def ownersP := (bankP false false).liabilities.zipIdx.map fun (x, id) => (id, x)
+
 -- NCWO against an estimated insolvency loss of 10 000 (value destruction in liquidation).
 #guard insolvencyLosses .current (bankP false false) 10000 = [5000, 1300, 700, 0, 2000, 1000, 0, 0]
-#guard ncwo lossesA (insolvencyLosses .current (bankP false false) 10000)
+#guard ncwo (waterfallPositions .current ownersP 7000 10000)
+
+-- Two equal-ranking claims of 100. In insolvency each loses 30. A valid exclusion
+-- in resolution spares creditor 101 and places all 60 on creditor 102.
+private def pairedClaims (excluded : Bool) : List (Nat × Liability) :=
+  [(101, ⟨.seniorUnsecured, 100, excluded⟩), (102, ⟨.seniorUnsecured, 100, false⟩)]
+
+#guard ncwo (waterfallPositions .current (pairedClaims false) 60 60)
+#guard !ncwo (waterfallPositions .current (pairedClaims true) 60 60)
+#guard ncwoCompensation (waterfallPositions .current (pairedClaims true) 60 60) =
+  [(101, 0), (102, 30)]
+-- A half-unit of additional loss also counts before any settlement rounding.
+#guard compensationFor (waterfallPositions .current (pairedClaims true) 1 1) 102 = 1 / 2
+-- Multiple matched positions of one claimant, from the independent valuation.
+#guard ncwoCompensation [⟨101, 12, 4⟩, ⟨102, 3, 10⟩, ⟨101, 5, 6⟩] =
+  [(101, 7), (102, 0)]
+#guard ncwoCompensation ([] : List ValuedPosition) = []
 
 /-! ## Scenario B: open-bank bail-in, NCWO breach -/
 
@@ -104,9 +123,9 @@ def lossesB : List Nat := resolutionLosses .current (bankP false false) 15000
 def insB : List Nat := insolvencyLosses .current (bankP false false) 12000
 
 #guard insB = [5000, 1300, 700, 0, 2000, 3000, 0, 0]
-#guard !ncwo lossesB insB
--- Compensation owed by the Fund (Art. 76(1)(e)) to the senior unsecured level.
-#guard ncwoCompensation lossesB insB = [0, 0, 0, 0, 0, 3000, 0, 0]
+#guard !ncwo (waterfallPositions .current ownersP 15000 12000)
+-- Separate payments to the holders at the affected rank add up to precisely 3 000.
+#guard ((ncwoCompensation (waterfallPositions .current ownersP 15000 12000)).map Prod.snd).sum = 3000
 -- Shared pro rata within the level (Art. 15(1)(f)): senior unsecured 20 000, other deposits
 -- 25 000 out of 45 000; rounded down.
 #guard proRata 3000 45000 20000 = 1333
@@ -130,6 +149,7 @@ def caseD : Case where
   tlof := 150000
   totalAssets := 150000
   need := 25000
+  unreallocatedLoss := 8000
   bailin := bailinTotal .current (bankP true true) 25000
 
 #guard caseD.bailin = 17000
@@ -181,6 +201,8 @@ def caseE : Case where
   transferWithExclusion := true
   dgsConditions := true
   dgsCap := 20000
+  unreallocatedLoss := 2000
+  netLossToCover := some 1000  -- the DGS covers the other 1 000 under CMDI
 
 #guard caseE.bailin = 3000                   -- 6 % of TLOF
 #guard caseE.gap8 = 1000
@@ -197,6 +219,23 @@ def caseE : Case where
 #guard caseE.residual .current = 2000
 -- If Art. 79(4)(b) to (e) are not met, no bridge.
 #guard ({ caseE with dgsConditions := false }).fund .cmdi = 0
+
+-- Eight per cent is a prerequisite. With no exclusion, fully passed-on losses, or
+-- no eligible purpose outstanding, the Fund provides no contribution under Art. 27(6).
+private def thresholdOnly : Case :=
+  { tlof := 1000, totalAssets := 1000, need := 120, bailin := 80 }
+
+#guard thresholdOnly.threshold .current && thresholdOnly.fund .current == 0
+#guard ({ thresholdOnly with fundRecapitalisation := 40 }).fund .current == 0
+#guard ({ thresholdOnly with unreallocatedLoss := 12 }).fund .current == 12
+#guard ({ thresholdOnly with unreallocatedLoss := 12, netLossToCover := some 0 }).fund .current == 0
+#guard ({ thresholdOnly with unreallocatedLoss := 12, fundRecapitalisation := 8 }).fund .current == 20
+#guard ({ thresholdOnly with
+  unreallocatedLoss := 12
+  netLossToCover := some 0
+  fundRecapitalisation := 8 } : Case).fund .current == 8
+#guard ({ thresholdOnly with unreallocatedLoss := 120, need := 200 }).fund .current == 50
+#guard ({ thresholdOnly with unreallocatedLoss := 120, bailin := 79 }).fund .current == 0
 
 /-! ## Conditions: public interest before and after CMDI -/
 
@@ -250,6 +289,20 @@ def mrelM : MrelInputs :=
 #guard mrelM.requirement .current = (1500, 450)
 -- Art. 12d(5a) (CMDI): floors of 16 % and 4.75 % bind.
 #guard mrelM.requirement .cmdi = (1600, 475)
+
+-- The standard confidence charge of 3 % applies to the post-resolution TREA of
+-- 95 000, giving 2 850 in addition to loss absorption of 8 000 and capital of 7 600.
+private def reducedTrea : MrelInputs :=
+  { trea := 100000, tem := 160000, p2r := 0, cbr := 300, ccyb := 0, postResolutionShare := 95 }
+
+#guard reducedTrea.requirement .current == (1845, 585)
+#guard reducedTrea.complies .current 18450 && !reducedTrea.complies .current 18449
+#guard ({ reducedTrea with marketConfidenceBp := some 0 }).requirement .current == (1560, 585)
+-- 3.01 % on post-resolution TREA makes the exact rate 1845.95 bp. The displayed
+-- whole-bp quotation stays 1845; funding of 18 459.50 is required.
+private def fractionalCharge := { reducedTrea with marketConfidenceBp := some 301 }
+#guard fractionalCharge.requirement .current == (1845, 585)
+#guard !fractionalCharge.complies .current 18459 && fractionalCharge.complies .current 18460
 
 /-! ## Single Resolution Fund -/
 

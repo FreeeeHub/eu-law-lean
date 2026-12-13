@@ -116,15 +116,14 @@
       "98",
       "99"
     ],
-    "covered": [
-      "18"
-    ],
-    "note": "conditions for resolution, loss waterfall, MREL levels and Fund caps only; Board, procedures and most of the Fund not modelled",
+    "covered": [],
+    "note": "Articles 15, 20 and 76 include the comparison for each identified creditor and its compensation. Article 18 covers the substantive conditions and the Board decision. The Commission and Council objection procedures and entry into effect of the scheme are outside scope. Article 27 covers the loss waterfall and the exclusion contribution subject to qualifying use, the 8% threshold and the 5% cap. MREL, DGS and Fund computations have the assumptions set out in Banking/Funding.",
     "partly": [
       "12a",
       "12d",
       "12e",
       "15",
+      "18",
       "20",
       "22",
       "27",

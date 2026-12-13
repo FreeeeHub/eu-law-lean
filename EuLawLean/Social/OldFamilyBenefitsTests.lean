@@ -185,6 +185,9 @@ def orphan : Orphan := { residence := .IT, legislations := [deLeg, itLeg] }
 -- a survivor's pension under Chapter 3; a civil servants' scheme stays under Chapter 3.
 #guard chapterOf { benefit := .orphansPension, annexVIII := true } == .chapter8
 #guard chapterOf { benefit := .orphansPension } == .chapter3
+-- `OldPensionCoordination.inChapter3` excludes every orphan's pension from Chapter 3; Art. 44(3)
+-- excludes only those "to be granted in accordance with" Chapter 8, that is under Art. 78a.
+#guard OldPensionCoordination.inChapter3 .orphansPension == false
 #guard chapterOf { benefit := .orphansPension, annexVIII := true, civilServants := true } ==
   .chapter3
 -- Art. 79a(2): 60 months in a general scheme and 120 in a civil servants' scheme count as 180
@@ -205,8 +208,8 @@ def claim : PensionClaim :=
 
 /-! ## Art. 79(3): the children become entitled by virtue of an activity -/
 
--- Chapter 8 right 300 (Belgium), activity right 200 (Germany): the Chapter 8 right is suspended,
--- the family receives 200; under Art. 68(2) of 883/2004 it receives 300.
+-- Family allowances: Chapter 8 right 300 (Belgium), activity right 200 (Germany): the Chapter 8
+-- right is suspended, the family receives 200; under Art. 68(2) of 883/2004 it receives 300.
 #guard chapter8Pays .full 300 200 true == 0
 #guard received (suspensionOverlap period2009 born2003 .DE .BE .DE 300 200) == 300
 #guard chapter8Pays .upToOverlap 300 200 true == 100

@@ -151,9 +151,12 @@ Operative parts read on CELLAR on 13 December 2026:
   input (`PastLegislation.lastSubject`); without it, ties keep the order of the input list.
 * Art. 79(3), "shall be suspended", without "up to the amount": the right of Chapter 8 is
   suspended in full when the children become entitled to family benefits by virtue of an activity
-  (`Suspension79.full`). Art. 10(1)(b)(ii) of 574/72 points the same way where the activity is
-  pursued in the State of residence of the children. The reading of a suspension up to the
-  overlapping amount (`Suspension79.upToOverlap`) is available and gives the result of Art. 68(2)
+  (`Suspension79.full`). Where the activity is pursued in the State of residence of the
+  children, Art. 10(1)(b)(ii) of 574/72 likewise suspends the family allowances of Arts. 77 and
+  78 without limit to an amount, but keeps the entitlement, where appropriate, to the benefits
+  other than those family allowances (the increases of pensions in respect of children) at the
+  cost of the competent State; that carve-out is not modelled. The reading of a suspension up to
+  the overlapping amount (`Suspension79.upToOverlap`) is available and gives the result of Art. 68(2)
   of 883/2004 (`upToOverlap_eq_art68`).
 * Art. 79(1)(b): the national rule linking the benefit to the amount of the pension or to the
   periods is an input (`rule`).
@@ -889,9 +892,11 @@ def suspensionOverlap (d birth : Date) (children pensionState activityState : Me
     entitlements := [{ state := pensionState, basis := .pension, other := amount },
       { state := activityState, basis := .activity, other := activityAmount }] }
 
-/-- Art. 79(3) against Art. 68(2) of 883/2004: where the right of Chapter 8 is higher than the
-    right based on an activity, the family receives less under 1408/71 (the activity amount only)
-    than under 883/2004 (the higher amount, with a differential supplement). -/
+/-- Art. 79(3) against Art. 68(2) of 883/2004, for family allowances (the increases of pensions in
+    respect of children may stay payable under Art. 10(1)(b)(ii) of 574/72, not modelled): where
+    the right of Chapter 8 is higher than the right based on an activity, the family receives less
+    under 1408/71 (the activity amount only) than under 883/2004 (the higher amount, with a
+    differential supplement). -/
 theorem art79_3_full_lt_art68 (d birth : Date) (hd : d < reformDate)
     (r p a : MemberState) (amount activityAmount : Nat) (h : activityAmount < amount) :
     activityAmount + chapter8Pays .full amount activityAmount true <

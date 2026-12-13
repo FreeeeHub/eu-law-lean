@@ -239,12 +239,16 @@ def spain : PensionClaim :=
 -- Same theoretical amount 1000: shares 571 + 428 = 999, one euro of rounding lost.
 #guard proRata 1000 240 420 + proRata 1000 180 420 == 999
 
--- Art. 57: 8 months in Austria give no Austrian benefit but count for the others (Art. 57(2)):
--- Italy 1400 * 240 / 428 = 785, Spain 1200 * 180 / 428 = 504 (still above 500).
+-- Art. 57: 8 months in Austria give no Austrian benefit (para. 1). The other institutions take
+-- them into account for the theoretical amount only (para. 2: "for the purposes of Article
+-- 52(1)(b)(i)"; the theoretical amounts here are inputs), not in the ratio of Art. 52(1)(b)(ii):
+-- Italy 1400 * 240 / 420 = 800, Spain 1200 * 180 / 420 = 514, as without Austria; with the 8
+-- months in the ratio they would get 785 and 504.
 def austria : PensionClaim :=
   { state := .AT, periods := 8, independent := none, theoretical := 1300 }
 #guard aggregated [italy, spain, austria] == 428
-#guard awards [italy, spain, austria] == [(.IT, 785), (.ES, 504), (.AT, 0)]
+#guard ratioTotal [italy, spain, austria] == 420
+#guard awards [italy, spain, austria] == [(.IT, 800), (.ES, 514), (.AT, 0)]
 -- Art. 57(3): only short periods everywhere: the last State pays its theoretical amount.
 #guard awards [{ state := .FR, periods := 6, independent := none, theoretical := 90 },
                { state := .BE, periods := 10, independent := none, theoretical := 120 }]

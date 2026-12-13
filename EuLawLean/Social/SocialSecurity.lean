@@ -540,8 +540,10 @@ def total : List Nat → Nat
   | [] => 0
   | x :: l => x + total l
 
-/-- Art. 6: the periods taken into account, those of all Member States (Art. 57(2): short
-    periods included). -/
+/-- Art. 6: the periods taken into account, those of all Member States, short periods included
+    (Art. 57(2): "The competent institution of each of the Member States concerned shall take
+    into account the periods referred to in paragraph 1, for the purposes of Article
+    52(1)(b)(i)", that is for the theoretical amount, an input here). -/
 def aggregated (cs : List PensionClaim) : Nat := total (cs.map (·.periods))
 
 /-- Art. 6: a condition of a minimum period is satisfied with aggregation. -/
@@ -559,18 +561,30 @@ def oneYear : Nat := 12
 def relieved (c : PensionClaim) : Bool :=
   decide (c.periods < oneYear) && c.independent.isNone
 
+/-- Art. 52(1)(b)(ii) with Art. 57(2): the total duration of the periods in the ratio of the
+    pro rata benefit. Art. 57(2) makes the other institutions take the periods of less than one
+    year of a relieved institution into account "for the purposes of Article 52(1)(b)(i)" only,
+    that is for the theoretical amount; read a contrario (as Art. 48(2) of Regulation (EEC)
+    No 1408/71 said expressly: "for the purposes of applying Article 46(2) excepting
+    subparagraph (b)"), they are left out of the ratio, so the other States bear them. -/
+def ratioTotal (cs : List PensionClaim) : Nat :=
+  total ((cs.filter fun c => !relieved c).map (·.periods))
+
 /-- Arts. 52(1) and (3) and 57(1): the amount due from one institution, the higher of the
-    independent and the pro rata benefit, given the aggregated periods. -/
+    independent and the pro rata benefit, given the total duration of the periods in the ratio
+    (`ratioTotal` in `awards`: Art. 57(2) leaves the periods of a relieved institution out of the
+    ratio). -/
 def award (c : PensionClaim) (totalPeriods : Nat) : Nat :=
   if relieved c then 0
   else max (c.independent.getD 0) (proRata c.theoretical c.periods totalPeriods)
 
-/-- Arts. 52 and 57(3): the amount due from each Member State. If every institution is relieved
+/-- Arts. 52 and 57: the amount due from each Member State, the ratio resting on the periods of
+    the institutions not relieved (`ratioTotal`, Art. 57(2)). If every institution is relieved
     under Art. 57(1), the last of them (the last claim in the list, assumed to be the last State
     whose conditions are satisfied) provides the benefit as if all periods had been completed
-    under its legislation, that is its theoretical amount. -/
+    under its legislation, that is its theoretical amount (Art. 57(3)). -/
 def awards (cs : List PensionClaim) : List (MemberState × Nat) :=
-  let t := aggregated cs
+  let t := ratioTotal cs
   if cs.all relieved then
     match cs.getLast? with
     | none => []
@@ -654,6 +668,38 @@ theorem award_short (c : PensionClaim) (t : Nat) (h : c.periods < 12)
     (hi : c.independent = none) : award c t = 0 := by
   have : relieved c = true := by simp [relieved, oneYear, h, hi]
   simp [award, this]
+
+/-- Art. 57(2): the ratio never rests on more periods than those aggregated under Art. 6. -/
+theorem ratioTotal_le (cs : List PensionClaim) : ratioTotal cs ≤ aggregated cs := by
+  unfold ratioTotal aggregated
+  induction cs with
+  | nil => simp [total]
+  | cons c cs ih =>
+    by_cases h : relieved c = true
+    · simp only [List.filter_cons, h, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
+        List.map_cons, total]
+      omega
+    · simp only [List.filter_cons, h, Bool.not_false, ↓reduceIte, List.map_cons, total]
+      omega
+
+/-- Without a relieved institution, the ratio rests on all the aggregated periods, as before. -/
+theorem ratioTotal_eq (cs : List PensionClaim) (h : ∀ c ∈ cs, relieved c = false) :
+    ratioTotal cs = aggregated cs := by
+  unfold ratioTotal aggregated
+  rw [List.filter_eq_self.mpr]
+  intro c hc
+  simp [h c hc]
+
+/-- Art. 57(2): leaving the short periods out of the ratio never lowers what an institution
+    pays. -/
+theorem award_ratioTotal_ge (c : PensionClaim) (cs : List PensionClaim) (h : 0 < ratioTotal cs) :
+    award c (aggregated cs) ≤ award c (ratioTotal cs) := by
+  unfold award
+  split
+  · exact Nat.le_refl _
+  · refine Nat.max_le.mpr ⟨Nat.le_max_left _ _, Nat.le_trans ?_ (Nat.le_max_right _ _)⟩
+    unfold proRata
+    exact Nat.div_le_div_left (ratioTotal_le cs) h
 
 /-- Art. 6: aggregation never makes a minimum-period condition harder to satisfy than the
     periods of one State alone. -/

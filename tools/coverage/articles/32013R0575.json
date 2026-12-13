@@ -741,10 +741,11 @@
     ],
     "covered": [
       "92",
-      "392",
-      "395"
+      "392"
     ],
+    "note": "Art. 392: pre-mitigation classification. Art. 395(1): post-mitigation limits, the authority’s lower absolute limit and the bank’s reasonable limit. Other paragraphs, including the conditional trading-book excess in Art. 395(5), are outside this calculation.",
     "partly": [
+      "395",
       "412",
       "428b",
       "465"

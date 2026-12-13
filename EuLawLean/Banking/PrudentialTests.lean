@@ -170,17 +170,47 @@ def levG : Leverage := { tem := 400000, gsiiRate := GsiiBucket.b2.rate }
 #guard !({ toOthers := 1449 } : Exposure).isLarge 14500
 #guard !({ toInstitutions := 2200, gsiiToGsii := true } : Exposure).withinLimit 14500
 #guard ({ toInstitutions := 2175, gsiiToGsii := true } : Exposure).withinLimit 14500
--- A small bank (Tier 1 400, 25 % = 100): up to EUR 150 million to an institution...
-#guard ({ toInstitutions := 150 } : Exposure).withinLimit 400
-#guard !({ toInstitutions := 151 } : Exposure).withinLimit 400
--- ...but not to a corporate, and not if the non-institution part exceeds 25 %.
+-- Art. 392 and Art. 394(1)(b),(d): EUR 120 million before mitigation (after adjustments
+-- and provisions), EUR 80 million after the recognised protection. On Tier 1 of 1 billion,
+-- the corporate exposure is reportably large and still complies with the 25 % limit.
+def mitigatedCorporate : Exposure := { toOthers := 80, beforeMitigation := some 120 }
+#guard mitigatedCorporate.isLarge 1000 && mitigatedCorporate.withinLimit 1000
+#guard ({ mitigatedCorporate with beforeMitigation := some 100 }).isLarge 1000
+#guard !({ mitigatedCorporate with beforeMitigation := some 99 }).isLarge 1000
+
+-- Art. 395(1): for Tier 1 of 400, an institutional limit above 100 requires an actual
+-- reasonable limit determined by the bank. Its absence cannot establish compliance.
+def interbank : Exposure := { toInstitutions := 150, ownLimit := some 150 }
+#guard interbank.withinLimit 400
+#guard !({ interbank with toInstitutions := 151 }).withinLimit 400
+#guard !({ interbank with toInstitutions := 145, ownLimit := none }).withinLimit 400
+#guard !({ interbank with toInstitutions := 130, ownLimit := some 120 }).withinLimit 400
+#guard ({ interbank with toInstitutions := 120, ownLimit := some 120 }).withinLimit 400
+-- Even a small net exposure cannot validate a purported bank-set limit above 100 % of Tier 1.
+#guard !({ interbank with toInstitutions := 95, ownLimit := some 401 }).withinLimit 400
+
+-- The supervisor lowers the absolute threshold to 125. Its equality boundary passes,
+-- one million more fails. At or below the ordinary 25 % level the ordinary limit prevails.
+#guard ({ interbank with toInstitutions := 125, authorityLimit := some 125 }).withinLimit 400
+#guard !({ interbank with toInstitutions := 126, authorityLimit := some 125 }).withinLimit 400
+#guard ({ toInstitutions := 100, authorityLimit := some 90 } : Exposure).withinLimit 400
+#guard !({ toInstitutions := 101, authorityLimit := some 90 } : Exposure).withinLimit 400
+#guard ({ toInstitutions := 100, authorityLimit := some 100 } : Exposure).withinLimit 400
+#guard ({ toInstitutions := 150 } : Exposure).withinLimit 600
+
+-- The sum of exposures to the non-institution members of the group has its own 25 % cap.
 #guard !({ toOthers := 150 } : Exposure).withinLimit 400
-#guard !({ toInstitutions := 30, toOthers := 120 } : Exposure).withinLimit 400
--- Its own reasonable limit of 120 binds.
-#guard !({ toInstitutions := 130, ownLimit := some 120 } : Exposure).withinLimit 400
--- A very small bank (Tier 1 100): the 100 % of Tier 1 ceiling binds below EUR 150 million.
-#guard !({ toInstitutions := 120 } : Exposure).withinLimit 100
-#guard ({ toInstitutions := 100 } : Exposure).withinLimit 100
+#guard ({ interbank with toInstitutions := 50, toOthers := 100 }).withinLimit 400
+#guard !({ interbank with toInstitutions := 49, toOthers := 101 }).withinLimit 400
+-- A group may include a bank with zero remaining net exposure. The bank's EUR 50 million
+-- policy ceiling then controls, even though the entire residual exposure is corporate.
+#guard !({ institutionWithZeroNetExposure := true, toOthers := 80, ownLimit := some 50 }
+  : Exposure).withinLimit 400
+#guard ({ toOthers := 80 } : Exposure).withinLimit 400
+
+-- A small bank with Tier 1 of 100 may set its own limit at 100, never above it.
+#guard !({ toInstitutions := 120, ownLimit := some 100 } : Exposure).withinLimit 100
+#guard ({ toInstitutions := 100, ownLimit := some 100 } : Exposure).withinLimit 100
 
 /-! ## LCR and NSFR -/
 

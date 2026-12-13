@@ -36,12 +36,21 @@ adjustments to the market risk framework).
   TREA = max{U-TREA; min{x · S-TREA; 125 % · U-TREA}} (the formula is an image in the OJ; the
   125 % cap is confirmed by the supervisory literature, e.g. CSSF/ABBL CRR3 material).
   The brief's figures are correct.
-* Art. 392: a large exposure is one equal to or above 10 % of Tier 1 capital.
-* Art. 395(1): limit 25 % of Tier 1; for exposures to institutions or investment firms, 25 % or
-  EUR 150 million, whichever is higher, provided the exposures to non-institution connected
-  clients stay within 25 %; where EUR 150 million is higher than 25 %, an institution-set
-  reasonable limit applies that does not exceed 100 % of Tier 1. A G-SII's exposure to another
-  G-SII or non-EU G-SII: 15 % of Tier 1.
+* Art. 392: the 10 % Tier 1 classification uses exposure value before exemptions and credit risk
+  mitigation, after the applicable value adjustments, provisions and deductions.
+  Art. 394(1)(b),(d) distinguishes this value from that used for Art. 395(1). See
+  [CRR, consolidation of 26 June 2026](https://eur-lex.europa.eu/eli/reg/2013/575/2026-06-26/eng)
+  and the EBA's C 28.00 column 210 in `Instructions for Large Exposures_EN.DOCX`
+  ([February 2026 reporting instructions](https://eba.europa.eu/sites/default/files/2026-02/8e672d08-e042-4b12-bbc5-30ca77f19c12/en.zip)).
+* Art. 395(1): for a client or connected group, apply the 25 % Tier 1 limit after mitigation.
+  If the client is an institution or investment firm or the group includes one, the general
+  limit is the higher of 25 % and EUR 150 million (or the competent authority's lower absolute
+  limit). The non-institution part remains limited to 25 %. If the absolute limit is higher,
+  the institution must set a reasonable limit under the policies and procedures in Art. 81
+  of Directive 2013/36/EU; the limit itself cannot exceed Tier 1. See EBA C 26.00 row 020.
+  A G-SII's exposure to another G-SII or non-EU G-SII is limited to 15 % after the transition.
+  This tests Art. 395(1); subsequent paragraphs, including the conditional trading-book
+  excess under Art. 395(5), are outside this calculation.
 * Art. 412(1) and Delegated Regulation (EU) 2015/61 (LCR, as amended by Delegated Regulation
   2018/1620): Art. 4(1) LCR = liquidity buffer / net liquidity outflows over 30 calendar days,
   at least 100 %; Art. 33(1) inflows capped at 75 % of outflows (the exemptions of
@@ -305,51 +314,83 @@ theorem leverage_bufferMet_iff (l : Leverage) (t1 : Nat) (h : 0 < l.buffer) :
 
 /-! ## Large exposures, Arts. 392 and 395 -/
 
-/-- An exposure to a client or group of connected clients, after credit risk mitigation
-    (Arts. 399 to 403). -/
+/-- Arts. 392, 394(1)(b),(d) and 395(1): exposure to a client or group of connected clients.
+    Amounts in this section are in EUR million. `toInstitutions` and `toOthers` are the
+    components after mitigation for Art. 395(1). -/
 structure Exposure where
-  /-- Part of the exposure to institutions or investment firms in the group. -/
+  /-- Part of the net exposure to institutions or investment firms. -/
   toInstitutions : Nat := 0
-  /-- Part of the exposure to the other connected clients. -/
+  /-- Part of the net exposure to the other connected clients. -/
   toOthers : Nat := 0
-  /-- The reporting institution is a G-SII and the client is a G-SII or non-EU G-SII (and the
-      12-month compliance period has elapsed). -/
+  /-- Both parties meet the systemic designations and the 12-month compliance period has elapsed. -/
   gsiiToGsii : Bool := false
-  /-- For the EUR 150 million alternative: the institution's own reasonable limit (Art. 395(1)
-      second subparagraph), at most 100 % of Tier 1; `none` if not set (then 100 %). -/
+  /-- The institution's own reasonable limit determined under its concentration-risk policies.
+      `none` means that no such limit was set. -/
   ownLimit : Option Nat := none
+  /-- Art. 392, EBA C 28.00 col. 210: exposure before exemptions and mitigation, after
+      applicable value adjustments, provisions and own-funds deductions. Omission represents a
+      case in which that amount equals the post-mitigation total. -/
+  beforeMitigation : Option Nat := none
+  /-- Art. 395(1): lower absolute amount set by the competent authority, if any. -/
+  authorityLimit : Option Nat := none
+  /-- The client or group includes an institution or investment firm even when its net exposure
+      component is zero. A positive institutional exposure establishes this without another input. -/
+  institutionWithZeroNetExposure : Bool := false
   deriving Repr
 
-/-- Total exposure value. -/
+/-- Art. 395(1): post-mitigation value for the exposure limit. -/
 def Exposure.value (e : Exposure) : Nat := e.toInstitutions + e.toOthers
 
-/-- Art. 392: a large exposure is at least 10 % of Tier 1. -/
-def Exposure.isLarge (e : Exposure) (tier1 : Nat) : Bool := decide (10 * tier1 ≤ 100 * e.value)
+/-- Art. 392: classify at 10 % of Tier 1 before exemptions and mitigation. -/
+def Exposure.isLarge (e : Exposure) (tier1 : Nat) : Bool :=
+  decide (10 * tier1 ≤ 100 * e.beforeMitigation.getD e.value)
 
-/-- EUR 150 million (amounts in EUR million). -/
+/-- Art. 395(1): default absolute amount of EUR 150 million. -/
 def institutionFloor : Nat := 150
 
-/-- Art. 395(1): compliance with the large exposure limit. -/
+/-- Art. 395(1): a supervisor may lower the absolute amount used for institutional clients. -/
+def Exposure.absoluteLimit (e : Exposure) : Nat :=
+  min institutionFloor (e.authorityLimit.getD institutionFloor)
+
+/-- Art. 395(1): the client or at least one member of its connected group is an institution
+    or investment firm. Group membership survives mitigation of the institutional component. -/
+def Exposure.hasInstitution (e : Exposure) : Bool :=
+  e.toInstitutions != 0 || e.institutionWithZeroNetExposure
+
+/-- Art. 395(1), second subparagraph: the bank has set a reasonable limit under its policies,
+    the limit itself is at most 100 % of Tier 1, and the exposure is within it. -/
+def Exposure.withinOwnLimit (e : Exposure) (tier1 : Nat) : Bool :=
+  e.ownLimit.any fun limit => decide (e.value ≤ limit ∧ limit ≤ tier1)
+
+/-- Art. 395(1): test the ordinary exposure limits after mitigation, before any separate
+    trading-book excess permission. For the institutional alternative, the non-institution
+    component remains capped and the institution must observe its own reasonable limit. -/
 def Exposure.withinLimit (e : Exposure) (tier1 : Nat) : Bool :=
   if e.gsiiToGsii then decide (100 * e.value ≤ 15 * tier1)
-  else if e.toInstitutions = 0 then decide (100 * e.value ≤ 25 * tier1)
-  else if 100 * institutionFloor ≤ 25 * tier1 then
-    -- 25 % of Tier 1 is at least EUR 150 million: plain 25 % limit.
+  else if !e.hasInstitution || 100 * e.absoluteLimit ≤ 25 * tier1 then
     decide (100 * e.value ≤ 25 * tier1)
   else
-    -- EUR 150 million is higher: capped at 150, at the institution's reasonable limit (at most
-    -- 100 % of Tier 1), and the non-institution part stays within 25 %.
-    decide (e.value ≤ institutionFloor) && decide (e.value ≤ min tier1 (e.ownLimit.getD tier1)) &&
-      decide (100 * e.toOthers ≤ 25 * tier1)
+    decide (e.value ≤ e.absoluteLimit ∧ 100 * e.toOthers ≤ 25 * tier1) && e.withinOwnLimit tier1
 
-/-- The G-SII to G-SII limit is stricter: complying with 15 % implies complying with the general
-    25 % limit. -/
+/-- Arts. 392 and 395(1): holding the pre-mitigation value fixed, changing either net component
+    cannot change the 10 % classification. The net components still enter the limit test. -/
+theorem isLarge_independent_of_mitigation (e : Exposure) (gross banks others tier1 : Nat) :
+    ({ e with beforeMitigation := some gross, toInstitutions := banks, toOthers := others }
+      : Exposure).isLarge tier1 = ({e with beforeMitigation := some gross}).isLarge tier1 := rfl
+
+/-- Art. 395(1): a bank cannot rely on the higher institutional limit without its own limit. -/
+theorem no_own_limit (e : Exposure) (tier1 : Nat) (hg : e.gsiiToGsii = false)
+    (hi : e.hasInstitution = true) (h : 25 * tier1 < 100 * e.absoluteLimit)
+    (absent : e.ownLimit = none) : e.withinLimit tier1 = false := by
+  simp [Exposure.withinLimit, hg, hi, Nat.not_le.mpr h, Exposure.withinOwnLimit, absent]
+
+/-- Art. 395(1): meeting the 15 % G-SII limit implies meeting the 25 % limit. -/
 theorem gsii_limit_stricter (e : Exposure) (t1 : Nat) (h : e.withinLimit t1 = true)
     (hg : e.gsiiToGsii = true) : 100 * e.value ≤ 25 * t1 := by
   simp [Exposure.withinLimit, hg] at h; omega
 
-/-- Whatever the client, an exposure within the limit never exceeds 100 % of Tier 1 or, if
-    above 25 % of Tier 1, EUR 150 million. -/
+/-- Art. 395(1): an exposure within the limit never exceeds Tier 1; any excess over 25 %
+    is within the statutory absolute amount. -/
 theorem withinLimit_bound (e : Exposure) (t1 : Nat) (h : e.withinLimit t1 = true) :
     e.value ≤ t1 ∧ (25 * t1 < 100 * e.value → e.value ≤ institutionFloor) := by
   unfold Exposure.withinLimit at h
@@ -357,34 +398,54 @@ theorem withinLimit_bound (e : Exposure) (t1 : Nat) (h : e.withinLimit t1 = true
   · simp at h; omega
   · split at h
     · simp at h; omega
-    · split at h
-      · simp at h; omega
-      · simp [Option.getD] at h; unfold institutionFloor at *; omega
+    · simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+      obtain ⟨⟨amount, _⟩, own⟩ := h
+      have bound := Nat.le_trans amount (Nat.min_le_left institutionFloor _)
+      cases hlimit : e.ownLimit with
+      | none => simp [Exposure.withinOwnLimit, hlimit] at own
+      | some limit =>
+        simp [Exposure.withinOwnLimit, hlimit] at own
+        exact ⟨Nat.le_trans own.1 own.2, fun _ => bound⟩
 
-/-- An exposure to non-institutions only, within the limit, is not above 25 % of Tier 1. -/
+/-- Art. 395(1): when the net exposure is solely to non-institutions it may not exceed 25 %. -/
 theorem nonInstitution_25 (e : Exposure) (t1 : Nat) (h : e.withinLimit t1 = true)
     (hi : e.toInstitutions = 0) : 100 * e.value ≤ 25 * t1 := by
   unfold Exposure.withinLimit at h
   split at h
   · simp at h; omega
-  · simp at h; omega
+  · split at h
+    · simpa using h
+    · simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+      simpa [Exposure.value, hi] using h.1.2
 
-/-- More Tier 1 never makes an exposure breach the limit, when the institution sets no own
-    limit. -/
-theorem withinLimit_mono_tier1 (e : Exposure) {t₁ t₂ : Nat} (h : t₁ ≤ t₂)
-    (hn : e.ownLimit = none) (hc : e.withinLimit t₁ = true) : e.withinLimit t₂ = true := by
-  unfold Exposure.withinLimit institutionFloor at *
-  simp only [hn, Option.getD] at *
+/-- Art. 395(1): increasing Tier 1 preserves compliance under the same applicable limits.
+    Once 25 % reaches the absolute amount the ordinary 25 % test applies. -/
+theorem withinLimit_mono (e : Exposure) {t₁ t₂ : Nat} (h : t₁ ≤ t₂)
+    (hc : e.withinLimit t₁ = true) : e.withinLimit t₂ = true := by
+  unfold Exposure.withinLimit at hc ⊢
   by_cases hg : e.gsiiToGsii = true
   · simp [hg] at hc ⊢; omega
-  · by_cases hi : e.toInstitutions = 0
-    · simp [hg, hi] at hc ⊢; omega
-    · by_cases ha : 100 * 150 ≤ 25 * t₁
-      · have hb : 100 * 150 ≤ 25 * t₂ := by omega
-        simp [hg, hi, ha, hb] at hc ⊢; omega
-      · by_cases hb : 100 * 150 ≤ 25 * t₂
-        · simp [hg, hi, ha, hb] at hc ⊢; omega
-        · simp [hg, hi, ha, hb] at hc ⊢; omega
+  · simp [hg] at hc ⊢
+    by_cases hi : e.hasInstitution = true
+    · simp [hi] at hc ⊢
+      split at hc
+      · split <;> omega
+      · obtain ⟨⟨amount, others⟩, own⟩ := hc
+        split
+        · omega
+        · refine ⟨⟨amount, by omega⟩, ?_⟩
+          cases ho : e.ownLimit with
+          | none => simp [Exposure.withinOwnLimit, ho] at own
+          | some limit =>
+            simp [Exposure.withinOwnLimit, ho] at own ⊢
+            exact ⟨own.1, Nat.le_trans own.2 h⟩
+    · simp [hi] at hc ⊢; omega
+
+/-- Art. 395(1): monotonicity also covers banks with no own reasonable limit. -/
+theorem withinLimit_mono_tier1 (e : Exposure) {t₁ t₂ : Nat} (h : t₁ ≤ t₂)
+    (hn : e.ownLimit = none) (hc : e.withinLimit t₁ = true) : e.withinLimit t₂ = true := by
+  have hnone : ({ e with ownLimit := none } : Exposure) = e := by simp [← hn]
+  exact hnone ▸ withinLimit_mono ({ e with ownLimit := none } : Exposure) h (hnone ▸ hc)
 
 /-! ## Liquidity coverage ratio, Art. 412 and Delegated Regulation 2015/61 -/
 

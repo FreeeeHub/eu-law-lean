@@ -468,7 +468,9 @@ def art22 (c : Case) : Option Provision :=
     * In the State of residence: national law if it is the competent State, Art. 19 otherwise.
     * In the competent State: Art. 20 for frontier workers and their families, Art. 21
       otherwise (Art. 21(3)).
-    * Elsewhere: Art. 22(1)(a) or (c), with Art. 22(3) and Art. 22a. -/
+    * Elsewhere: Art. 22(1)(a) or (c), with Art. 22(3) and Art. 22a.
+    Art. 22(4): the application of para. 1 to the insured person does not affect the right of
+    the members of the family, each of whom is a separate `Case`. -/
 def benefitsInKind (c : Case) : Option Provision :=
   if familyExcluded c then none
   else if c.place = c.residence then

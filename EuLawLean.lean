@@ -1883,3 +1883,5 @@ import EuLawLean.Social.GlobalisationFund
 import EuLawLean.Social.GlobalisationFundTests
 import EuLawLean.Food.CeramicArticles
 import EuLawLean.Food.CeramicArticlesTests
+import EuLawLean.Food.RegeneratedCelluloseFilm
+import EuLawLean.Food.RegeneratedCelluloseFilmTests

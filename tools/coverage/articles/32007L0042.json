@@ -1,0 +1,30 @@
+{
+  "32007L0042": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "note": "Arts. 3–4 implement the layer-specific routes and quantitative limits. The positive lists and remaining individual specifications of Annex II, and the detailed plastics lists and test rules incorporated by reference, require external compliance evidence.",
+    "partly": [
+      "3",
+      "4"
+    ],
+    "version": "32007L0042"
+  }
+}

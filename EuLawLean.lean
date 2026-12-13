@@ -2001,3 +2001,5 @@ import EuLawLean.Programmes.EDIRPA
 import EuLawLean.Programmes.EDIRPATests
 import EuLawLean.CriminalProcedure.TransferOfProceedings
 import EuLawLean.CriminalProcedure.TransferOfProceedingsTests
+import EuLawLean.CriminalProcedure.AssetRecovery
+import EuLawLean.CriminalProcedure.AssetRecoveryTests

@@ -1,7 +1,12 @@
+import EuLawLean.Time.Reg1182_71
 import EuLawLean.Health.Regime
 
 /-!
 # Regulatory data protection, market protection and generic entry
+
+* <https://eur-lex.europa.eu/eli/dir/2001/83/2025-01-01/eng>, 02001L0083-20250101
+* <https://eur-lex.europa.eu/eli/dir/2026/2649/oj/eng>, 32026L2649 (prospective)
+* <https://eur-lex.europa.eu/eli/reg/1971/1182/oj/eng>, Art. 3 for administrative periods
 
 ## Old law (applications for the reference product submitted before 24 December 2028)
 
@@ -57,6 +62,9 @@ on 24 December 2041 or after five vouchers (Art. 44).
 
 Assumptions: years are counted with `Date.addMonths` from the date of the MA decision; the
 generic may be placed on the market on the day on which the period ends (the anniversary).
+Use the same half-open interval for a qualifying new indication. Authorisation dates
+have day precision, so a separate qualifying decision on the initial day counts.
+The alternative inclusive final day can be evaluated with `indicationWindow`.
 -/
 
 namespace EuLaw.Health.Protection
@@ -92,12 +100,75 @@ def dataMonths (r : Reference) : Nat :=
 /-- End of data protection: from this date a generic application may refer to the data. -/
 def dataEnd (r : Reference) : Date := r.initialMA.addMonths (dataMonths r)
 
-/-- The significant new indication was obtained in time: during the first eight years (old law)
-    or during the RDP (new law). -/
-def indicationInTime (r : Reference) : Bool :=
+/-- Art. 10(1), fourth subparagraph, of Directive 2001/83 and Art. 84(2) of
+    Directive 2026/2649. The initial authorisation starts the period. Under the
+    anniversary convention above, dataEnd is already outside it. The alternative
+    lets the last anniversary count, still excluding pre-authorisation dates. -/
+def indicationWindow (r : Reference) (includeAnniversary : Bool) : Bool :=
   match r.significantNewIndication with
   | none => false
-  | some d => decide (d ≤ dataEnd r)
+  | some d => decide (r.initialMA ≤ d) &&
+      (decide (d < dataEnd r) || (includeAnniversary && decide (d = dataEnd r)))
+
+/-- Art. 10(1) and new Art. 84(2). Apply the same expiry convention as mayFileGeneric. -/
+def indicationInTime (r : Reference) : Bool := indicationWindow r false
+
+/-- Art. 10(1) and new Art. 84(2). Even an inclusive final anniversary cannot
+    turn a pre-authorisation date into a qualifying extension. -/
+theorem no_pregrant_extension (r : Reference) (d : Date) (inc : Bool)
+    (hd : r.significantNewIndication = some d) (he : d < r.initialMA) :
+    indicationWindow r inc = false := by
+  have hn : ¬ r.initialMA ≤ d := Nat.not_le.mpr he
+  simp [indicationWindow, hd, hn]
+
+/-- Art. 10(1) and new Art. 84(2). The interpretations can disagree only on the
+    anniversary itself, including when a voucher moves the date into the ninth year. -/
+theorem different_only_on_anniversary (r : Reference)
+    (h : indicationWindow r true ≠ indicationInTime r) :
+    r.significantNewIndication = some (dataEnd r) := by
+  cases hd : r.significantNewIndication with
+  | none => simp [indicationWindow, indicationInTime, hd] at h
+  | some d =>
+    apply Classical.byContradiction
+    intro hn
+    have hne : d ≠ dataEnd r := fun he => hn (congrArg some he)
+    simp [indicationWindow, indicationInTime, hd, hne] at h
+
+/-! ## Cross-border confirmation under Directive 2001/83 -/
+
+/-- Art. 10(1), third subparagraph. Where the product was not authorised in the
+    filing State, the applicant names the other Member State where it is or was
+    authorised. The separate one-month clock starts only at the authority's request.
+    A supplied request date denotes receipt by that other competent authority. -/
+structure CrossBorderFiling where
+  authorisedInFilingState : Bool
+  otherStateNamed : Bool
+  requestReceived : Option Date
+  deriving Repr
+
+/-- Art. 10(1), third subparagraph. This checks only the applicant's indication of the
+    reference Member State. A request by the authority is not a filing condition. -/
+def CrossBorderFiling.identificationMet (f : CrossBorderFiling) : Bool :=
+  f.authorisedInFilingState || f.otherStateNamed
+
+/-- Art. 10(1), third subparagraph. Deadline for the required confirmation and
+    accompanying particulars. The request, not the application date, triggers it.
+    Use Art. 3 of Regulation 1182/71 and the responding authority's holidays. -/
+def CrossBorderFiling.confirmationDue (f : CrossBorderFiling) (hol : List Date) : Option Date :=
+  if f.authorisedInFilingState then none
+  else f.requestReceived.map fun d => Reg1182_71.periodEndDate hol d (.months 1)
+
+/-- Art. 10(1), third subparagraph. No deadline under this rule without a request,
+    even where the applicant has identified the other Member State. -/
+theorem no_request_no_clock (domestic named : Bool) (hol : List Date) :
+    (CrossBorderFiling.mk domestic named none).confirmationDue hol = none := by
+  cases domestic <;> rfl
+
+/-- Art. 10(1), third subparagraph. An actual request gives rise to a deadline
+    irrespective of earlier compliance with the naming duty. -/
+theorem confirmation_independent_of_naming (domestic : Bool) (d : Date) (hol : List Date) :
+    (CrossBorderFiling.mk domestic false (some d)).confirmationDue hol =
+    (CrossBorderFiling.mk domestic true (some d)).confirmationDue hol := rfl
 
 /-- New Art. 84(1)(a) to (d), from the facts. -/
 structure Art84Grounds where
@@ -192,7 +263,8 @@ theorem new_bounds (r : Reference) (h : r.regime = .new) :
 theorem base_shorter (t s₁ s₂ : Date) (h1 : regimeOf s₁ = .old) (h2 : regimeOf s₂ = .new) :
     marketMonths { initialMA := t, submitted := s₂ } + 12 =
       marketMonths { initialMA := t, submitted := s₁ } := by
-  simp [marketMonths, Reference.regime, h1, h2, dataMonths, rmpMonths, indicationInTime]
+  simp [marketMonths, Reference.regime, h1, h2, dataMonths, rmpMonths, indicationInTime,
+    indicationWindow]
 
 /-- A generic can be filed only after data protection, and placed on the market only after
     market protection; in particular never before the end of data protection. -/

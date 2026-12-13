@@ -155,6 +155,48 @@ def refC : Protection.Reference := { initialMA := ⟨2027, 6, 1⟩, submitted :=
 #guard Protection.dataEnd { refB with initialMA := ⟨2032, 2, 29⟩ } == ⟨2040, 2, 29⟩
 #guard Protection.marketEnd { refB with initialMA := ⟨2032, 2, 29⟩ } == ⟨2041, 2, 28⟩
 
+/-! ## Art. 10(1) of Directive 2001/83. Timing and other Member States -/
+
+section
+open Protection
+
+-- An earlier date cannot extend the period. Under the existing filing convention,
+-- the first date on which reliance is allowed is already outside the protected window.
+private def premature : Reference := { refA with significantNewIndication := some ⟨2017, 2, 19⟩ }
+#guard !indicationInTime premature
+#guard !indicationWindow premature true
+#guard marketMonths premature == 120
+#guard marketMonths { refA with significantNewIndication := some ⟨2025, 2, 19⟩ } == 132
+private def onAnniversary : Reference := { refA with significantNewIndication := some (dataEnd refA) }
+#guard mayFileGeneric onAnniversary ⟨2025, 2, 20⟩
+#guard !indicationInTime onAnniversary
+#guard indicationWindow onAnniversary true
+#guard marketMonths onAnniversary == 120
+#guard !indicationWindow { refA with significantNewIndication := some ⟨2025, 2, 21⟩ } true
+
+-- New Art. 83(1) and Art. 84(2). A voucher moves the end, not the beginning.
+private def extraYear : Reference :=
+  { refB with voucher := true, significantNewIndication := some ⟨2038, 3, 15⟩ }
+#guard indicationInTime extraYear
+#guard !indicationInTime { extraYear with voucher := false }
+#guard !indicationInTime { extraYear with significantNewIndication := some ⟨2030, 3, 14⟩ }
+#guard !indicationInTime { extraYear with significantNewIndication := some ⟨2039, 3, 15⟩ }
+
+-- The other authority receives the request on 31 January. February 2026 ends
+-- on Saturday, so the one-month limit ends on Monday or the next working day.
+private def foreignFiling : CrossBorderFiling := ⟨false, true, some ⟨2026, 1, 31⟩⟩
+#guard foreignFiling.identificationMet
+#guard !{ foreignFiling with otherStateNamed := false }.identificationMet
+#guard { foreignFiling with otherStateNamed := false, authorisedInFilingState := true }.identificationMet
+#guard foreignFiling.confirmationDue [] == some ⟨2026, 3, 2⟩
+#guard foreignFiling.confirmationDue [⟨2026, 3, 2⟩] == some ⟨2026, 3, 3⟩
+#guard { foreignFiling with otherStateNamed := false }.confirmationDue [] == some ⟨2026, 3, 2⟩
+#guard { foreignFiling with authorisedInFilingState := true }.confirmationDue [] == none
+#guard { foreignFiling with requestReceived := none }.confirmationDue [] == none
+#guard { foreignFiling with requestReceived := some ⟨2024, 1, 31⟩ }.confirmationDue [] ==
+  some ⟨2024, 2, 29⟩
+end
+
 /-! ## Orphan products -/
 
 -- Old regime: MA 1 September 2020.

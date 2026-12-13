@@ -143,6 +143,10 @@ def frontierClaim : Claim67 :=
 #guard entitled67 frontierClaim
 #guard !entitled67 { frontierClaim with art71 := none }
 #guard !entitled67 { frontierClaim with art71 := some { frontier with civilServant := true } }
+-- A claim made in the Netherlands, the competent State, gets no exception (there the condition
+-- is met anyway, the last period being Dutch).
+#guard exception67 frontierClaim
+#guard !exception67 { frontierClaim with claimedIn := .NL }
 
 -- Art. 67(4): an illustrative duration of half the months of employment, at most 24 months.
 #guard duration67 (fun n => min 24 (n / 2)) afterEmployment == 13
@@ -154,11 +158,23 @@ def frontierClaim : Claim67 :=
 def frontierMonths : List PayMonth :=
   List.replicate 6 { state := .NL, pay := 3500 } ++ List.replicate 6 { state := .BE, pay := 2800 }
 
--- Art. 68(1): Belgium pays the frontier worker, who never worked there in his last employment:
--- the normal Belgian wage for a similar job (an illustrative 2 600 euros). Under the previous
--- Art. 62(3) of 883/2004, the Dutch wage.
-#guard basis68 .BE 12 frontierMonths 0 2600 == .normalWage 2600
+-- Art. 68(1) and Fellinger: Belgium pays the frontier worker, who never worked there, on the
+-- Dutch wages, as under the previous Art. 62(3) of 883/2004. The letter of Art. 68(1) alone
+-- would give the normal Belgian wage for a similar job (an illustrative 2 600 euros).
+#guard basis71 frontier 12 frontierMonths 0 2600 == .lastWages (List.replicate 6 3500)
 #guard basisSalaries (toPerson frontier today) 12 frontierMonths == List.replicate 6 3500
+#guard basis68 .BE 12 frontierMonths 0 2600 == .normalWage 2600
+
+def frenchMonths : List PayMonth := List.replicate 8 { state := .FR, pay := 2500 }
+
+-- Art. 68(1): the Portuguese worker back in Portugal (Art. 71(1)(b)(ii)), not employed there:
+-- the normal Portuguese wage for a similar job (an illustrative 1 100 euros). Under the previous
+-- Art. 62(3) of 883/2004, the French wages.
+#guard basis71 seasonalPT 12 frenchMonths 0 1100 == .normalWage 1100
+#guard basisSalaries (toPerson seasonalPT today) 12 frenchMonths == List.replicate 8 2500
+-- Available in France (Art. 71(1)(b)(i)) after 32 weeks of employment there: the French wages.
+#guard basis71 { seasonalPT with availableIn := .competentState } 12 frenchMonths 32 1100
+  == .lastWages (List.replicate 8 2500)
 -- The Netherlands, for the partially unemployed frontier worker employed there for 26 weeks:
 -- the Dutch wages only. Three weeks only: the normal wage.
 #guard basis68 .NL 12 frontierMonths 26 3000 == .lastWages (List.replicate 6 3500)
@@ -191,19 +207,24 @@ def seeker : JobSearch69 :=
 #guard exported69 { seeker with search := { seeker.search with weeksAvailable := 3 } } == 0
 -- Art. 69(1)(c): two months of entitlement left: two months.
 #guard retained69 { seeker with search := { seeker.search with remainingMonths := 2 } } == 2
--- Art. 69(1)(c): a seasonal worker engaged until 20 February 2009: the period ends then.
-#guard end69 { seeker with seasonEnd := some ⟨2009, 2, 20⟩ } == ⟨2009, 2, 20⟩
-#guard end69 { seeker with seasonEnd := some ⟨2009, 6, 30⟩ } == ⟨2009, 4, 5⟩
+-- Art. 69(1)(c): a seasonal worker whose season ends a month and a half after he ceased to be
+-- available (one whole month): one month, until 5 February 2009; a longer season changes nothing.
+#guard retained69 { seeker with seasonMonths := some 1 } == 1
+#guard exported69 { seeker with seasonMonths := some 1 } == 1
+#guard end69 { seeker with seasonMonths := some 1 } == ⟨2009, 2, 5⟩
+#guard retained69 { seeker with seasonMonths := some 5 } == 3
 
 -- Art. 69(2): back on 5 April 2009, seven months left; on 6 April, nothing (Testa), unless the
 -- time limit is extended; a more favourable national law does not help, unlike under Art. 64(2).
 def back (d : Date) : JobSearch69 :=
   { seeker with search := { seeker.search with returnDate := some d } }
 #guard keeps69 (back ⟨2009, 4, 5⟩)
-#guard afterStay69 (back ⟨2009, 4, 5⟩) == 7
-#guard afterStay69 (back ⟨2009, 4, 6⟩) == 0
+#guard afterStay69 (back ⟨2009, 4, 5⟩) 3 == 7
+#guard afterStay69 (back ⟨2009, 4, 6⟩) 3 == 0
 #guard afterStay69 { back ⟨2009, 4, 6⟩ with
-  search := { (back ⟨2009, 4, 6⟩).search with lateReturnAllowed := true } } == 7
+  search := { (back ⟨2009, 4, 6⟩).search with lateReturnAllowed := true } } 3 == 7
+-- Back on 5 February 2009, after one month of benefits in Spain: nine months left.
+#guard afterStay69 (back ⟨2009, 2, 5⟩) 1 == 9
 #guard !keeps69 { back ⟨2009, 4, 6⟩ with
   search := { (back ⟨2009, 4, 6⟩).search with moreFavourableReturn := true } }
 #guard keepsEntitlement { (back ⟨2009, 4, 6⟩).search with moreFavourableReturn := true }

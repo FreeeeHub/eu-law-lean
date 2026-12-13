@@ -21,8 +21,8 @@ reading.
 governs claims until 30 April 2010 (Arts. 90(1) and 91 of Regulation (EC) No 883/2004), and it
 still governs some relations afterwards (third-country nationals with the United Kingdom,
 Switzerland until 31 March 2012, the EEA until EEA Joint Committee Decision No 76/2011). Its
-main use today is as the old law against which Art. 87(8) of 883/2004 is applied
-(`mietheTransition`).
+rules are also the old law against which the transitional provisions of 883/2004 were applied,
+such as Art. 87(8) for atypical frontier workers until 2020 (`mietheTransition`).
 
 ## What is modelled
 
@@ -32,8 +32,10 @@ main use today is as the old law against which Art. 87(8) of 883/2004 is applied
    computed from the model of Art. 71 (para. 3), and aggregation for the duration of benefits
    (para. 4).
 2. Art. 68: the wage of the last employment in the competent State, or the normal wage at the
-   place of residence or stay where that employment lasted less than four weeks (para. 1), and
-   members of the family residing in another Member State (para. 2).
+   place of residence or stay where that employment lasted less than four weeks, and, for a
+   wholly unemployed frontier worker paid by the State of residence, the wage of the last
+   employment in the State of employment (Case 67/79 Fellinger) (para. 1); members of the family
+   residing in another Member State (para. 2).
 3. Art. 69: four weeks of availability before departure (para. 1(a)) and registration within
    seven days (para. 1(b)), reusing the model of Art. 64(1)(a) and (b) of 883/2004, whose wording
    is the same; three months of retention, capped by the entitlement and, for a seasonal worker,
@@ -69,9 +71,11 @@ Proved or shown in the tests, against the previous text of 883/2004 (claims befo
   (`art71_eq_art65_current`, `miethe_jeltes`); the State of residence pays a frontier worker at
   its own expense, without the reimbursement of the previous Art. 65(6) and (7)
   (`frontier_reimbursed_883`).
-* Art. 68(1): a frontier worker paid by the State of residence is assessed on a notional wage
-  (no employment there), under the previous Art. 62(3) on the wage received in the competent
-  State (tests).
+* Art. 68(1): a frontier worker paid by the State of residence is assessed on the wage of the
+  State of employment, as under the previous Art. 62(3) (Fellinger, `fellinger_eq_art62_3`); a
+  worker other than a frontier worker who returns to the State of residence and was not employed
+  there is assessed on the normal wage of the place of residence under the text, on the wage of
+  the competent State under the previous Art. 62(3) (tests).
 
 ## Case law
 
@@ -81,11 +85,17 @@ Operative parts read on CELLAR on 13 December 2026:
   competent State unless the time limit is extended under the second sentence; the grounds add
   that the loss is not limited to the time until the worker is available again, and that the
   extension, a wide discretion, must respect proportionality (`late_return_loses_all`).
-* Case 1/85 Miethe, 12 June 1986, on Art. 71(1) in its original wording, the same as modelled
-  here: a wholly unemployed frontier worker may claim benefits only from the State of residence;
-  one who has kept in the State of last employment personal and business links giving him a
-  better chance of finding work there is a worker other than a frontier worker under
-  Art. 71(1)(b), which the national court alone determines (`Unemployed71.atypicalLinks`).
+* Case 67/79 Fellinger, 28 February 1980, on Art. 68(1) and Art. 71(1)(a)(ii): the institution
+  of the State of residence calculates the benefits of a wholly unemployed frontier worker on the
+  wage received in the last employment in the State of employment (`basis71`). The grounds
+  (para. 6) read the four-week rule as made for the ordinary case of a worker employed in the
+  competent State. Case C-201/91 Grisvard and Kreitz, 1 October 1992, adds that the ceilings of
+  the State of employment do not apply to that wage (ceilings are national law, not modelled).
+* Case 1/85 Miethe, 12 June 1986, on Art. 71(1): a wholly unemployed frontier worker may claim
+  benefits only from the State of residence; one who has kept in the State of last employment
+  personal and business links giving him a better chance of finding work there is a worker other
+  than a frontier worker under Art. 71(1)(b), which the national court alone determines
+  (`Unemployed71.atypicalLinks`).
 * Case C-443/11 Jeltes, 11 April 2013, on Art. 65 of 883/2004 as amended by Regulation (EC)
   No 988/2009 and Art. 71 of 1408/71 as amended by Regulation (EC) No 592/2008: Art. 65 is not to
   be interpreted in the light of Miethe (point 1); Art. 87(8) of 883/2004 applies to atypical
@@ -100,16 +110,21 @@ Operative parts read on CELLAR on 13 December 2026:
   the situation of Art. 71(1)(a)(ii) or (b)(ii).
 * Art. 68(1): the length of the last employment in the State concerned is an input in weeks; the
   wages of the last employment are the last uninterrupted run of months under that legislation
-  (`UnemploymentBenefits.art62Salaries`, reused); the normal wage is an input.
+  (`UnemploymentBenefits.art62Salaries`, reused); the normal wage is an input. Fellinger is
+  applied to the frontier workers of Art. 71(1)(a)(ii) only, as its operative part says; the
+  workers of Art. 71(1)(b)(ii) keep the text.
 * Art. 69(1)(c) and (2): the period of n months ends on the same date n months later, and
   "before the expiry" is read as on or before that date, as the successor module does for
-  Art. 64; the end of the season replaces it when earlier. Art. 69(1)(c) has no extension. The
+  Art. 64. For a seasonal worker, the period remaining until the end of the season is an input
+  in whole months (rounded down). Art. 69(1)(c) has no extension. The
   extension of Art. 69(2), second sentence ("this time limit"), is read as an extension of the
   time limit for return, which keeps the entitlement in the competent State, not of the payment
   abroad. Testa, para. 21 of the grounds, speaks of extending "the three month period laid down
   by Article 69(1)(c)", so a reading under which the payment abroad also continues is possible;
   it is not modelled.
 * Art. 69(3): an earlier departure under Art. 69(1) since the last employment is an input.
+* Art. 69(2): the months of benefits actually received abroad before a return in time are an
+  input (`afterStay69`).
 * Art. 71(1)(b)(i): a partially or intermittently unemployed person other than a frontier worker
   is read as remaining available to his employer. For the comparison with Art. 65 of 883/2004, a
   frontier worker continues to reside in the State of residence, and for another worker
@@ -352,12 +367,17 @@ structure Claim67 where
   art71 : Option Unemployed71 := none
   deriving Repr
 
+/-- Art. 67(3): the exception for the cases of Art. 71(1)(a)(ii) and (b)(ii), for the claim made
+    in the State of residence, whose institution provides the benefits in those cases. -/
+def exception67 (c : Claim67) : Bool :=
+  match c.art71 with
+  | some u => art67Exception u && c.claimedIn == u.residence
+  | none => false
+
 /-- Art. 67(3): the condition of having completed lastly, under the legislation claimed, periods
     of the kind it requires, except in the cases of Art. 71(1)(a)(ii) and (b)(ii). -/
 def lastCondition67 (c : Claim67) : Bool :=
-  (match c.art71 with
-    | some u => art67Exception u
-    | none => false) ||
+  exception67 c ||
     match c.career with
     | [] => false
     | p :: _ => p.spell.state == c.claimedIn && p.spell.kind == c.required
@@ -379,9 +399,7 @@ def duration67 (duration : Nat → Nat) (c : Claim67) : Nat :=
 def toClaim (c : Claim67) (d : Date) : Claim :=
   { claimDate := d, claimedIn := c.claimedIn, career := c.career.map (·.spell),
     required := c.required, qualifyingMonths := c.qualifyingMonths,
-    art65Case := match c.art71 with
-      | some u => art67Exception u
-      | none => false }
+    art65Case := exception67 c }
 
 /-! ### Theorems on Art. 67 -/
 
@@ -490,6 +508,17 @@ def basis68 (st : MemberState) (referenceMonths : Nat) (months : List PayMonth)
   if weeksInLastEmployment < 4 then .normalWage normalWage
   else .lastWages (art62Salaries st referenceMonths months)
 
+/-- Art. 68(1) with Art. 71, as interpreted in Case 67/79 Fellinger: the institution of the State
+    of residence calculates the benefits of a wholly unemployed frontier worker
+    (Art. 71(1)(a)(ii)) on the wage of his last employment in the State of employment, although
+    he never worked in its territory. In the other cases, the institution that provides the
+    benefits (`state71`) applies Art. 68(1) to the employment in its territory
+    (`weeksInLastEmployment` there). -/
+def basis71 (u : Unemployed71) (referenceMonths : Nat) (months : List PayMonth)
+    (weeksInLastEmployment normalWage : Nat) : Basis68 :=
+  if provision71 u == .aII then .lastWages (art62Salaries u.competent referenceMonths months)
+  else basis68 (state71 u) referenceMonths months weeksInLastEmployment normalWage
+
 /-- A member of the family, for Art. 68(2). -/
 structure Relative where
   residence : MemberState
@@ -521,6 +550,21 @@ theorem lastWages_state (st : MemberState) (n : Nat) (months : List PayMonth) (w
   · simp only [Basis68.lastWages.injEq] at h
     exact ⟨h.symm, by omega⟩
 
+/-- Art. 68(1) and Fellinger against the previous Art. 62(3) of 883/2004: a wholly unemployed
+    frontier worker paid by the State of residence is assessed on the same wages under both
+    Regulations, those of his last employment in the State of employment. -/
+theorem fellinger_eq_art62_3 (u : Unemployed71) (d : Date) (n : Nat) (months : List PayMonth)
+    (w wage : Nat) (hp : provision71 u = .aII) (hr : u.residence ≠ u.competent)
+    (hv : art65Version (toPerson u d) = .current) :
+    basis71 u n months w wage = .lastWages (basisSalaries (toPerson u d) n months) := by
+  have hf : u.kind = .wholly ∧ u.frontierWorker = true := by
+    revert hp
+    cases hc : u.civilServant <;> cases hf : u.frontierWorker <;> cases ha : u.atypicalLinks <;>
+      cases hk : u.kind <;> cases hav : u.availableIn <;> simp [provision71, hc, hf, ha, hk, hav]
+  unfold basisSalaries art62_3 unemploymentState
+  rw [hv]
+  simp [basis71, hp, toPerson, hf.1, hf.2, hr]
+
 /-- Art. 68(2): where nobody else is entitled for them, every member counts, wherever he
     resides. -/
 theorem family68_all (competent : MemberState) (ms : List Relative)
@@ -542,26 +586,25 @@ theorem family68_all (competent : MemberState) (ms : List Relative)
     ignored. -/
 structure JobSearch69 where
   search : JobSearch
-  /-- Art. 69(1)(c), second sentence: for a seasonal worker, the end of the season for which he
-      was engaged. -/
-  seasonEnd : Option Date := none
+  /-- Art. 69(1)(c), second sentence: for a seasonal worker, the period remaining until the end
+      of the season for which he was engaged, from the date he ceased to be available, in whole
+      months (an input, rounded down). -/
+  seasonMonths : Option Nat := none
   /-- Art. 69(3): Art. 69(1) was already invoked since the last period of employment. -/
   alreadyInvoked : Bool := false
   deriving Repr
 
 /-- Art. 69(1)(c) and (3): the months for which the entitlement continues: three, never more
-    than the remaining entitlement under the legislation of the competent State; none if
-    Art. 69(1) was already invoked since the last period of employment. No extension. -/
+    than the remaining entitlement under the legislation of the competent State nor, for a
+    seasonal worker, than the period remaining until the end of the season; none if Art. 69(1)
+    was already invoked since the last period of employment. No extension. -/
 def retained69 (j : JobSearch69) : Nat :=
-  if j.alreadyInvoked then 0 else min 3 j.search.remainingMonths
+  if j.alreadyInvoked then 0
+  else min (min 3 j.search.remainingMonths) (j.seasonMonths.getD 3)
 
 /-- Art. 69(1)(c): the date on which the period ends: the same date `retained69` months after
-    the person ceased to be available (assumption), or the end of the season if earlier. -/
-def end69 (j : JobSearch69) : Date :=
-  let e := j.search.ceased.addMonths (retained69 j)
-  match j.seasonEnd with
-  | some s => if s < e then s else e
-  | none => e
+    the person ceased to be available (assumption). -/
+def end69 (j : JobSearch69) : Date := j.search.ceased.addMonths (retained69 j)
 
 /-- Art. 69(1): the months of benefits provided in the States gone to (Art. 70(1)); none if the
     four weeks of Art. 69(1)(a) were not completed and no earlier departure was authorised
@@ -579,10 +622,11 @@ def keeps69 (j : JobSearch69) : Bool :=
     | some r => decide (r ≤ end69 j)
     | none => false
 
-/-- Art. 69(2) and Testa: the months of entitlement left in the competent State after the stay:
+/-- Art. 69(2) and Testa: the months of entitlement left in the competent State after the stay,
+    where `received` months of benefits were received abroad (an input, at most `exported69`):
     the rest of the entitlement on a return in time, nothing otherwise ("all entitlement"). -/
-def afterStay69 (j : JobSearch69) : Nat :=
-  if keeps69 j then j.search.remainingMonths - exported69 j else 0
+def afterStay69 (j : JobSearch69) (received : Nat) : Nat :=
+  if keeps69 j then j.search.remainingMonths - min received (exported69 j) else 0
 
 /-- Art. 70(2) and (3): how the competent institution reimburses. -/
 inductive Reimbursement70 where
@@ -632,13 +676,11 @@ theorem retained69_le (j : JobSearch69) :
 
 /-- Art. 69(1)(c), second sentence: for a seasonal worker the period never runs beyond the end
     of the season. -/
-theorem end69_season (j : JobSearch69) (s : Date) (h : j.seasonEnd = some s) : end69 j ≤ s := by
-  unfold end69
-  simp only [h]
-  split
-  · exact Nat.le_refl _
-  · rename_i hs
-    exact Nat.le_of_not_lt hs
+theorem retained69_season (j : JobSearch69) (m : Nat) (h : j.seasonMonths = some m) :
+    retained69 j ≤ m := by
+  unfold retained69
+  simp only [h, Option.getD_some]
+  split <;> omega
 
 /-- Art. 69(3): Art. 69(1) can be invoked only once between two periods of employment. -/
 theorem second_departure_none (j : JobSearch69) (h : j.alreadyInvoked = true) :
@@ -649,7 +691,8 @@ theorem second_departure_none (j : JobSearch69) (h : j.alreadyInvoked = true) :
     extension of the time limit, loses all entitlement in the competent State, whatever remained
     under its legislation. -/
 theorem late_return_loses_all (j : JobSearch69) (r : Date) (hr : j.search.returnDate = some r)
-    (hlate : end69 j < r) (hl : j.search.lateReturnAllowed = false) : afterStay69 j = 0 := by
+    (hlate : end69 j < r) (hl : j.search.lateReturnAllowed = false) (received : Nat) :
+    afterStay69 j received = 0 := by
   have : ¬ r ≤ end69 j := fun h => Nat.lt_irrefl _ (Nat.lt_of_lt_of_le hlate h)
   simp [afterStay69, keeps69, hr, hl, this]
 
@@ -663,13 +706,15 @@ theorem more_favourable_ignored (j : JobSearch69) (r : Date)
   simp [keeps69, keepsEntitlement, hr, hl, hf, this]
 
 /-- Art. 69(1)(c) against the previous Art. 64(1)(c) and (3) of 883/2004: for a first departure
-    without extension, the entitlement is retained for the same number of months. -/
+    without extension, outside seasonal work, the entitlement is retained for the same number of
+    months. -/
 theorem retained69_eq_current (j : JobSearch69) (hv : chapterVersion j.search.claimDate = .current)
     (he : j.search.extensionMonths = 0) (hi : j.alreadyInvoked = false)
-    (ha : j.search.alreadyRetainedMonths = 0) : retained69 j = retainedMonths j.search := by
+    (hs : j.seasonMonths = none) (ha : j.search.alreadyRetainedMonths = 0) :
+    retained69 j = retainedMonths j.search := by
   have hv' : versionOn j.search.claimDate = .current := hv
-  simp only [retained69, hi, retainedMonths, periodMonths, exportMonths, exportMaxMonths, hv', hv,
-    he, ha, totalCap, Bool.false_eq_true, ↓reduceIte]
+  simp only [retained69, hi, hs, Option.getD_none, retainedMonths, periodMonths, exportMonths,
+    exportMaxMonths, hv', hv, he, ha, totalCap, Bool.false_eq_true, ↓reduceIte]
   split <;> omega
 
 /-- Art. 69(1)(c) against Art. 64(1)(c) of 883/2004 as amended by Regulation (EU) 2026/2359: a

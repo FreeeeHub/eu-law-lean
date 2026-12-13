@@ -69,6 +69,9 @@ Regulation 263/2011 itself is not modelled here.
 * Residual fiscal benefits are given by function, net benefits by detailed benefit and scheme;
   the act does not say how the former reach the latter. They are added here at function level,
   across all schemes (`netByFunction`); no allocation to schemes or benefits is made.
+* Every benefit item has a net figure for every listed scheme, a zero where the scheme pays
+  none of it, as the core table of Regulation 1322/2007 has an amount in every cell; a blank
+  cell (`none`) makes the transmission non-conforming.
 * The gross benefits are the cells of the core quantitative table of the same reference year,
   which must itself be valid under Regulation 1322/2007. Amounts are in minor units of national
   currency, as in that table.

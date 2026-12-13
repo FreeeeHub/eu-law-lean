@@ -350,7 +350,17 @@ def activityRule (s : Situation) : MemberState :=
   | [st] => st                                           -- Art. 11(3)(a), Art. 13(3)
   | _ => art13_1 s.residence s.employments               -- Art. 13(1), Art. 13(3)
 
-/-- Title II: the Member State whose legislation applies (Art. 11(1): a single one). -/
+/-- Title II: the Member State whose legislation applies (Art. 11(1): a single one), under the
+    rules of Title II in application on the date of the situation (for Art. 12, on the date of
+    sending, `postingVersion`). Not applied here: the transitional period of Art. 87b(4), first and
+    second subparagraphs, under which, where the rules applicable from 2 November 2028 designate
+    another legislation, "the legislation applicable before that date shall continue to apply for
+    a transitional period lasting for as long as the situation remains unchanged", ending "in any
+    event" on 2 November 2036, unless the person requests otherwise. It needs the legislation
+    applicable before that date, the date of any change and the request, and is modelled by
+    `CoordinationPrinciples.transition87b`, whose `current` is the result of this function; that
+    module imports this one, not the reverse. The period does not apply to Art. 12 (third
+    subparagraph), which `postingVersion` handles. -/
 def applicableLegislation (s : Situation) : MemberState :=
   match s.art16Agreement with
   | some m => m                                          -- Art. 16(1)

@@ -185,8 +185,8 @@ def orphan : Orphan := { residence := .IT, legislations := [deLeg, itLeg] }
 -- a survivor's pension under Chapter 3; a civil servants' scheme stays under Chapter 3.
 #guard chapterOf { benefit := .orphansPension, annexVIII := true } == .chapter8
 #guard chapterOf { benefit := .orphansPension } == .chapter3
--- `OldPensionCoordination.inChapter3` excludes every orphan's pension from Chapter 3; Art. 44(3)
--- excludes only those "to be granted in accordance with" Chapter 8, that is under Art. 78a.
+-- `OldPensionCoordination.PensionItem.orphansPension` is the orphan's pension "to be granted in
+-- accordance with" Chapter 8 (Art. 44(3)), that is the case of Art. 78a.
 #guard OldPensionCoordination.inChapter3 .orphansPension == false
 #guard chapterOf { benefit := .orphansPension, annexVIII := true, civilServants := true } ==
   .chapter3

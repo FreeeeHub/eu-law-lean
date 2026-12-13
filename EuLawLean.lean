@@ -508,6 +508,8 @@ import EuLawLean.Institutions.CivilServiceTribunal
 import EuLawLean.Institutions.CivilServiceTribunalTests
 import EuLawLean.Institutions.Comitology
 import EuLawLean.Institutions.ComitologyTests
+import EuLawLean.Institutions.InsuranceCommittee
+import EuLawLean.Institutions.InsuranceCommitteeTests
 import EuLawLean.Institutions.ExecutiveAgencies
 import EuLawLean.Institutions.ExecutiveAgenciesTests
 import EuLawLean.Institutions.FundamentalRightsAgency

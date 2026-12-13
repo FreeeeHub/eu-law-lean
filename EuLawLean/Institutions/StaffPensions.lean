@@ -10,7 +10,8 @@ Art. 1 lays down the Staff Regulations of Officials (ELI
 retrieved from CELLAR, the text used by `EuLawLean/Institutions/StaffRegulations.lean`. The
 articles modelled here are Arts. 82, 83, 83a and 84 of Title V, Chapter 3, with Annex VIII
 ("Pension scheme") Chapter 1 (Art. 1), Chapter 2 (Arts. 2 to 12), Chapter 7 (Arts. 36 to 46) and
-Chapter 8 (Arts. 48 to 51), and Annex XII (rules for implementing Art. 83a). This module
+Chapter 8 (Arts. 48 to 51), and Annex XII (rules for implementing Art. 83a). Art. 84 refers to
+Annex VIII for the detailed rules; its Chapters 3 to 6 are not modelled here. This module
 completes Art. 77, whose amount (accrual rate, 70 % ceiling, 4 % floor) is modelled in
 `StaffRegulations`; it reuses `accruedBp`, `capCents`, `floorCents`, `retirementPension`,
 `reducedPension` and `minimumSubsistence` from there.

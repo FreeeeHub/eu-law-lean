@@ -922,7 +922,8 @@ theorem institution_last (s d a : Bool) (h : deathBeneficiaries s d a = .institu
 
 /-- Art. 73(2)(a), first indent: the spouse's share, the share under the law of succession (an
     input) but not less than 25 % of the lump sum, rounded up to the cent. -/
-def spouseShare (lump successionShare : Nat) : Nat := min lump (max successionShare ((lump + 3) / 4))
+def spouseShare (lump successionShare : Nat) : Nat :=
+  min lump (max successionShare ((lump + 3) / 4))
 
 theorem spouseShare_quarter (lump s : Nat) : lump ≤ 4 * spouseShare lump s := by
   unfold spouseShare

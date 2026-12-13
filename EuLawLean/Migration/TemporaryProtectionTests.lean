@@ -79,11 +79,32 @@ def fled2022 : Date := ⟨2022, 3, 1⟩
 #guard ukraineCoverage .otherLegalResident fled2022 == .optional
 #guard ukraineCoverage .ukrainianNational ⟨2022, 2, 23⟩ == .notCovered
 
--- 2026/1912 Art. 2: new applicant in September 2026 without proof of military compliance.
+-- 2026/1912 Art. 2: new applicant in September 2026 with the extra condition unmet.
 #guard !ukraineGrantAllowed ⟨2026, 9, 1⟩ false false
 #guard ukraineGrantAllowed ⟨2026, 9, 1⟩ true false
 #guard ukraineGrantAllowed ⟨2026, 9, 1⟩ false true
 #guard ukraineGrantAllowed ⟨2026, 7, 30⟩ false false
+
+-- Implementing Decision 2026/1912, Arts. 2 and 3, corrected in OJ L 2026/90680.
+-- The old printed July boundary falls before the corrected date.
+#guard ukraineGrantAllowed ⟨2026, 7, 31⟩ false false
+#guard ukraineGrantAllowed ⟨2026, 8, 4⟩ false false
+#guard !ukraineGrantAllowed ⟨2026, 8, 5⟩ false false
+#guard ukraineEndOn ukraineConditionFrom == ⟨2028, 3, 4⟩
+
+-- A continuous holder on 4 August qualifies even if status began after 30 July.
+private def retained : Option ProtectionHistory := some ⟨⟨2026, 8, 4⟩, true⟩
+#guard grantConditionMet ukraineConditionFrom retained false true false
+#guard grantConditionMet ⟨2027, 3, 5⟩ retained false true false
+#guard !grantConditionMet ⟨2026, 9, 1⟩ (some ⟨⟨2026, 8, 5⟩, true⟩) false false false
+#guard !grantConditionMet ⟨2026, 9, 1⟩ (some ⟨⟨2022, 4, 1⟩, false⟩) false false false
+
+-- No qualifying history. A document alone cannot substitute for compliance.
+#guard grantConditionMet ⟨2026, 8, 4⟩ none false true false
+#guard !grantConditionMet ukraineConditionFrom none false false true
+#guard !grantConditionMet ukraineConditionFrom none true true false
+#guard grantConditionMet ukraineConditionFrom none true true true
+#guard grantConditionMet ukraineConditionFrom none true false false
 
 /-! ## Arts. 8 to 16: treatment -/
 

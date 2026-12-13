@@ -44,11 +44,13 @@ and unamended, and both instruments apply side by side (`directiveInForce`,
 * Implementing Decision (EU) 2025/1460 of 15 July 2025 (OJ L, 24.7.2025), Art. 4(2): extended
   until 4 March 2027.
 * Implementing Decision (EU) 2026/1912 of 30 July 2026 (OJ L, 4.8.2026), Arts. 4(2) and
-  5(3)(a): extended until 4 March 2028 (Art. 1, applicable from 5 March 2027); Art. 2: from
-  31 July 2026 temporary protection is "only be granted to those who satisfy their military
-  obligations in Ukraine", except for persons enjoying it in a Member State on or before
-  30 July 2026 and continuously retaining it there; in force on the day after publication
-  (Art. 3).
+  5(3)(a) of the Directive. Decision Art. 1 extends protection until 4 March 2028
+  and applies from 5 March 2027. Decision Art. 2 applies from 5 August 2026, the day
+  after publication (Art. 3). The exception covers persons already protected on or
+  before 4 August 2026 who retain that status continuously in that Member State.
+  Corrected text 02026D1912-20260804 checked on 13 December 2026:
+  <https://eur-lex.europa.eu/eli/dec_impl/2026/1912/2026-08-04/eng>,
+  corrigendum <https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202690680>.
 * All four extension decisions enter into force on the twentieth day after publication except
   2026/1912 (day after); computed with `OfficialJournal.entryIntoForce`.
 
@@ -649,11 +651,57 @@ def ukraineCoverage (c : UkraineCategory) (displacedOn : Date) : UkraineCoverage
     | .otherLegalResident => .optional
     | .none => .notCovered
 
-/-- 2026/1912 Art. 2: from 31 July 2026, protection is granted only to persons who satisfy their
-    military obligations in Ukraine, except persons enjoying it in a Member State on or before
-    30 July 2026 and continuously retaining it there. -/
+/-- Implementing Decision 2026/1912 Art. 2, second subparagraph, as corrected in
+    OJ L 2026/90680. Last qualifying date for the exception. -/
+def ukraineHolderCutoff : Date := ⟨2026, 8, 4⟩
+
+/-- Implementing Decision 2026/1912 Art. 3, second paragraph, as corrected.
+    Only Art. 2 applies from this date. -/
+def ukraineConditionFrom : Date := ⟨2026, 8, 5⟩
+
+/-- Art. 2 and Art. 3 of 2026/1912. There is no gap between the last qualifying day
+    and application of the individual condition. -/
+theorem ukraine_cutoff_adjacent :
+    ukraineHolderCutoff.addDays 1 = ukraineConditionFrom := by decide
+
+/-- Art. 2 of 2026/1912. Check only this additional condition, without prejudice to
+    Union law and fundamental rights. The first flag includes any applicable proof.
+    The second requires uninterrupted status in the same Member State from a qualifying
+    date. Use `grantConditionMet` when the underlying facts are available. -/
 def ukraineGrantAllowed (d : Date) (militaryCompliant continuousHolder : Bool) : Bool :=
-  decide (d < ⟨2026, 7, 31⟩) || continuousHolder || militaryCompliant
+  decide (d < ukraineConditionFrom) || continuousHolder || militaryCompliant
+
+/-- Art. 2 of 2026/1912. Start of the current status and continuity through the assessment
+    in the Member State concerned. A previous status elsewhere is insufficient. -/
+structure ProtectionHistory where
+  heldFrom : Date
+  retainedInSameState : Bool
+  deriving Repr
+
+/-- Art. 2, second subparagraph, of 2026/1912. An ongoing spell must have started on
+    or before the corrected cut-off. Absence of such a spell is represented by none. -/
+def retainedStatus (history : Option ProtectionHistory) : Bool :=
+  history.any fun h => decide (h.heldFrom ≤ ukraineHolderCutoff) && h.retainedInSameState
+
+/-- Art. 2, first subparagraph, of 2026/1912. Compliance and evidence where applicable
+    are distinct facts. The model does not determine when evidence is required. -/
+def grantConditionMet (d : Date) (history : Option ProtectionHistory)
+    (compliant proofRequired proofPresented : Bool) : Bool :=
+  ukraineGrantAllowed d (compliant && (!proofRequired || proofPresented)) (retainedStatus history)
+
+/-- Art. 2 and Art. 3 of 2026/1912. This condition cannot prevent an earlier grant. -/
+theorem condition_not_retroactive (d : Date) (h : d < ukraineConditionFrom)
+    (history : Option ProtectionHistory) (c r p : Bool) :
+    grantConditionMet d history c r p = true := by
+  simp [grantConditionMet, ukraineGrantAllowed, h]
+
+/-- Art. 2 of 2026/1912. After application, absent the exception, the individual
+    condition requires compliance and any evidence that is applicable. -/
+theorem ordinary_grant_iff (d : Date) (h : ukraineConditionFrom ≤ d)
+    (history : Option ProtectionHistory) (hn : retainedStatus history = false) (c r p : Bool) :
+    grantConditionMet d history c r p = true ↔ c = true ∧ (r = false ∨ p = true) := by
+  have hd : ¬d < ukraineConditionFrom := Nat.not_lt_of_le h
+  simp [grantConditionMet, ukraineGrantAllowed, hd, hn]
 
 /-- 2026/1912 Art. 2, second subparagraph: continuous holders are never affected. -/
 theorem continuous_holder_unaffected (d : Date) (m : Bool) :
@@ -693,6 +741,13 @@ def ext2025 : Extension :=
 def ext2026 : Extension :=
   ⟨"2026/1912", ⟨2026, 7, 30⟩, ⟨2026, 8, 4⟩, entryIntoForce ⟨2026, 8, 4⟩ (some .dayFollowing),
     ⟨2028, 3, 4⟩⟩
+
+/-- Implementing Decision 2026/1912 Art. 3. Art. 2 applies on entry into force,
+    before Art. 1 extends the previous period from 5 March 2027. -/
+theorem individual_condition_before_extension :
+    ukraineConditionFrom = ext2026.inForce ∧
+    ukraineConditionFrom < ext2025.endsOn.addDays 1 ∧
+    ext2025.endsOn.addDays 1 = ⟨2027, 3, 5⟩ := by decide
 
 /-- Art. 4(2): the Ukraine extension decisions, in order. -/
 def ukraineExtensions : List Extension := [ext2023, ext2024, ext2025, ext2026]

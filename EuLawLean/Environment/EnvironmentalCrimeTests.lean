@@ -170,18 +170,28 @@ def noBenefitCase : LiabilityCase :=
 #guard percentOf 800000000 3 == 24000000
 #guard percentOf 1000000000 3 == 30000000
 
--- Below EUR 800 000 000 turnover the fixed euro amounts dominate; from EUR 800 000 000 the
--- percentage share dominates (both tiers cross over at exactly EUR 800 000 000).
-#guard fineFloorHigher 799999999 == 40000000
-#guard fineFloorHigher 800000000 == 40000000
-#guard fineFloorHigher 900000000 == 45000000
-#guard fineFloorLower 799999999 == 24000000
-#guard fineFloorLower 800000000 == 24000000
-#guard fineFloorLower 1000000000 == 30000000
--- The higher tier always dominates the lower tier (theorem of the main module).
-example : ∀ t : Nat, fineFloorLower t ≤ fineFloorHigher t := higherFine_ge_lowerFine
+-- Turnover basis vs fixed-amount basis (Art. 7(3)): Member States choose which basis applies.
+-- Both tiers cross over at exactly EUR 800 000 000 turnover.
+#guard fineFloorHigher .turnover 799999999 == 39999999
+#guard fineFloorHigher .turnover 800000000 == 40000000
+#guard fineFloorHigher .turnover 900000000 == 45000000
+#guard fineFloorHigher .fixedAmount 100000000 == 40000000
+#guard fineFloorHigher .fixedAmount 1000000000 == 40000000
+#guard fineFloorLower .turnover 799999999 == 23999999
+#guard fineFloorLower .turnover 800000000 == 24000000
+#guard fineFloorLower .turnover 1000000000 == 30000000
+#guard fineFloorLower .fixedAmount 100000000 == 24000000
+-- Dispatch through `fineFloor` by offence point and chosen basis.
+#guard fineFloor .a .turnover 1000000000 == 50000000
+#guard fineFloor .a .fixedAmount 1000000000 == 40000000
+#guard fineFloor .m .turnover 1000000000 == 30000000
+#guard fineFloor .m .fixedAmount 1000000000 == 24000000
+-- The higher tier always dominates the lower tier under each basis (theorem of the main module).
+example : ∀ (b : FineBasis) (t : Nat), fineFloorLower b t ≤ fineFloorHigher b t :=
+  higherFine_ge_lowerFine
 example : ∀ t : Nat, 40000000 ≤ percentOf t 5 ↔ 800000000 ≤ t := higherFine_crossover
 example : ∀ t : Nat, 24000000 ≤ percentOf t 3 ↔ 800000000 ≤ t := lowerFine_crossover
+example := basis_choice_strictly_below_max
 
 /-! ## Art. 8 and Art. 9: circumstances -/
 

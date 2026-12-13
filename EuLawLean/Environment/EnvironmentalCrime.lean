@@ -32,8 +32,9 @@ rounded down (in favour of the person fined), so the 5 % and 3 % turnover shares
 * Art. 4: inciting, aiding and abetting (Art. 4(1)) and attempt (Art. 4(2)).
 * Art. 5: imprisonment floors of Art. 5(2)(a) to (e) for natural persons and the accessory
   penalties of Art. 5(3).
-* Art. 6: liability of legal persons. Art. 7: fines floors of Art. 7(3)(a) and (b) and the
-  sanctions of Art. 7(2); Art. 7(4) requires more severe penalties for Art. 3(3) offences.
+* Art. 6: liability of legal persons. Art. 7: fine floors of Art. 7(3)(a) and (b) under the
+  Member State's chosen `FineBasis` (`turnover` or `fixedAmount`) and the sanctions of Art.
+  7(2); Art. 7(4) requires more severe penalties for Art. 3(3) offences.
 * Art. 8 and Art. 9: aggravating and mitigating circumstances.
 * Art. 10: freezing and confiscation (with Directive 2014/42/EU for bound Member States).
 * Art. 11: limitation periods for prosecution (Art. 11(2)) and enforcement (Art. 11(3)), and
@@ -320,21 +321,37 @@ def art7_3_b (pt : OffencePoint) : Bool :=
   | .m | .n | .o | .q | .r => true
   | _ => false
 
+/-- Art. 7(3): Member States choose whether to set the maximum fine floor as a percentage of
+    total worldwide turnover (point (i)) or as a fixed euro amount (point (ii)); unlike
+    provisions using "whichever is higher", Art. 7(3) leaves the choice of basis to the
+    Member State. -/
+inductive FineBasis where
+  | turnover
+  | fixedAmount
+  deriving DecidableEq, Repr
+
 /-- `p` % of `x`, rounded down: `x * p / 100`. -/
 def percentOf (x p : Nat) : Nat := x * p / 100
 
-/-- Art. 7(3)(a): the floor of the maximum fine for the higher tier, the higher of 5 % of
-    the total worldwide turnover and EUR 40 000 000. -/
-def fineFloorHigher (turnover : Nat) : Nat := max (percentOf turnover 5) 40000000
+/-- Art. 7(3)(a): the floor of the maximum fine for the higher tier, under the chosen basis:
+    5 % of total worldwide turnover or EUR 40 000 000. -/
+def fineFloorHigher (basis : FineBasis) (turnover : Nat) : Nat :=
+  match basis with
+  | .turnover => percentOf turnover 5
+  | .fixedAmount => 40000000
 
-/-- Art. 7(3)(b): the floor of the maximum fine for the lower tier, the higher of 3 % of the
-    total worldwide turnover and EUR 24 000 000. -/
-def fineFloorLower (turnover : Nat) : Nat := max (percentOf turnover 3) 24000000
+/-- Art. 7(3)(b): the floor of the maximum fine for the lower tier, under the chosen basis:
+    3 % of total worldwide turnover or EUR 24 000 000. -/
+def fineFloorLower (basis : FineBasis) (turnover : Nat) : Nat :=
+  match basis with
+  | .turnover => percentOf turnover 3
+  | .fixedAmount => 24000000
 
-/-- Art. 7(3): the floor of the maximum fine for an offence at point `p`, given the total
-    worldwide turnover of the legal person in the relevant business year. -/
-def fineFloor (pt : OffencePoint) (turnover : Nat) : Nat :=
-  if art7_3_a pt then fineFloorHigher turnover else fineFloorLower turnover
+/-- Art. 7(3): the floor of the maximum fine for an offence at point `p`, given the Member
+    State's chosen `FineBasis` and the legal person's total worldwide turnover in the
+    relevant business year. -/
+def fineFloor (pt : OffencePoint) (basis : FineBasis) (turnover : Nat) : Nat :=
+  if art7_3_a pt then fineFloorHigher basis turnover else fineFloorLower basis turnover
 
 /-- The criminal or non-criminal sanctions of Art. 7(2)(a) to (j) that legal persons may be
     subject to in addition to fines. -/
@@ -344,36 +361,43 @@ inductive LegalPersonSanction where
   | dueDiligenceSchemes | publication
   deriving DecidableEq, Repr
 
-/-- Art. 7(3)(a): the 5 % turnover share reaches EUR 40 000 000 exactly at a turnover of
-    EUR 800 000 000, and exceeds it from there on. -/
+/-- Art. 7(3)(a): comparing the two bases, the 5 % turnover share reaches EUR 40 000 000
+    at a turnover of EUR 800 000 000, and exceeds it from there on. -/
 theorem higherFine_crossover (t : Nat) :
     40000000 ≤ percentOf t 5 ↔ 800000000 ≤ t := by
   unfold percentOf
   rw [Nat.le_div_iff_mul_le (by decide)]
   constructor <;> intro h <;> omega
 
-/-- Art. 7(3)(b): the 3 % turnover share reaches EUR 24 000 000 exactly at a turnover of
-    EUR 800 000 000, and exceeds it from there on. -/
+/-- Art. 7(3)(b): comparing the two bases, the 3 % turnover share reaches EUR 24 000 000
+    at a turnover of EUR 800 000 000, and exceeds it from there on. -/
 theorem lowerFine_crossover (t : Nat) :
     24000000 ≤ percentOf t 3 ↔ 800000000 ≤ t := by
   unfold percentOf
   rw [Nat.le_div_iff_mul_le (by decide)]
   constructor <;> intro h <;> omega
 
-/-- Art. 7(3): the higher-tier fine floor always dominates the lower-tier one. -/
-theorem higherFine_ge_lowerFine (t : Nat) : fineFloorLower t ≤ fineFloorHigher t := by
-  unfold fineFloorLower fineFloorHigher
-  refine (Nat.max_le).mpr ⟨?_, ?_⟩
-  · exact Nat.le_trans (Nat.div_le_div_right (by omega)) (Nat.le_max_left _ _)
-  · exact Nat.le_trans (by omega) (Nat.le_max_right _ _)
+/-- Art. 7(3): for any chosen basis, the higher-tier fine floor dominates the lower-tier one. -/
+theorem higherFine_ge_lowerFine (basis : FineBasis) (t : Nat) :
+    fineFloorLower basis t ≤ fineFloorHigher basis t := by
+  cases basis
+  · exact Nat.div_le_div_right (by omega)
+  · dsimp [fineFloorLower, fineFloorHigher]
+    decide
 
-/-- Art. 7(3): the higher-tier fine floor is monotone in the turnover. -/
-theorem fineFloorHigher_mono {m n : Nat} (h : m ≤ n) :
-    fineFloorHigher m ≤ fineFloorHigher n := by
-  unfold fineFloorHigher
-  refine (Nat.max_le).mpr ⟨?_, ?_⟩
-  · exact Nat.le_trans (Nat.div_le_div_right (by omega)) (Nat.le_max_left _ _)
-  · exact Nat.le_max_right _ _
+/-- Art. 7(3): for any chosen basis, the higher-tier fine floor is monotone in turnover. -/
+theorem fineFloorHigher_mono (basis : FineBasis) {m n : Nat} (h : m ≤ n) :
+    fineFloorHigher basis m ≤ fineFloorHigher basis n := by
+  cases basis
+  · exact Nat.div_le_div_right (Nat.mul_le_mul_right 5 h)
+  · exact Nat.le_refl _
+
+/-- Art. 7(3): because Member States choose one basis rather than their maximum, the chosen
+    floor can be strictly below the maximum of the two bases (both ways around). -/
+theorem basis_choice_strictly_below_max :
+    fineFloorHigher .turnover 100000000 < fineFloorHigher .fixedAmount 100000000 ∧
+    fineFloorHigher .fixedAmount 1000000000 < fineFloorHigher .turnover 1000000000 := by
+  decide
 
 /-! ## Art. 8 and Art. 9: aggravating and mitigating circumstances -/
 

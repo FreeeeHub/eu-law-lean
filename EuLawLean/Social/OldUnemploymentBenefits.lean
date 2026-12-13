@@ -110,9 +110,10 @@ Operative parts read on CELLAR on 13 December 2026:
   it is not modelled.
 * Art. 69(3): an earlier departure under Art. 69(1) since the last employment is an input.
 * Art. 71(1)(b)(i): a partially or intermittently unemployed person other than a frontier worker
-  is read as remaining available to his employer. For the comparison with the previous Art. 65,
-  availability in the competent State under Art. 71(1)(b)(i) is matched with not returning to the
-  State of residence (`toPerson`).
+  is read as remaining available to his employer. For the comparison with Art. 65 of 883/2004, a
+  frontier worker continues to reside in the State of residence, and for another worker
+  availability in the competent State under Art. 71(1)(b)(i) is matched with not returning to
+  the State of residence (`toPerson`).
 * Art. 71(1)(b)(ii), third sentence: the period during which a claim under Art. 69 may be made is
   the period of Art. 69(1)(c), if the conditions of Art. 69(1)(a) are met.
 * Art. 87(8) of 883/2004 (`mietheTransition`): ten years from 1 May 2010 are read as ending
@@ -222,11 +223,13 @@ def barredInResidence (u : Unemployed71) : Bool :=
   provision71 u == .aI || provision71 u == .bI
 
 /-- The same person seen by the previous Art. 65 of Regulation 883/2004 (`unemploymentState`),
-    for a claim made on `d`. Assumption: availability in the competent State under
-    Art. 71(1)(b)(i) is matched with not returning to the State of residence. -/
+    for a claim made on `d`. Assumption: a frontier worker continues to reside in the State of
+    residence; for another worker, availability in the competent State under Art. 71(1)(b)(i) is
+    matched with not returning to the State of residence. -/
 def toPerson (u : Unemployed71) (d : Date) : UnemployedPerson :=
   { date := d, residence := u.residence, competent := u.competent, kind := u.kind,
-    frontierWorker := u.frontierWorker, inResidence := u.availableIn == .residenceState }
+    frontierWorker := u.frontierWorker,
+    inResidence := u.frontierWorker || u.availableIn == .residenceState }
 
 /-! ### Theorems on Arts. 71 and 71a -/
 

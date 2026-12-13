@@ -396,6 +396,8 @@ import EuLawLean.Social.EURES
 import EuLawLean.Social.EURESTests
 import EuLawLean.Social.UnemploymentBenefits
 import EuLawLean.Social.UnemploymentBenefitsTests
+import EuLawLean.Social.OldUnemploymentBenefits
+import EuLawLean.Social.OldUnemploymentBenefitsTests
 import EuLawLean.Social.ELA
 import EuLawLean.Social.ELATests
 import EuLawLean.Social.AdministrativeCommission

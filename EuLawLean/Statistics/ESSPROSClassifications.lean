@@ -50,7 +50,9 @@ per scheme; `SchemeClass.codes` gives them for the criteria defined here.
   of the origin of the disorder", including for the survivors', unemployment and housing
   functions, whose definitions lack the words "except health care".
 * Annex 1 points 1.3.2.1 and 1.3.2.2: a payment that requires evidence of actual expenditure is
-  a reimbursement, hence a benefit in kind, not a cash benefit.
+  a reimbursement, hence a benefit in kind, not a cash benefit. Health care, a service, is
+  always in kind: facts describing health care paid in cash without evidence of expenditure
+  are rejected (`none`) rather than classified.
 * Annex 1 points 2.1.1 and 2.1.2 refer to the age "established in the reference scheme" and
   point 2.2 to the scheme "that paid the pension": both are read as the paying scheme. Ages are
   in months. The disability condition is tested on the reference date, the conditions on
@@ -67,7 +69,8 @@ per scheme; `SchemeClass.codes` gives them for the criteria defined here.
   1.3.3 to 1.3.5): whether a payment is unrequited, or a cost of administration, is an input.
 * The content of national dissemination rules, and what "adequate support" for qualitative
   information means (Annex 3 points 1.1.2, 1.2 and 2.2).
-* The EEA adaptations (EEA Joint Committee Decisions 92/2008 and 641/2023 are cited by CELLAR).
+* The EEA adaptations (CELLAR links the act to EEA Joint Committee decisions, CELEX 22008D0092
+  and 22023D0641).
 -/
 
 namespace EuLaw.Statistics.ESSPROS.Classifications

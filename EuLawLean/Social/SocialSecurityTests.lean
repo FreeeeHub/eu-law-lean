@@ -278,6 +278,16 @@ def frontier : UnemployedPerson :=
 #guard reimbursementMonths { frontier with monthsInLast24 := 8 } == 3
 -- Partial unemployment: the competent State.
 #guard unemploymentState { frontier with kind := .partially } == .NL
+-- Previous Art. 65a(1) and (2): a self-employed frontier worker whose State of residence
+-- notified that no self-employed person can be covered by its unemployment scheme is paid by the
+-- State of last activity, which reimburses nothing (Art. 65(6) concerns benefits paid by the
+-- State of residence).
+#guard unemploymentState { frontier with selfEmployedNoScheme := true } == .NL
+#guard reimbursementMonths { frontier with selfEmployedNoScheme := true } == 0
+-- Art. 65a applies to frontier workers only; another worker who returns to the State of
+-- residence is still paid there (Art. 65(2) and (5)(a)).
+#guard unemploymentState { frontier with selfEmployedNoScheme := true, frontierWorker := false }
+  == .BE
 -- Claimed from 2 November 2028: 30 uninterrupted weeks in the Netherlands, so the Netherlands
 -- pays, and no reimbursement.
 def frontier2029 : UnemployedPerson := { frontier with date := in2029, claimDate := in2029 }

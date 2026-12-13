@@ -59,8 +59,8 @@ telework in the State of residence, or an activity in a third State, or who are 
    telework Framework Agreement.
 2. Old-age pensions: Art. 6 aggregation, Art. 52 independent and pro rata benefit, Art. 57
    periods of less than one year.
-3. Unemployment: Art. 64(1)(c) export period, Art. 65 (both versions) and the reimbursement under
-   the current Art. 65(6) and (7).
+3. Unemployment: Art. 64(1)(c) export period, Art. 65 (both versions), Art. 65a(1) and (2) of the
+   previous text and the reimbursement under the current Art. 65(6) and (7).
 
 Arithmetic: shares are whole percentages of working time or remuneration; periods are whole
 months; amounts are natural numbers (for example cents). The pro rata benefit is
@@ -87,7 +87,8 @@ Assumptions (also stated at each definition):
 
 Not modelled: Art. 11(2), (4) and (5) (cash benefits, vessels, flight crew), Art. 14(5a), (10)
 to (12) of 987/2009 (registered office, 24-month reassessment, non-EU residence and employers),
-procedures (A1 attestations, Arts. 15 to 21 of 987/2009), Art. 16(2), Art. 65a and the specific
+procedures (A1 attestations, Arts. 15 to 21 of 987/2009), Art. 16(2), Art. 65a(3) of the
+previous text (export with extension up to the end of entitlement) and the specific
 Danish, Luxembourg and other national rules in the Annexes. The rest of the pensions chapter
 (Arts. 50, 52(2), (4) and (5), 53 to 56, 57(4), 58 and 59) is in
 `EuLawLean/Social/PensionCoordination.lean`; Arts. 60a to 64a (aggregation, competence,
@@ -699,8 +700,8 @@ structure UnemployedPerson where
   /-- Art. 65(2), third subparagraph, new: entitled under the competent legislation alone and
       chooses to register there. -/
   choosesCompetent : Bool := false
-  /-- Art. 65(3), new: last activity self-employed and the State of residence notified that no
-      self-employed are covered by its unemployment scheme. -/
+  /-- Art. 65(3), new, and previous Art. 65a(1): last activity self-employed and the State of
+      residence notified that no self-employed are covered by its unemployment scheme. -/
   selfEmployedNoScheme : Bool := false
   /-- Art. 65(7), current: periods of activity in the competent State in the preceding 24
       months, in months. -/
@@ -723,16 +724,25 @@ def art65Version (u : UnemployedPerson) : Version :=
 /-- Art. 65(2)(c), new: 22 weeks. -/
 def frontierWeeks : Nat := 22
 
-/-- Art. 65: the Member State whose institution provides the unemployment benefits. -/
+/-- Art. 65 and, in the previous text, Art. 65a(2): the Member State whose institution provides
+    the unemployment benefits. Previous Art. 65a(1) and (2): "a wholly unemployed person who, as
+    a frontier worker, has most recently completed periods of insurance as a self-employed person
+    ... in a Member State other than his/her Member State of residence and whose Member State of
+    residence has submitted notification that there is no possibility for any category of
+    self-employed persons to be covered by an unemployment benefits system" receives benefits
+    from "the Member State to whose legislation he/she was last subject". -/
 def unemploymentState (u : UnemployedPerson) : MemberState :=
   match u.kind with
   | .partially => u.competent                                   -- Art. 65(1), both versions
   | .wholly =>
     match art65Version u with
     | .current =>
-      -- Art. 65(2) and (5)(a): residence; non-frontier workers who do not return: the State of
-      -- last activity (Art. 65(2), third sentence, read with Art. 64).
-      if u.frontierWorker || u.inResidence then u.residence else u.competent
+      -- Art. 65a(1) and (2): self-employed frontier workers without a scheme in the State of
+      -- residence: the State of last activity. Art. 65(2) and (5)(a): residence; non-frontier
+      -- workers who do not return: the State of last activity (Art. 65(2), third sentence,
+      -- read with Art. 64).
+      if u.frontierWorker && u.selfEmployedNoScheme then u.competent
+      else if u.frontierWorker || u.inResidence then u.residence else u.competent
     | .reformed =>
       if u.inResidence && decide (u.uninterruptedWeeks < frontierWeeks) &&
           !u.selfEmployedNoScheme && !u.choosesCompetent

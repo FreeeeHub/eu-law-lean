@@ -84,9 +84,8 @@ Assumptions (also stated at each definition):
   under the same legislation are not added.
 * Art. 62(3): the persons concerned are the wholly unemployed persons whose benefits the
   Member State of residence provides under `unemploymentState` of `SocialSecurity.lean`, which
-  applies the version of Art. 65 selected by `art65Version`. That function does not model the
-  previous Art. 65a (self-employed frontier workers), so the previous text is not reliable for
-  those persons.
+  applies the version of Art. 65 selected by `art65Version` and, in the previous text, Art. 65a
+  (self-employed frontier workers, paid by the Member State of last activity).
 * Art. 64(1)(c): the period of n months from the date on which the person ceased to be available
   ends on the same date n months later (as in Art. 3(2)(c) of Regulation (EEC, Euratom)
   No 1182/71), without the postponement to the next working day of its Art. 3(4), since this
@@ -97,8 +96,8 @@ Assumptions (also stated at each definition):
 
 Not modelled: Art. 64(4) and the procedures of Arts. 54 to 57 of Regulation (EC) No 987/2009
 (documents, information, follow-up, civil servants); national conditions of entitlement,
-amounts and reference periods (inputs); Art. 65 (in `SocialSecurity.lean`); Art. 65a of the
-previous text; Art. 6 and Art. 7 as general rules (only their use in this Chapter is modelled).
+amounts and reference periods (inputs); Art. 65 and Art. 65a(1) and (2) of the previous text
+(in `SocialSecurity.lean`); Art. 65a(3) of the previous text; Art. 6 and Art. 7 as general rules (only their use in this Chapter is modelled).
 -/
 
 namespace EuLaw.Social.UnemploymentBenefits

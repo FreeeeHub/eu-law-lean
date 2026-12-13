@@ -1895,3 +1895,5 @@ import EuLawLean.Food.QuickFrozenMonitoring
 import EuLawLean.Food.QuickFrozenMonitoringTests
 import EuLawLean.Food.QuickFrozenInspection
 import EuLawLean.Food.QuickFrozenInspectionTests
+import EuLawLean.Consumer.CrystalGlass
+import EuLawLean.Consumer.CrystalGlassTests

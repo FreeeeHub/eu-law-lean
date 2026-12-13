@@ -522,7 +522,9 @@ theorem claimant_charge_differs :
 
 /-- Art. 26(1): 1408/71 accepts a hypothetical right under the legislation of any other Member
     State; Art. 22(1) of 883/2004 asks for the insurance conditions of the State that would
-    become competent, which this claimant does not satisfy. -/
+    become competent. This claimant, living in Italy and claiming a French pension, would be
+    entitled under the legislation of a third Member State if residing there, but does not
+    satisfy the insurance conditions of French legislation during the investigation. -/
 theorem claimant_conditions_differ :
     ∃ c : OldClaimant, oldClaimantCharge .art28Only c ≠ none ∧
       claimantCharge ⟨c.awarded, true, false⟩ = none :=

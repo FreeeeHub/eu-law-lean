@@ -26,6 +26,25 @@ open EuLaw.Time EuLaw.Social.SocialSecurity EuLaw.Social.AccidentsProcedure
 -- Arts. 24 to 27 contain no procedure for a stay in the competent Member State.
 #guard procedureFor .art18_1 == none
 
+-- Art. 33(1) with Art. 25(3): a worker injured at work, on a business stay abroad, needs
+-- physiotherapy before the planned end of the stay: covered on 12 December 2026 and in 2029
+-- alike.
+#guard accidentStayCovered ⟨2026, 12, 12⟩ true
+#guard accidentStayCovered ⟨2029, 3, 1⟩ true
+#guard !accidentStayCovered ⟨2029, 3, 1⟩ false
+-- Art. 33(1) with Art. 26(4): an occupational therapist may examine a person asking for
+-- scheduled treatment of an occupational disease from 1 November 2026, if national law allows.
+#guard accidentExaminerAllowed ⟨2027, 1, 4⟩ true .qualifiedPerson
+#guard !accidentExaminerAllowed ⟨2026, 6, 1⟩ true .qualifiedPerson
+-- Art. 33(1) with Art. 27: the certificate of a French doctor on 30 days of incapacity after a
+-- fall on a building site in France binds the German accident insurer that did not send its own
+-- doctor.
+#guard SicknessProcedure.recognisedIncapacityDays { issuedIn := .FR, certifiedDays := 30 } == 30
+-- Art. 33(1) with Art. 24(2): a residence document issued on 1 March 2027 for an occupational
+-- disease pension holder stays valid until its cancellation is notified on 1 June 2027.
+#guard SicknessProcedure.documentValid ⟨⟨2027, 3, 1⟩, some ⟨2027, 6, 1⟩⟩ ⟨2027, 5, 31⟩
+#guard !SicknessProcedure.documentValid ⟨⟨2027, 3, 1⟩, some ⟨2027, 6, 1⟩⟩ ⟨2027, 6, 1⟩
+
 /-! ## Arts. 33(2) and 34: notices -/
 
 -- A worker insured in France, living in Belgium, has an accident in Belgium on the way to

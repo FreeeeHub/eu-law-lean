@@ -215,7 +215,8 @@ def militaryConditionMet (required own others : Nat) : Bool :=
   decide (required ≤ own + others)
 
 /-- Art. 13(2)(e): the periods of other Member States can only help. -/
-theorem military_periods_help (required own others : Nat) (h : militaryConditionMet required own 0) :
+theorem military_periods_help (required own others : Nat)
+    (h : militaryConditionMet required own 0) :
     militaryConditionMet required own others = true := by
   simp [militaryConditionMet] at *
   omega
@@ -552,7 +553,8 @@ def vesselRule (residence : MemberState) (v : Vessel) : MemberState :=
 /-- Art. 14b(4): remuneration by an undertaking of another State moves the person to that State
     only if he resides there. -/
 theorem payer_needs_residence (r : MemberState) (v : Vessel) (s : MemberState)
-    (hp : v.portWork = none) (hs : v.payerSeat = some s) (hr : s ≠ r) : vesselRule r v = v.flag := by
+    (hp : v.portWork = none) (hs : v.payerSeat = some s) (hr : s ≠ r) :
+    vesselRule r v = v.flag := by
   simp [vesselRule, hp, hs, hr]
 
 /-! ## Diplomatic missions and auxiliary staff (Art. 16) -/
@@ -825,8 +827,8 @@ theorem double_affiliation_abolished (d : Date) (r e seat st : MemberState) (f :
       applicableLegislation (mixed883 d r e seat st) = e := by
   constructor
   · simp [determine, mixed, activityRule, employedRule, selfEmployedRule, dedup, h]
-  · simp [applicableLegislation, mixed883, teleworkAgreement, commonSeat, SocialSecurity.activityRule,
-      dedup, versionOn]
+  · simp [applicableLegislation, mixed883, teleworkAgreement, commonSeat,
+      SocialSecurity.activityRule, dedup, versionOn]
 
 /-- Art. 14c(a): outside Annex VII, the State of employment, as under Art. 13(3) of 883/2004. -/
 theorem art14c_a_agrees (d : Date) (r e seat st : MemberState) (f : Bool)
@@ -835,8 +837,8 @@ theorem art14c_a_agrees (d : Date) (r e seat st : MemberState) (f : Bool)
       applicableLegislation (mixed883 d r e seat st) = e := by
   constructor
   · simp [determine, mixed, activityRule, employedRule, selfEmployedRule, dedup, h]
-  · simp [applicableLegislation, mixed883, teleworkAgreement, commonSeat, SocialSecurity.activityRule,
-      dedup, versionOn]
+  · simp [applicableLegislation, mixed883, teleworkAgreement, commonSeat,
+      SocialSecurity.activityRule, dedup, versionOn]
 
 /-! ## Art. 14d -/
 
@@ -1049,7 +1051,8 @@ theorem preserved_after_ten_years (r : Reading87_8) (hol : List Date) (old : Des
 
 /-- The last day of Art. 87(8) is 1 May 2020. -/
 theorem lastDay87_8_eq :
-    CoordinationPrinciples.lastDay87_8 CoordinationPrinciples.generalApplication = ⟨2020, 5, 1⟩ := by
+    CoordinationPrinciples.lastDay87_8 CoordinationPrinciples.generalApplication =
+      ⟨2020, 5, 1⟩ := by
   decide
 
 /-- The two readings of Art. 87(8) differ for a double affiliation (self-employed in Italy,

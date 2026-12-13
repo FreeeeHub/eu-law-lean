@@ -132,9 +132,10 @@ def arrearsCase (comm : Date) : RecoveryAndOffsetting.PensionArrearsCase :=
 #guard transitional employedDate ⟨1972, 3, 1⟩ ⟨1972, 11, 1⟩ true true 380 400 == none
 -- Art. 119(1): a self-employed person's contingency on 1 March 1982, before 1 July 1982.
 #guard transitional selfEmployedDate ⟨1982, 3, 1⟩ ⟨1982, 8, 1⟩ false true 300 350 == some 350
--- Arts. 118(2) and 119(2) protect the amount awarded on reassessment; Art. 119a(2) does not.
-#guard reassessed true 500 450 == 500
-#guard reassessed false 500 450 == 450
+-- Arts. 118(2), 119(2) and 119a(2) (with Art. 3 of Regulation 3811/86): a pension of 500 awarded
+-- before the date stays at 500 if the reassessment gives 450, and rises to 550 if it gives 550.
+#guard reassessed 500 450 == 500
+#guard reassessed 500 550 == 550
 -- Art. 119a(4): a request lodged on 1 October 1987 for a pension awarded in 1980: rights from
 -- 1 January 1987, without forfeiture; a pension whose entitlement starts on 1 March 1987: from that
 -- date.

@@ -59,15 +59,15 @@ Regulation 987/2009, `reg574Applies`). The successor rules are Arts. 6, 8, 9, 21
   dispute on the applicable legislation, where Art. 6(1) of 987/2009 makes the person subject
   provisionally to a legislation by an order of priority (`art114_vs_art6_1`); in a dispute on the
   institution the rule is that of Art. 6(2) (`art114_eq_art6_2`).
-* Art. 119a(2) has no guarantee against a reduction on reassessment, unlike Arts. 118(2) and
-  119(2) and Art. 94(2) of 987/2009 (`reassessment_119a_may_reduce`); Art. 119a(4) gives one year
-  where Art. 87(6) of 883/2004 gives two (`one_year_not_two`).
+* Art. 119a(4) gives one year for a request for revision with effect from 1 January 1987, where
+  Art. 87(6) of 883/2004 gives two years from its date of application (`one_year_not_two`).
 * Art. 112 (irrecoverable overpayments finally chargeable to the institution) has no counterpart
   in the text of Regulation 987/2009.
-* Same result: the double award of Arts. 118(1) and 119(1) is that of Art. 94(1) of 987/2009
-  (`transitional`, reusing `PensionProcedure`); the agreements of Art. 121(2) continue under
-  Art. 9(3) of 987/2009 if listed in its Annex 1 (`agreement_chain`); the examining institution of
-  Art. 115 is that of Art. 87(1) of 987/2009 (`examining_state`).
+* Same result: the double award of Arts. 118(1), 119(1) and 119a(1) is that of Art. 94(1) of
+  987/2009 (`transitional`, reusing `PensionProcedure`), and so is the reassessment without
+  reduction of Arts. 118(2), 119(2) and 119a(2) (`reassessment_no_reduction`); the agreements of
+  Art. 121(2) continue under Art. 9(3) of 987/2009 if listed in its Annex 1 (`agreement_chain`); the
+  examining institution of Art. 115 is that of Art. 87(1) of 987/2009 (`examining_state`).
 
 Arithmetic: amounts in natural numbers (for example cents).
 
@@ -94,9 +94,10 @@ Arts. 108 to 122; Case C-250/13 Wagener interprets Art. 107(6), outside this mod
   Regulation; an agreement of Art. 121(2) must have been in force on 30 September 1972.
 * Arts. 118 and 119: the date of implementation in a Member State, if later than 1 October 1972 or
   1 July 1982, is an input.
-* Art. 119a(2): the reassessment gives the amount under the Regulation, even if lower; the
-  reservation "without prejudice to the provisions of Article 3" (the same in the French text) is
-  not modelled.
+* Art. 119a(2): "without prejudice to the provisions of Article 3" refers to Art. 3 of
+  Regulation (EEC) No 3811/86 (CELEX 31986R3811, read on CELLAR), which inserted Art. 119a and
+  protects rights acquired before 1 January 1987; read with it, the reassessment does not reduce
+  the amount awarded, as under Arts. 118(2) and 119(2).
 * Art. 119a(4): the year runs under Regulation (EEC, Euratom) No 1182/71, as for the two years of
   Art. 87(6) of 883/2004 in `OldPensionCoordination`; the date of entitlement after 1 January 1987
   is an input.
@@ -104,11 +105,11 @@ Arts. 108 to 122; Case C-250/13 Wagener interprets Art. 107(6), outside this mod
 ## Not modelled
 
 The content of Annex 5 (agreements), Annex 10 (designated bodies) and the Audit Board's statement
-(Art. 113(3)); the presumptions of Arts. 20(1) (deleted) and 62(1) to which Art. 113 refers (Art. 62,
-accidents at work, belongs to another package on Title IV, Chapter 4); the procedures of
-Art. 87 of Regulation 1408/71; the data protection rules of Art. 117b(1); the content of the
-architecture rules and of the decisions of the Administrative Commission; Regulation (EEC)
-No 3811/86 itself, whose effect on Art. 15(1)(a) is in `OldPensionProcedure`.
+(Art. 113(3)); the presumptions of Arts. 20(1) (deleted) and 62(1) to which Art. 113 refers (Art.
+62, accidents at work, belongs to another package on Title IV, Chapter 4); the procedures of Art. 87
+of Regulation 1408/71; the data protection rules of Art. 117b(1); the content of the architecture
+rules and of the decisions of the Administrative Commission; the rest of Regulation (EEC) No
+3811/86, whose effect on Art. 15(1)(a) is in `OldPensionProcedure`.
 -/
 
 namespace EuLaw.Social.OldImplementingFinalProvisions
@@ -516,18 +517,20 @@ theorem transitional_no_loss (i c m : Date) (a b : Bool) (o n x : Nat)
   · cases h; exact PensionProcedure.transitional_no_loss i m o n
   · cases h
 
-/-- Arts. 118(2) and 119(2): the automatic reassessment of benefits awarded before the date may
-    not reduce them (`PensionProcedure.reassessed`, as Art. 94(2) of 987/2009). Art. 119a(2) has
-    no such clause: the reassessment is "in accordance with the provisions of the Regulation"
-    (assumption: the amount under the Regulation, even if lower; the reservation "without
-    prejudice to the provisions of Article 3", also in the French text, is not modelled). -/
-def reassessed (guarantee : Bool) (awarded underRegulation : Nat) : Nat :=
-  if guarantee then PensionProcedure.reassessed awarded underRegulation else underRegulation
+/-- Arts. 118(2), 119(2) and 119a(2): a claim submitted from the date gives rise to the automatic
+    reassessment, under the Regulation, of the benefits awarded for the same contingency before it
+    by the institutions of other Member States. Arts. 118(2) and 119(2) say that the reassessment
+    may not reduce the amount awarded. Art. 119a(2) instead reserves "the provisions of
+    Article 3", that is Art. 3 of Regulation (EEC) No 3811/86, which inserted Art. 119a: that
+    Regulation "shall not prejudice rights acquired before it entered into force by virtue of
+    Regulations (EEC) No 1408/71 and (EEC) No 574/72". Read so, the three paragraphs give the same
+    result, that of Art. 94(2) of Regulation 987/2009 (`PensionProcedure.reassessed`, reused). -/
+def reassessed (awarded underRegulation : Nat) : Nat :=
+  PensionProcedure.reassessed awarded underRegulation
 
-/-- Art. 119a(2) against Arts. 118(2) and 119(2): only the latter protect the amount awarded. -/
-theorem reassessment_119a_may_reduce :
-    reassessed false 500 450 = 450 ∧ reassessed true 500 450 = 500 := by
-  decide
+/-- Arts. 118(2), 119(2) and 119a(2): the reassessment never reduces the amount awarded. -/
+theorem reassessment_no_reduction (a n : Nat) : a ≤ reassessed a n :=
+  PensionProcedure.reassessed_no_reduction a n
 
 /-- Art. 119a(4): the end of the year from 1 January 1987 for the request of Art. 119a(3)
     (Regulation 1182/71, as for Art. 87(6) of 883/2004 in `OldPensionCoordination.reviewDeadline`,

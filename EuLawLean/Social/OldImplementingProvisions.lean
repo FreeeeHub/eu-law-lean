@@ -67,17 +67,19 @@ as the institutions concerned.
 
 ## Differences from Regulation 987/2009, proved below or shown in the tests
 
-* The scheme specified by the national legislation prevails over the person's choice for
-  voluntary insurance, unlike Art. 14(2) of 883/2004 (`legislation_prevails_over_choice`; same
-  result otherwise, `choice_agrees`).
+* Voluntary insurance: the scheme specified by the national legislation prevails over the
+  person's choice; Regulations 883/2004 and 987/2009 have no counterpart to Art. 6(1), and if the
+  second sentence of Art. 14(2) of 883/2004 is read as covering schemes of one Member State, the
+  result differs (`legislation_prevails_over_choice`; same result otherwise, `choice_agrees`).
 * Family benefits: outside Annex 8 the benefits are split pro rata on a change of legislation,
   where Art. 59 of 987/2009 leaves the month to the institution that paid at its beginning
   (`pro_rata_differs_from_art59`); with a monthly pair of Annex 8, the same result
   (`annex8_month_eq_art59`). Art. 10(1) gives the family the higher amount, as Art. 68(2) of
   883/2004 does (`art10_a_eq_art68`), except under the literal reading of point (b)(ii)
   (`art10_b_ii_full_less`).
-* Multi-State activity: no provisional determination; the State whose legislation applies issues
-  the certificate and the State of residence receives a copy (`residence_gets_copy`); for a
+* Multi-State activity: no provisional determination; the institution of the State whose
+  legislation applies issues the certificate, where under Art. 16(2) of 987/2009 the institution of
+  the place of residence determines the legislation (`residence_gets_copy`); for a
   self-employed person with no activity in the State of residence, the legislation is fixed by
   common agreement within six months (`agreement_six_months`); the principal activity is first
   the place of the fixed premises (`premises_decide`), where Art. 14(9) of 987/2009 weighs it among
@@ -102,7 +104,8 @@ metadata of judgments interpreting 31972R0574, and the version each interpreted 
   the period for which benefits can be claimed under the legislation it specifies (point 4).
 * Art. 10, in the wording of Regulation (EEC) No 878/73: Case 9/79 Koschniske, 12 July 1979 (the
   spouse in point (b) includes a husband); Case 104/80 Beeck, 19 February 1981 (point 2: the
-  suspension of point (a) only up to the amount received in the State of residence); Case 149/82
+  benefits of the State of employment are suspended only up to the amount received in the State
+  of residence by the spouse working there, the rule now in point (b)(i)); Case 149/82
   Robards, 3 February 1983 (point 1: suspension whenever the other institution has in fact granted
   benefits under Art. 73, without examining whether its conditions were met); Case 104/84 Kromhout,
   4 July 1985 (point 2: the amount suspended is limited to the overlap; point 3: also for a right
@@ -150,7 +153,8 @@ CELLAR metadata interprets Arts. 1 to 7, 8a, 9, 9a, 10a, 10b, 12, 13 or 14.
 ## Assumptions (also stated at each definition)
 
 * Art. 6(1): where the person was compulsorily insured in one of the schemes by the last activity,
-  Art. 6(1) does not apply and national law decides.
+  Art. 6(1) does not apply and national law decides. The comparison reads the second sentence of
+  Art. 14(2) of 883/2004 as covering a choice between schemes of one Member State.
 * Art. 8(1): Art. 8 does not apply when the legislation it designates cannot satisfy the claim
   (Walsh, point 4).
 * Art. 8(3): point (a) concerns benefits provided in one of the two Member States, point (b) those
@@ -181,13 +185,13 @@ CELLAR metadata interprets Arts. 1 to 7, 8a, 9, 9a, 10a, 10b, 12, 13 or 14.
 
 Art. 1 (definitions by reference) and Art. 4 (the list of the Annexes); the content of Annexes 1 to
 5, 9 and 10 (authorities, institutions, agreements, designated bodies); the forms and their content;
-the information and copies exchanged under Arts. 7(2), 12a(2)(b), 12a(5)(e) and 12a(6)(b) beyond
-who receives them; the notification and common agreement of Art. 12a(6) (Art. 14a(4)) and the
-points of Art. 12a applied to each activity under Art. 12a(8), first subparagraph, the legislation
-designated under Arts. 14a(4), 14c(b), 14e and 14f being in `OldApplicableLegislation`; the conversion of Art. 10a(c) (Art. 15(3), in `OldPensionProcedure`);
-the 13 pairs of Annex 8 with the United Kingdom, which has no `MemberState` counterpart, and the
-EEA and Swiss adaptations, which are not in the consolidated text; national conditions of
-entitlement and amounts.
+the information and copies exchanged under Arts. 7(2), 12a(2)(b), 12a(5)(e) and 12a(6)(b) beyond who
+receives them; the notification and common agreement of Art. 12a(6) (Art. 14a(4)) and the points of
+Art. 12a applied to each activity under Art. 12a(8), first subparagraph, the legislation designated
+under Arts. 14a(4), 14c(b), 14e and 14f being in `OldApplicableLegislation`; the conversion of Art.
+10a(c) (Art. 15(3), in `OldPensionProcedure`); the 13 pairs of Annex 8 with the United Kingdom,
+which has no `MemberState` counterpart, and the EEA and Swiss adaptations, which are not in the
+consolidated text; national conditions of entitlement and amounts.
 -/
 
 namespace EuLaw.Social.OldImplementingProvisions
@@ -326,12 +330,15 @@ def art6Scheme (v : VoluntaryChoice) : Option Nat :=
     | none => v.choice.filter (v.eligible.contains ·)
 
 /-- Art. 14(2), second sentence, of Regulation 883/2004: where there is a choice between several
-    voluntary or optional continued insurance schemes, the person joins the scheme of his or her
-    choice. -/
+    voluntary or optional continued insurance schemes, the person joins only the scheme of his or
+    her choice. Assumption: read as covering a choice between schemes of one Member State. Read
+    only as a rule against joining schemes in several Member States, it says nothing on the point,
+    and Regulations 883/2004 and 987/2009 have no counterpart to Art. 6(1). -/
 def art14_2Scheme (v : VoluntaryChoice) : Option Nat := v.choice.filter (v.eligible.contains ·)
 
-/-- Art. 6(1) against Art. 14(2) of Regulation 883/2004: the scheme specified by the national
-    legislation prevails over the person's choice under 574/72, not under 883/2004. -/
+/-- Art. 6(1) against Art. 14(2) of Regulation 883/2004 in the reading of `art14_2Scheme`: the
+    scheme specified by the national legislation prevails over the person's choice under 574/72,
+    not under 883/2004. -/
 theorem legislation_prevails_over_choice :
     art6Scheme ⟨[1, 2], none, some 1, some 2⟩ = some 1 ∧
       art14_2Scheme ⟨[1, 2], none, some 1, some 2⟩ = some 2 := by
@@ -552,9 +559,10 @@ structure Overlap10 where
   other : MemberState
   kind : Kind10
   otherAmount : Nat
-  /-- The benefits are actually due in the other State: granted there in fact (Case 149/82
-      Robards, point 1), all the conditions of its legislation being met, including a prior
-      application (Case C-16/09 Schwemmer). -/
+  /-- The benefits are actually granted or paid in the other State: suspension applies whenever
+      they were in fact granted, without examining whether the conditions of its legislation were
+      met (Case 149/82 Robards, point 1), and not where they were not paid because a condition
+      such as a prior application was not met (Case C-16/09 Schwemmer). -/
   due : Bool := true
   deriving DecidableEq, Repr
 
@@ -567,15 +575,16 @@ structure Payments10 where
 /-- The amount the family receives for the family member and period. -/
 def Payments10.total (p : Payments10) : Nat := p.residencePays + p.otherPays
 
-/-- Art. 10(1). Point (a): the right in the first Member State is suspended up to the amount of
-    the benefits due in the other State (Case 104/80 Beeck, point 2: only up to that amount).
-    Point (b)(i): where an activity is carried out in the first Member State, the benefits of a
-    worker due in the other State are suspended up to the amount provided for by the legislation
-    of the State of residence, which pays at its own cost. Point (b)(ii): in the same case,
-    benefits for pensioners' children or orphans due in the other State "shall be suspended" and
-    the State of residence pays its own family allowances; `s` is the reading of that suspension,
-    the readings of Art. 79(3) of Regulation 1408/71 (`OldFamilyBenefits.Suspension79`). Without a
-    right actually due in the other State nothing is suspended (Schwemmer). -/
+/-- Art. 10(1). Point (a): the right in the first Member State is suspended up to the amount of the
+    benefits due in the other State (Case 104/84 Kromhout, point 2: only up to the amount of the
+    overlap). Point (b)(i): where an activity is carried out in the first Member State, the benefits
+    of a worker due in the other State are suspended up to the amount provided for by the
+    legislation of the State of residence, which pays at its own cost (Case 104/80 Beeck, point 2,
+    on the wording of Regulation 878/73, where the rule stood in point (a)). Point (b)(ii): in the
+    same case, benefits for pensioners' children or orphans due in the other State "shall be
+    suspended" and the State of residence pays its own family allowances; `s` is the reading of that
+    suspension, the readings of Art. 79(3) of Regulation 1408/71 (`OldFamilyBenefits.Suspension79`).
+    Without a right actually granted or paid in the other State nothing is suspended (Schwemmer). -/
 def art10_1 (s : OldFamilyBenefits.Suspension79) (o : Overlap10) : Payments10 :=
   if !o.due then ⟨o.residenceAmount, 0⟩
   else if !o.activityInResidence then ⟨o.residenceAmount - o.otherAmount, o.otherAmount⟩
@@ -942,12 +951,13 @@ def copiesTo (c : MultiStateCase) : List MemberState :=
 def notified12a (residence applicable : MemberState) : List MemberState :=
   if applicable = residence then [residence] else [residence, applicable]
 
-/-- Art. 12a(2) to (4) against Art. 16(2) of Regulation 987/2009 in the version applicable on
-    12 December 2026, where only the States of activity are informed
-    (`ApplicableLegislationProcedure.informedStates .current`): under 574/72 the State of
-    residence also receives a copy when another State's legislation applies. A person residing in
-    France, working in Belgium and Luxembourg for a Luxembourg employer, subject to Luxembourg
-    legislation. -/
+/-- Art. 12a(2) to (4) against Art. 16(2) of Regulation 987/2009: under 987/2009 the institution
+    of the place of residence determines the legislation and informs the States of activity
+    (`ApplicableLegislationProcedure.informedStates`); under 574/72 the institution of the State
+    whose legislation applies issues the certificate, and the State of residence is then one of
+    the States that receive a copy. A person residing in France, working in Belgium and Luxembourg
+    for a Luxembourg employer, subject to Luxembourg legislation: Luxembourg issues, Belgium and
+    France receive a copy. -/
 theorem residence_gets_copy :
     copiesTo ⟨.FR, [.BE, .LU], [.LU], .LU⟩ = [.BE, .FR] := by
   decide

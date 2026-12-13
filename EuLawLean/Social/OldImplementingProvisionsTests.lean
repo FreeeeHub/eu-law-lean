@@ -95,19 +95,21 @@ open EuLaw.Time EuLaw.Social.SocialSecurity EuLaw.Social.OldImplementingProvisio
 
 /-! ## Family benefits (Art. 10) -/
 
--- Art. 10(1)(a), Case 104/80 Beeck: a frontier worker employed in Germany, wife and children in
--- Denmark, where the allowance (150) does not depend on insurance; Germany owes 200 under Art. 73.
--- Denmark's right is suspended up to 200: Germany pays 200, Denmark nothing.
-def beeck : Overlap10 := ⟨.DK, 150, false, .DE, .worker, 200, true⟩
-#guard art10_1 .upToOverlap beeck == ⟨0, 200⟩
--- With a Danish allowance of 250, Denmark pays the difference of 50 (suspension only up to 200).
-#guard art10_1 .upToOverlap { beeck with residenceAmount := 250 } == ⟨50, 200⟩
+-- Art. 10(1)(a): a frontier worker employed in Germany, wife and children in Denmark, where the
+-- allowance (150) does not depend on insurance and the wife does not work; Germany owes 200 under
+-- Art. 73. Denmark's right is suspended up to 200: Germany pays 200, Denmark nothing.
+def frontier : Overlap10 := ⟨.DK, 150, false, .DE, .worker, 200, true⟩
+#guard art10_1 .upToOverlap frontier == ⟨0, 200⟩
+-- With a Danish allowance of 250, Denmark pays the difference of 50: the suspension goes only up
+-- to the overlap (Case 104/84 Kromhout, point 2).
+#guard art10_1 .upToOverlap { frontier with residenceAmount := 250 } == ⟨50, 200⟩
 -- Case C-16/09 Schwemmer: the father could claim Swiss family benefits but never applied for them:
 -- the German right of the mother is not suspended at all.
-#guard art10_1 .upToOverlap { beeck with residenceAmount := 250, due := false } == ⟨250, 0⟩
--- Art. 10(1)(b)(i), Cases C-153/03 Weide and C-543/03 Dodl and Oberhollenzer: the mother works in
--- the State of residence: that State pays its 150 and the State of employment only the excess.
-#guard art10_1 .upToOverlap { beeck with activityInResidence := true } == ⟨150, 50⟩
+#guard art10_1 .upToOverlap { frontier with residenceAmount := 250, due := false } == ⟨250, 0⟩
+-- Art. 10(1)(b)(i), the facts of Case 104/80 Beeck and of Cases C-153/03 Weide and C-543/03 Dodl
+-- and Oberhollenzer: the wife works in the State of residence: that State pays its 150 and the
+-- State of employment only the excess.
+#guard art10_1 .upToOverlap { frontier with activityInResidence := true } == ⟨150, 50⟩
 -- The same payments as Art. 76(1) of 1408/71 for a right of the State of residence based on an
 -- occupation (`OldFamilyBenefits.art76`).
 #guard (OldFamilyBenefits.art76 ⟨.DK, 150, true, true, .DE, 200⟩).map
@@ -118,10 +120,11 @@ def beeck : Overlap10 := ⟨.DK, 150, false, .DE, .worker, 200, true⟩
 def pensioner : Overlap10 := ⟨.DE, 250, true, .NL, .pensionerOrOrphan, 300, true⟩
 #guard (art10_1 .upToOverlap pensioner).total == 300
 #guard (art10_1 .full pensioner).total == 250
--- Art. 68 of 883/2004 (before 2 November 2028): for Beeck's family, Germany (activity) has
--- priority and Denmark (residence) pays no supplement; the family receives 200 as under 574/72.
-#guard FamilyBenefits.priority (beeck.toOverlap ⟨2009, 6, 1⟩ ⟨2005, 1, 1⟩) == some .DE
-#guard FamilyBenefits.received (beeck.toOverlap ⟨2009, 6, 1⟩ ⟨2005, 1, 1⟩) == 200
+-- Art. 68 of 883/2004 (before 2 November 2028): for the frontier worker's family, Germany
+-- (activity) has priority and Denmark (residence) pays no supplement; the family receives 200 as
+-- under 574/72.
+#guard FamilyBenefits.priority (frontier.toOverlap ⟨2009, 6, 1⟩ ⟨2005, 1, 1⟩) == some .DE
+#guard FamilyBenefits.received (frontier.toOverlap ⟨2009, 6, 1⟩ ⟨2005, 1, 1⟩) == 200
 -- Art. 10(2): Greek family allowances of 80 against 120 due in Germany under Art. 73: suspended.
 #guard art10_2 80 120 == 0
 -- Art. 10(3): Belgium owes 300 and Luxembourg 250 under Art. 73 for the same child: Belgium pays

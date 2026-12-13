@@ -2,6 +2,7 @@ import EuLawLean.Social.OldFamilyBenefits
 import EuLawLean.Social.OldApplicableLegislation
 import EuLawLean.Social.OldUnemploymentBenefits
 import EuLawLean.Social.ApplicableLegislationProcedure
+import EuLawLean.Social.RecoveryAndOffsetting
 
 /-!
 # General provisions and applicable legislation under Regulation (EEC) No 574/72
@@ -647,5 +648,303 @@ theorem pro_rata_differs_from_art59 :
     let c : Change10a := ⟨⟨.FR, none, 300, 30⟩, ⟨.IT, none, 300, 30⟩, 10, 20, false⟩
     art10a c = (100, 200) ∧ art59Month c = (300, 0) := by
   decide
+
+/-! ## Title III: the person no longer active (Art. 10b) -/
+
+/-- Art. 10b: for a person referred to in Art. 13(2)(f) of Regulation 1408/71, the date and the
+    conditions on which the legislation of a Member State ceases to apply are those of that
+    legislation (the input `ceasedOn` of `OldApplicableLegislation.residual`); the designated
+    institution of the Member State whose legislation becomes applicable asks the designated
+    institution of the former Member State for that date. The State asked; `none` when there is
+    no former legislation or it is the same State. -/
+def dateAskedOf (former : Option MemberState) (becomesApplicable : MemberState) :
+    Option MemberState :=
+  match former with
+  | some f => if f = becomesApplicable then none else some f
+  | none => none
+
+/-- Art. 10b against Art. 20(2) of Regulation 987/2009: the same two institutions are in contact,
+    but under 574/72 the date that matters is the end of the former legislation, fixed by that
+    legislation and asked for by the new State, whereas under 987/2009 the new competent
+    institution tells the previous one the date from which its own legislation applies
+    (`ApplicableLegislationProcedure.informPrevious`). -/
+theorem art10b_same_pair (former : Option MemberState) (m : MemberState) :
+    dateAskedOf former m = ApplicableLegislationProcedure.informPrevious former m := by
+  cases former <;> rfl
+
+/-! ## Certificates on the applicable legislation (Arts. 10c to 12b, 13(3) and 14(2)) -/
+
+/-- The cases in which Title III provides for a certificate (form E 101 or, for the options, a
+    certificate of the same kind), by the provision of Regulation 1408/71 applied. -/
+inductive CertCase where
+  /-- Art. 10c: civil servants and persons treated as such (Art. 13(2)(d)). -/
+  | civilServant
+  /-- Art. 11(1)(a): posted employed persons (Arts. 14(1) and 14b(1)). -/
+  | posting
+  /-- Art. 11a(1)(a): self-employed persons working temporarily elsewhere (Arts. 14a(1) and
+      14b(2)). -/
+  | selfEmployedTemporary
+  /-- Arts. 11(1)(b) and 11a(1)(b): an agreement under Art. 17. -/
+  | agreement17
+  /-- Art. 12a(1a): travelling or flying personnel (Art. 14(2)(a)). -/
+  | transport
+  /-- Art. 12a(2): activity in two or more Member States, partly in the State of residence
+      (Art. 14(2)(b)(i), Art. 14a(2), first sentence). -/
+  | multiStateResidence
+  /-- Art. 12a(3): undertakings straddling a common frontier (Arts. 14(3) and 14a(3)). -/
+  | frontierUndertaking
+  /-- Art. 12a(4): employed in two or more Member States, residing in none of them
+      (Art. 14(2)(b)(ii)). -/
+  | multiStateSeat
+  /-- Art. 12a(5)(c): self-employed in two or more Member States, no activity in the State of
+      residence (Art. 14a(2), second sentence), after the common agreement. -/
+  | multiStatePrincipal
+  /-- Art. 12a(7): employed in one Member State and self-employed in another (Art. 14c(a)). -/
+  | mixedActivity
+  /-- Art. 13(3): option of the staff of diplomatic missions and consular posts (Art. 16(2)). -/
+  | missionOption
+  /-- Art. 14(2): option of the auxiliary staff of the Communities (Art. 16(3)). -/
+  | auxiliaryOption
+  deriving DecidableEq, Repr
+
+/-- Who asks for the certificate. -/
+inductive Requester where
+  /-- Art. 11(1)(a): the employed person or the employer. -/
+  | employedPersonOrEmployer
+  /-- Art. 11a(1)(a): the self-employed person. -/
+  | selfEmployedPerson
+  /-- The certificate follows the notification or the option, without a request named by the
+      text. -/
+  | onNotification
+  deriving DecidableEq, Repr
+
+/-- Arts. 11(1) and 11a(1): who requests the certificate. -/
+def requester : CertCase → Requester
+  | .posting => .employedPersonOrEmployer
+  | .selfEmployedTemporary => .selfEmployedPerson
+  | _ => .onNotification
+
+/-- Arts. 10c to 12a, 13(3) and 14(2): the certificate is always issued by the institution
+    designated by the competent authority of the Member State whose legislation applies or
+    remains applicable. -/
+def issuer (_c : CertCase) (applicable : MemberState) : MemberState := applicable
+
+/-- Arts. 11(2) and 11a(2): the consent of the host State to an extension (Arts. 14(1)(b),
+    14a(1)(b), 14b(1) and (2) of Regulation 1408/71) is requested by the employer, or by the
+    self-employed person. -/
+def consentRequester (selfEmployed : Bool) : Requester :=
+  if selfEmployed then .selfEmployedPerson else .employedPersonOrEmployer
+
+/-- Art. 11(1)(a) against Art. 19(2) of Regulation 987/2009, under which the attestation is
+    provided at the request of the person concerned or of the employer: the same requesters for a
+    posting. -/
+theorem posting_requesters : requester .posting = .employedPersonOrEmployer := rfl
+
+/-- Art. 12a(2) to (4) and (7): the Member States whose designated institutions receive a copy
+    of the certificate: those where the person pursues an activity, those where an employer has
+    its registered office or place of business (employed persons) and the State of residence,
+    other than the issuing State. -/
+structure MultiStateCase where
+  residence : MemberState
+  activityStates : List MemberState
+  employerSeats : List MemberState := []
+  applicable : MemberState
+  deriving DecidableEq, Repr
+
+/-- Art. 12a(2) to (4) and (7): the States that receive a copy. -/
+def copiesTo (c : MultiStateCase) : List MemberState :=
+  (dedup (c.activityStates ++ c.employerSeats ++ [c.residence])).filter (· != c.applicable)
+
+/-- Art. 12a(1): the person notifies the institution of the State of residence, which, if its
+    legislation does not apply, notifies the institution of the State whose legislation applies.
+    The institutions notified, in order. -/
+def notified12a (residence applicable : MemberState) : List MemberState :=
+  if applicable = residence then [residence] else [residence, applicable]
+
+/-- Art. 12a(2) to (4) against Art. 16(2) of Regulation 987/2009 in the version applicable on
+    12 December 2026, where only the States of activity are informed
+    (`ApplicableLegislationProcedure.informedStates .current`): under 574/72 the State of
+    residence also receives a copy when another State's legislation applies. A person residing in
+    France, working in Belgium and Luxembourg for a Luxembourg employer, subject to Luxembourg
+    legislation. -/
+theorem residence_gets_copy :
+    copiesTo ⟨.FR, [.BE, .LU], [.LU], .LU⟩ = [.BE, .FR] := by
+  decide
+
+/-- Art. 12a(5)(b): the common agreement on the legislation of a self-employed person who pursues
+    no activity in the State of residence (Art. 14a(2), second sentence) is reached within a period
+    of not more than six months from the day the situation was notified to one of the
+    institutions concerned. The day at whose end the period expires, under Regulation 1182/71
+    (assumption: the implementing Regulation does not refer to it). -/
+def agreementEnd (hol : List Date) (notified : Date) : Nat :=
+  Reg1182_71.periodEnd hol notified (.months 6)
+
+/-- Art. 12a(5)(b) against Art. 16(3) of Regulation 987/2009: the six months for a common
+    agreement never end before the two months after which a provisional determination becomes
+    definitive under 987/2009 (`ImplementingGeneralProvisions.monthsEnd`). Under 574/72 there is no
+    provisional determination at all: the legislation is decided by agreement. -/
+theorem agreement_six_months (hol : List Date) (e : Date) (he : e.Valid) :
+    ImplementingGeneralProvisions.monthsEnd hol e 2 ≤ agreementEnd hol e :=
+  RecoveryAndOffsetting.periodEnd_months_le hol he (by decide) (by decide)
+
+/-- An activity of a self-employed person in a Member State, for Art. 12a(5)(d). -/
+structure SelfActivity where
+  state : MemberState
+  /-- The fixed and permanent premises from which the person pursues the activities are there. -/
+  fixedPremises : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 12a(5)(d): the principal activity (third sentence of Art. 14a(2) of Regulation 1408/71):
+    first and foremost the locality of the fixed and permanent premises; failing this, criteria
+    such as the usual nature or the duration of the activities, the number of services and the
+    income (`otherCriteria`, an input). Assumption: premises in two or more States, or in none,
+    count as "failing this". -/
+def principalActivity (l : List SelfActivity) (otherCriteria : Option MemberState) :
+    Option MemberState :=
+  match dedup ((l.filter (·.fixedPremises)).map (·.state)) with
+  | [s] => some s
+  | _ => otherCriteria
+
+/-- Art. 12a(5)(d) with Art. 14a(2) of Regulation 1408/71
+    (`OldApplicableLegislation.art14a_2`): a self-employed person with no activity in the State of
+    residence and fixed premises in a single State is subject to that State, whatever the other
+    criteria give. Art. 14(9) of Regulation 987/2009 instead weighs the place of business among
+    all the aspects of the activity, with the person's intention, without priority. -/
+theorem premises_decide (r s : MemberState) (l : List SelfActivity) (o : Option MemberState)
+    (selfs : List SelfEmployment) (hr : selfs.any (·.state == r) = false)
+    (hp : dedup ((l.filter (·.fixedPremises)).map (·.state)) = [s]) :
+    OldApplicableLegislation.art14a_2 r (principalActivity l o) selfs = s := by
+  simp [OldApplicableLegislation.art14a_2, principalActivity, hp, hr]
+
+/-- The field in which a national authority or court relies on the certificate. -/
+inductive Field where
+  | socialSecurity
+  /-- For example labour law or the law on the posting of workers (Case C-17/19 Bouygues). -/
+  | other
+  deriving DecidableEq, Repr
+
+/-- The binding effect of an E 101 certificate issued under Arts. 11, 11a or 12a, with the case
+    law: it binds the institutions and courts of the other Member States as long as it is not
+    withdrawn or declared invalid (Cases C-202/97 Fitzwilliam, point 3; C-178/97 Banks, point 2;
+    C-2/05 Herbosch Kiere; C-620/15 A-Rosa), except for a court finding of fraud on the conditions
+    of Cases C-359/16 Altun and C-370/17 Vueling (`ImplementingGeneralProvisions.bindsHostState`,
+    reused); it does not bind where the worker comes within the scope of the Rhine boatmen
+    Agreement and not of Regulation 1408/71 (Case C-72/14 X, point 1), and it binds only in the
+    field of social security (Bouygues). -/
+def e101Binds (c : ImplementingGeneralProvisions.Certificate) (withinRegulation : Bool)
+    (f : Field) : Bool :=
+  withinRegulation && f == .socialSecurity && ImplementingGeneralProvisions.bindsHostState c
+
+/-- Case C-17/19 Bouygues decided the same for the E 101 certificate and for the A1 certificate
+    under Art. 19(2) of Regulation 987/2009: within social security and the scope of the
+    Regulation, both certificates bind on the same terms. -/
+theorem e101_as_a1 (c : ImplementingGeneralProvisions.Certificate) :
+    e101Binds c true .socialSecurity = ImplementingGeneralProvisions.bindsHostState c := by
+  simp [e101Binds]
+
+/-- Case C-72/14 X: a form E 101 used for a worker within the Rhine boatmen Agreement binds no
+    one, even if it was never withdrawn. -/
+theorem rhine_boatmen_not_binding (c : ImplementingGeneralProvisions.Certificate) (f : Field) :
+    e101Binds c false f = false := rfl
+
+/-! ## German legislation applied to persons employed by foreign employers (Arts. 12, 13(4) and
+    14(4)) -/
+
+/-- The place in Germany at which German legislation is applied. -/
+inductive GermanPlace where
+  /-- The person's place of residence in Germany. -/
+  | residence
+  /-- A place for which the Allgemeine Ortskrankenkasse Bonn is competent. -/
+  | bonn
+  /-- The place where the German Government has its seat (Arts. 13(4) and 14(4)). -/
+  | governmentSeat
+  deriving DecidableEq, Repr
+
+/-- Art. 12: where German legislation applies under Arts. 13(2)(a), 14(1) and (2) or 14b(1) of
+    Regulation 1408/71, or under an agreement of Art. 17, to a person employed by an undertaking
+    or employer whose registered office or place of business is not in Germany and who has no
+    fixed job in Germany, it applies as if the person were employed at the place of residence in
+    Germany, or, without a residence there, at a place for which the AOK Bonn is competent. `none`:
+    Art. 12 does not apply. -/
+def art12Place (germanLegislation employerInGermany fixedJobInGermany residesInGermany : Bool) :
+    Option GermanPlace :=
+  if germanLegislation && !employerInGermany && !fixedJobInGermany then
+    some (if residesInGermany then .residence else .bonn)
+  else none
+
+/-- Arts. 13(4) and 14(4): a person who opted for German legislation (staff of a diplomatic
+    mission or consular post; auxiliary staff employed outside Germany) is treated as employed at
+    the seat of the German Government. -/
+def optionPlace : GermanPlace := .governmentSeat
+
+/-! ## The options of Art. 16(2) and (3) of Regulation 1408/71 (Arts. 13 and 14) -/
+
+/-- Art. 13(1): an option of a person employed by a diplomatic mission or consular post, or in
+    the personal service of its agents, with the date of engagement (assumption: also the date of
+    entry into employment) and the public holidays used to compute the time limit. -/
+structure MissionOption where
+  employment : OldApplicableLegislation.MissionEmployment
+  engaged : Date
+  holidays : List Date := []
+  deriving DecidableEq, Repr
+
+/-- Art. 13(1), first subparagraph: the right of option is exercised in the first instance within
+    the three months following the date of engagement (Regulation 1182/71 for the period,
+    assumption). A first option out of time is not valid (assumption: "must be exercised"). -/
+def firstOptionInTime (o : MissionOption) : Bool :=
+  match o.employment.optionOn with
+  | some e => decide (e.toDays ≤ Reg1182_71.periodEnd o.holidays o.engaged (.months 3))
+  | none => false
+
+/-- Art. 13(1): the option covers a date: a valid first option takes effect on the date of entry
+    into employment, for the rest of that calendar year; each renewal at the end of a calendar year
+    takes effect on the first day of the next year (`renewedThroughYear`, as in
+    `OldApplicableLegislation.MissionEmployment`). -/
+def mission574Covers (o : MissionOption) (d : Date) : Bool :=
+  o.employment.nationalOfSending && firstOptionInTime o && decide (o.engaged ≤ d) &&
+    decide (d.year ≤ max o.engaged.year o.employment.renewedThroughYear)
+
+/-- Art. 16(1) and (2) of Regulation 1408/71 with Art. 13(1): the legislation that applies. -/
+def mission574 (o : MissionOption) (d : Date) : MemberState :=
+  if mission574Covers o d then o.employment.sendingState else o.employment.employedIn
+
+/-- Art. 13(1) against the reading of Art. 16(2) in `OldApplicableLegislation.missionRule`, which
+    gives the option no retroactive effect: an option exercised on 1 March 2005 by a person engaged
+    on 3 January 2005 takes effect on 3 January under Art. 13(1); on 1 February 2005 the person is
+    subject to the legislation of the sending State, not of the State of employment. -/
+theorem mission_option_retroactive :
+    let m : OldApplicableLegislation.MissionEmployment :=
+      ⟨.BE, .IT, true, some ⟨2005, 3, 1⟩, 2005⟩
+    mission574 ⟨m, ⟨2005, 1, 3⟩, []⟩ ⟨2005, 2, 1⟩ = .IT ∧
+      OldApplicableLegislation.missionRule m ⟨2005, 2, 1⟩ = .BE := by
+  decide
+
+/-- Art. 13(1): an option exercised more than three months after engagement has no effect. -/
+theorem late_first_option (o : MissionOption) (d : Date) (h : firstOptionInTime o = false) :
+    mission574 o d = o.employment.employedIn := by
+  simp [mission574, mission574Covers, h]
+
+/-- Art. 14(1): the option of a member of the auxiliary staff of the Communities is exercised
+    when the contract of employment is concluded (assumption: on that day), for the legislation of
+    the State of employment, of the State last applicable or of a State of nationality
+    (Art. 16(3) of Regulation 1408/71). The type of `ApplicableLegislationProcedure` is reused. -/
+def art14Valid (c : ApplicableLegislationProcedure.ContractStaff) : Bool :=
+  match c.option with
+  | none => false
+  | some (m, d) =>
+    d == c.contractConcluded &&
+      (decide (m = c.employedIn) || decide (some m = c.lastSubject) || decide (m ∈ c.nationalities))
+
+/-- Art. 14(1) and Art. 17 of Regulation 987/2009 lay down the same timing and the same choices:
+    the same answer. -/
+theorem art14_eq_art17 (c : ApplicableLegislationProcedure.ContractStaff) :
+    art14Valid c = ApplicableLegislationProcedure.validOption c := by
+  unfold art14Valid ApplicableLegislationProcedure.validOption
+    ApplicableLegislationProcedure.optionChoices
+  cases c.option with
+  | none => rfl
+  | some p =>
+    obtain ⟨m, d⟩ := p
+    cases c.lastSubject <;> simp [Bool.or_assoc]
 
 end EuLaw.Social.OldImplementingProvisions

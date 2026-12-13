@@ -133,8 +133,8 @@ of judgments interpreting 31972R0574):
   aforesaid increase in mind"), so the judgment is not followed for the version modelled.
 
 Case 116/80 Celestre (Arts. 15 and 46 exclude less favourable national rules on overlapping
-periods) is consistent with the model. Arts. 37, 38, 39, 41, 42, 43, 44, 47, 49, 50, 52 to 58 were
-searched without finding case law in the CELLAR metadata.
+periods) is consistent with the model. No judgment in the CELLAR metadata interprets Arts. 37 to 39,
+41 to 44, 47 to 50 or 52 to 58.
 
 ## Assumptions (also stated at each definition)
 
@@ -904,7 +904,8 @@ theorem always_provisional (a : Nat) :
 def retainedFromArrears (paidBefore arrears : Nat) : Nat := min paidBefore arrears
 
 /-- Fanara: what the claimant receives of the arrears. -/
-def arrearsToClaimant (paidBefore arrears : Nat) : Nat := arrears - retainedFromArrears paidBefore arrears
+def arrearsToClaimant (paidBefore arrears : Nat) : Nat :=
+  arrears - retainedFromArrears paidBefore arrears
 
 /-- Fanara: nothing beyond the amount paid before is kept, and the arrears are fully accounted
     for. -/

@@ -106,6 +106,16 @@ import EuLawLean.Migration.TravelDocumentReturn
 import EuLawLean.Migration.TravelDocumentReturnTests
 import EuLawLean.Migration.ImmigrationLiaisonOfficers
 import EuLawLean.Migration.ImmigrationLiaisonOfficersTests
+import EuLawLean.Migration.FacilitatedTransitDocuments
+import EuLawLean.Migration.FacilitatedTransitDocumentsTests
+import EuLawLean.Migration.SeaBorders
+import EuLawLean.Migration.SeaBordersTests
+import EuLawLean.Migration.ResettlementFramework
+import EuLawLean.Migration.ResettlementFrameworkTests
+import EuLawLean.Migration.CrisisAndForceMajeure
+import EuLawLean.Migration.CrisisAndForceMajeureTests
+import EuLawLean.Migration.AsylumMigrationIntegrationFund
+import EuLawLean.Migration.AsylumMigrationIntegrationFundTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure
@@ -362,6 +372,8 @@ import EuLawLean.InternalMarket.MeasuringContainerBottles
 import EuLawLean.InternalMarket.MeasuringContainerBottlesTests
 import EuLawLean.CriminalProcedure.Eurojust
 import EuLawLean.CriminalProcedure.EurojustTests
+import EuLawLean.CriminalProcedure.JITCollaborationPlatform
+import EuLawLean.CriminalProcedure.JITCollaborationPlatformTests
 import EuLawLean.Institutions.Population2026
 import EuLawLean.Institutions.Theorems
 import EuLawLean.Institutions.TranslationCentre
@@ -729,6 +741,8 @@ import EuLawLean.Procurement.InternationalProcurementTests
 import EuLawLean.Procurement.Tests
 import EuLawLean.Procurement.Remedies
 import EuLawLean.Procurement.RemediesTests
+import EuLawLean.CivilJustice.JudicialCooperation
+import EuLawLean.CivilJustice.JudicialCooperationTests
 import EuLawLean.CivilJustice.Jurisdiction
 import EuLawLean.CivilJustice.LegalAid
 import EuLawLean.CivilJustice.LegalAidTests
@@ -1221,6 +1235,8 @@ import EuLawLean.Economy.EuroSurveillance
 import EuLawLean.Economy.EuroSurveillanceTests
 import EuLawLean.Economy.Capital
 import EuLawLean.Economy.CapitalTests
+import EuLawLean.Economy.EuroProtectionExtension
+import EuLawLean.Economy.EuroProtectionExtensionTests
 import EuLawLean.Economy.InvisibleTransfers
 import EuLawLean.Economy.InvisibleTransfersTests
 import EuLawLean.Economy.ECBSanctions
@@ -1330,6 +1346,8 @@ import EuLawLean.Sanctions.AmericasTests
 import EuLawLean.Sanctions.Russia833
 import EuLawLean.Sanctions.Russia833Tests
 import EuLawLean.Security.Firearms
+import EuLawLean.Security.InternalSecurityFund
+import EuLawLean.Security.InternalSecurityFundTests
 import EuLawLean.Security.FirearmsDirective
 import EuLawLean.Security.FirearmsDirectiveTests
 import EuLawLean.Security.CriticalEntities
@@ -1703,6 +1721,8 @@ import EuLawLean.CivilJustice.RomeI
 import EuLawLean.CivilJustice.RomeITests
 import EuLawLean.CivilJustice.ServiceOfDocuments
 import EuLawLean.CivilJustice.ServiceOfDocumentsTests
+import EuLawLean.CivilJustice.ServiceOfDocuments2007
+import EuLawLean.CivilJustice.ServiceOfDocuments2007Tests
 import EuLawLean.CivilJustice.SmallClaims
 import EuLawLean.CivilJustice.SmallClaimsTests
 import EuLawLean.CivilJustice.Succession
@@ -2009,3 +2029,5 @@ import EuLawLean.CriminalProcedure.TransferOfProceedings
 import EuLawLean.CriminalProcedure.TransferOfProceedingsTests
 import EuLawLean.CriminalProcedure.AssetRecovery
 import EuLawLean.CriminalProcedure.AssetRecoveryTests
+import EuLawLean.Environment.EnvironmentalCrime
+import EuLawLean.Environment.EnvironmentalCrimeTests

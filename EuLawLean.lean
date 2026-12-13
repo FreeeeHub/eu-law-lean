@@ -1949,3 +1949,5 @@ import EuLawLean.Digital.MediaFreedomAct
 import EuLawLean.Digital.MediaFreedomActTests
 import EuLawLean.Migration.QualificationDirective2004
 import EuLawLean.Migration.QualificationDirective2004Tests
+import EuLawLean.Migration.AsylumProcedureDirective2005
+import EuLawLean.Migration.AsylumProcedureDirective2005Tests

@@ -86,25 +86,31 @@ down (the Staff Regulations set no rounding rule).
 * Annex VIII Art. 11(2): where the national body supplies the value of the rights at the date of
   the application, the appreciation deducted is the difference between the capital transferred
   and that value; a standard rate of the general implementing provisions applies only where it
-  cannot (Case C-132/18 P Commission v Tuerck, judgment of 15 May 2019, paras 34 to 38 and 63
-  to 64, appeal dismissed). The standard deduction is an input.
-* Annex VIII Art. 11(2): the number of credited months is the capital divided by the capital
-  value of one month of pension rights, which the general implementing provisions derive from
-  the basic salary, the age and the exchange rate on the date of application; the actuarial
-  factor is an input, credited months are rounded down.
-* Annex VIII Art. 3(d): the years of contract staff are counted up to the actual service, then
-  converted by the ratio of the last basic salary as contract staff to the first as official;
-  the credited months never exceed the actual service, and the months above it give rise to the
-  reimbursement of surplus contributions. The amount reimbursed is not modelled.
+  cannot (Case C-132/18 P Commission v Tuerck, judgment of 15 May 2019, paras 18 to 21, 32 and 62
+  to 63, appeal dismissed). The standard deduction is an input.
+* Annex VIII Art. 11(2): the Staff Regulations only say that the credited years are determined
+  by general implementing provisions on the basis of the capital, taking into account the basic
+  salary, the age and the exchange rate on the date of application. This module assumes the
+  structure "capital divided by the capital value of one month of pension rights", that value
+  being the annual pension of one year (salary times accrual rate) times an actuarial factor
+  for the age, an input; credited months are rounded down. `creditedMonths_anti_salary` holds
+  only under that structure.
+* Annex VIII Art. 3(d): the years acquired as contract staff are converted by the ratio of the
+  last basic salary as contract staff to the first as official; the result is credited up to
+  the actual service ("up to the number of years of actual service"), and the months above it
+  give rise to the reimbursement of surplus contributions. The amount reimbursed is not
+  modelled.
 * Annex VIII Art. 4: compound interest is applied once per complete year (each year rounded down
   to the cent) and simple interest for the remaining months.
 * Art. 83(2): officials contribute one third of the cost, so the employer's share is twice the
   contribution of officials (used for Art. 83a(2)).
+* Art. 83a(5): the two weeks for publication run from the act updating the rate, which may be
+  adopted after the 1 July from which the rate takes effect.
 * Art. 83a(3) and (4): on the five-yearly assessment the rate is updated whatever the gap; in
   the other years only when the gap is at least 0.25 point. In both cases Annex XII Art. 2(1)
   limits the change to one percentage point.
-* Annex VIII Art. 12(2): following Case T-432/18 Palo (judgment of 16 October 2019, paras 106
-  to 122, action dismissed), the payments must have been made since taking up duties and must
+* Annex VIII Art. 12(2): following Case T-432/18 Palo (judgment of 16 October 2019, paras 23
+  to 31, action dismissed), the payments must have been made since taking up duties and must
   ensure sufficient pension rights at retirement age; whether they do is an input.
 
 ## Case law
@@ -247,11 +253,11 @@ structure ContractStaffYears where
   firstSalary : Nat
   deriving DecidableEq, Repr
 
-/-- Annex VIII Art. 3(d): the months counted (up to the actual service) converted by the ratio of
-    the last basic salary as contract staff to the first basic salary as official. -/
+/-- Annex VIII Art. 3(d): the months acquired as contract staff converted by the ratio of the last
+    basic salary as contract staff to the first basic salary as official. -/
 def ContractStaffYears.converted (c : ContractStaffYears) : Nat :=
   if c.firstSalary = 0 then 0
-  else min c.pensionableMonths c.actualMonths * c.lastSalary / c.firstSalary
+  else c.pensionableMonths * c.lastSalary / c.firstSalary
 
 /-- Annex VIII Art. 3(d): the pensionable months credited as official, never more than the
     actual service (see the assumptions). -/
@@ -266,16 +272,16 @@ theorem credited_add_surplus (c : ContractStaffYears) : c.credited + c.surplus =
   simp only [ContractStaffYears.credited, ContractStaffYears.surplus]
   omega
 
-/-- Annex VIII Art. 3(d): a contract agent whose last salary does not exceed his first salary as
-    official has no surplus. -/
-theorem no_surplus_if_salary_rises (c : ContractStaffYears) (h : c.lastSalary ≤ c.firstSalary) :
-    c.surplus = 0 := by
+/-- Annex VIII Art. 3(d): a contract agent whose acquired months do not exceed his actual
+    service and whose last salary does not exceed his first salary as official has no surplus. -/
+theorem no_surplus_if_salary_rises (c : ContractStaffYears) (h : c.lastSalary ≤ c.firstSalary)
+    (ha : c.pensionableMonths ≤ c.actualMonths) : c.surplus = 0 := by
   unfold ContractStaffYears.surplus ContractStaffYears.converted
   split
   · simp
   · rename_i h0
-    have h1 : min c.pensionableMonths c.actualMonths * c.lastSalary / c.firstSalary ≤
-        min c.pensionableMonths c.actualMonths * c.firstSalary / c.firstSalary :=
+    have h1 : c.pensionableMonths * c.lastSalary / c.firstSalary ≤
+        c.pensionableMonths * c.firstSalary / c.firstSalary :=
       Nat.div_le_div_right (Nat.mul_le_mul_left _ h)
     rw [Nat.mul_div_cancel _ (Nat.pos_of_ne_zero h0)] at h1
     omega
@@ -298,6 +304,7 @@ def withInterest (rateBp amount months : Nat) : Nat :=
   let a := compound rateBp amount (months / 12)
   a + a * rateBp * (months % 12) / 120000
 
+/-- Annex VIII Art. 4: compound interest never reduces an amount. -/
 theorem compound_ge (r : Nat) : ∀ a n, a ≤ compound r a n
   | a, 0 => Nat.le_refl a
   | a, n + 1 => by
@@ -379,6 +386,7 @@ def earlyPension (finalSalary minSub rate months monthsBefore : Nat) : Nat :=
       (capCents finalSalary)
   else reducedPension (retirementPension finalSalary minSub rate months) monthsBefore
 
+/-- Annex VIII Art. 9(b): the reduction for early payment keeps the order between pensions. -/
 theorem reducedPension_mono (n : Nat) {p q : Nat} (h : p ≤ q) :
     reducedPension p n ≤ reducedPension q n :=
   Nat.div_le_div_right (Nat.mul_le_mul_right _ h)
@@ -816,8 +824,11 @@ theorem newRate_small_gap (y c r : Nat) (hy : fiveYearly y = false) (h1 : c - r 
 def rateEffective (year : Nat) : Date := ⟨year, 7, 1⟩
 
 /-- Art. 83a(5) and Annex XII Art. 12: the Commission publishes the updated rate within two weeks
-    after the update (Regulation 1182/71). -/
-def publicationDeadline (hol : List Date) (update : Date) : Nat := periodEnd hol update (.weeks 2)
+    after the update (Regulation 1182/71). The update is read as the act fixing the new rate, not
+    the date from which it takes effect: the update of the contribution rate with effect from
+    1 July 2025 was published on 11 December 2025 (C/2025/6569). -/
+def publicationDeadline (hol : List Date) (updateAdopted : Date) : Nat :=
+  periodEnd hol updateAdopted (.weeks 2)
 
 /-- Art. 83a(2): the employer's contributions paid by an agency: all of them for an agency
     without a subsidy from the general budget; from 1 January 2016, for an agency partly

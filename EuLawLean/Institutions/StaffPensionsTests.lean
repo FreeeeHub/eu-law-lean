@@ -54,10 +54,14 @@ open EuLaw.Institutions.StaffPensions
 -- Five years as contract staff on 5 000 euro, appointed AST 4 step 1 (5 437.91 euro): 55 months.
 def agent1 : ContractStaffYears := ⟨60, 60, 500000, 543791⟩
 #guard agent1.converted == 55 && agent1.credited == 55 && agent1.surplus == 0
--- Six years acquired (five of actual service) on 6 000 euro: counted up to 60 months, converted
--- to 66, credited 60, six months of surplus contributions reimbursed.
-def agent2 : ContractStaffYears := ⟨72, 60, 600000, 543791⟩
+-- Five years on 6 000 euro: converted to 66 months, credited 60, six months of surplus
+-- contributions reimbursed.
+def agent2 : ContractStaffYears := ⟨60, 60, 600000, 543791⟩
 #guard agent2.converted == 66 && agent2.credited == 60 && agent2.surplus == 6
+-- Six years acquired (a transfer in as contract staff) for five of actual service, on 5 000
+-- euro: converted to 66 months, credited 60, 6 months of surplus.
+def agent3 : ContractStaffYears := ⟨72, 60, 500000, 543791⟩
+#guard agent3.converted == 66 && agent3.credited == 60 && agent3.surplus == 6
 
 /-! ## Annex VIII Art. 4: reinstatement -/
 
@@ -201,9 +205,10 @@ def fund62 : PrivateFund := ⟨true, 62, true, true⟩
 -- 2029 (five-yearly assessment): any gap is applied, within one point.
 #guard newRate 2029 1310 1320 == 1320
 #guard newRate 2029 1310 1100 == 1210
--- The update of 1 July 2025 had to be published by 15 July 2025.
+-- An update taking effect on 1 July 2025 and adopted (illustratively) on Thursday 27 November
+-- 2025 must be published by Thursday 11 December 2025.
 #guard rateEffective 2025 == ⟨2025, 7, 1⟩
-#guard Date.ofDays (publicationDeadline [] ⟨2025, 7, 1⟩) == ⟨2025, 7, 15⟩
+#guard Date.ofDays (publicationDeadline [] ⟨2025, 11, 27⟩) == ⟨2025, 12, 11⟩
 -- An agency without subsidy pays all employer contributions; one with 30 % own revenue pays
 -- 30 % from 2016, nothing before.
 #guard agencyShare ⟨2025, 1, 1⟩ 100000 100 100 false == 100000

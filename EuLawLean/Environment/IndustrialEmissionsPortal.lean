@@ -12,9 +12,9 @@ implementation, including reporting, public access and participation. It uses Co
 (EU) 2026/2267 (https://eur-lex.europa.eu/eli/dec_impl/2026/2267/oj/eng)
 for the declaration equivalence and Member State reporting format and timing.
 It takes waste classification, facility membership, transfer destinations
-and the applicable Annex II reporting thresholds as facts. It evaluates Annex I
-capacity conditions for identified activities, with the IED determinations
-supplied under the applicable version of that directive.
+and measurements on the statutory pollutant basis as facts. It evaluates Annex I
+capacity conditions using IED determinations supplied under the applicable
+version of that directive, and Annex II thresholds from the original regulation.
 -/
 
 namespace EuLaw.Environment.IndustrialEmissionsPortal
@@ -389,12 +389,167 @@ inductive PollutantReleaseMedium where
 
 /-- Art. 6(1)(a) and (c): one applicable Annex II item for the installation
     and year. For an off-site transfer for waste water treatment, use the
-    water-release column (1b). A dash in the applicable column gives no
-    item for this comparison. Unknown quantities remain unknown. -/
+    water-release column (1b). A column without a threshold gives no item
+    for this comparison. Unknown quantities remain unknown. -/
 inductive PollutantReportingItem where
   | release (medium : PollutantReleaseMedium) (status : ThresholdStatus)
   | transferForWasteWaterTreatment (status : ThresholdStatus)
   deriving DecidableEq, Repr
+
+/-- Annex II, column 1: a threshold in kg per reporting year. For the four
+    BTEX components, the water and land cells refer to the sum parameter
+    rather than the component's own mass (footnote 11). -/
+inductive AnnexIIThreshold where
+  | massKg (kg : Rat)
+  | btex
+  deriving DecidableEq, Repr
+
+/-- An Annex II entry from Regulation (EU) 2024/1244 as published in the
+    Official Journal on 2 May 2024. The number identifies the legal row.
+    The quantities must be measured on the substance/group basis and in
+    the units prescribed by the Annex and its footnotes. -/
+structure AnnexIIEntry where
+  number : Nat
+  pollutant : String
+  air : Option AnnexIIThreshold
+  water : Option AnnexIIThreshold
+  land : Option AnnexIIThreshold
+  deriving DecidableEq, Repr
+
+/-- Annex II, rows 1–94, columns 1a–1c. A hyphen or an empty threshold
+    cell supplies no numeric threshold for that medium. In row 94 only
+    the water threshold is specified. -/
+def annexIITable : List AnnexIIEntry :=
+  [⟨1, "Methane (CH4)", some (.massKg 100_000), none, none⟩,
+   ⟨2, "Carbon monoxide (CO)", some (.massKg 500_000), none, none⟩,
+   ⟨3, "Carbon dioxide (CO2)", some (.massKg 100_000_000), none, none⟩,
+   ⟨4, "Hydro-fluorocarbons (HFCs)", some (.massKg 100), none, none⟩,
+   ⟨5, "Nitrous oxide (N2O)", some (.massKg 10_000), none, none⟩,
+   ⟨6, "Ammonia (NH3)", some (.massKg 10_000), none, none⟩,
+   ⟨7, "Non-methane volatile organic compounds (NMVOC)", some (.massKg 100_000), none, none⟩,
+   ⟨8, "Nitrogen oxides (NOx/NO2)", some (.massKg 100_000), none, none⟩,
+   ⟨9, "Perfluorocarbons (PFCs)", some (.massKg 100), none, none⟩,
+   ⟨10, "Sulphur hexafluoride (SF6)", some (.massKg 50), none, none⟩,
+   ⟨11, "Sulphur oxides (SOx/SO2)", some (.massKg 150_000), none, none⟩,
+   ⟨12, "Total nitrogen", none, some (.massKg 50_000), some (.massKg 50_000)⟩,
+   ⟨13, "Total phosphorus", none, some (.massKg 5_000), some (.massKg 5_000)⟩,
+   ⟨14, "Hydrochlorofluorocarbons (HCFCs)", some (.massKg 1), none, none⟩,
+   ⟨15, "Chlorofluorocarbons (CFCs)", some (.massKg 1), none, none⟩,
+   ⟨16, "Halons", some (.massKg 1), none, none⟩,
+   ⟨17, "Arsenic and compounds (as As)", some (.massKg 20), some (.massKg 5), some (.massKg 5)⟩,
+   ⟨18, "Cadmium and compounds (as Cd)", some (.massKg 10), some (.massKg 5), some (.massKg 5)⟩,
+   ⟨19, "Chromium and compounds (as Cr)", some (.massKg 100), some (.massKg 50), some (.massKg 50)⟩,
+   ⟨20, "Copper and compounds (as Cu)", some (.massKg 100), some (.massKg 50), some (.massKg 50)⟩,
+   ⟨21, "Mercury and compounds (as Hg)", some (.massKg 10), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨22, "Nickel and compounds (as Ni)", some (.massKg 50), some (.massKg 20), some (.massKg 20)⟩,
+   ⟨23, "Lead and compounds (as Pb)", some (.massKg 200), some (.massKg 20), some (.massKg 20)⟩,
+   ⟨24, "Zinc and compounds (as Zn)", some (.massKg 200), some (.massKg 100), some (.massKg 100)⟩,
+   ⟨25, "Alachlor", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨26, "Aldrin", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨27, "Atrazine", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨28, "Chlordane", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨29, "Chlordecone", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨30, "Chlorfenvinphos", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨31, "Chloro-alkanes, C10-C13", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨32, "Chlorpyrifos", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨33, "DDT", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨34, "Dicofol", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨35, "1, 2-dichloroethane (EDC)", some (.massKg 1_000), some (.massKg 10), some (.massKg 10)⟩,
+   ⟨36, "Dichloromethane (DCM)", some (.massKg 1_000), some (.massKg 10), some (.massKg 10)⟩,
+   ⟨37, "Dieldrin", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨38, "Diuron", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨39, "Endosulphan", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨40, "Endrin", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨41, "Halogenated organic compounds (as AOX)", none, some (.massKg 1_000), some (.massKg 1_000)⟩,
+   ⟨42, "Heptachlor", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨43, "Hexachlorobenzene (HCB)", some (.massKg 10), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨44, "Hexachlorobutadiene (HCBD)", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨45, "1, 2,3, 4,5, 6-hexachlorocyclohexane (HCH)", some (.massKg 10), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨46, "Lindane", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨47, "Mirex", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨48, "PCDD + PCDF (dioxins + furans) (as Teq)", some (.massKg (1 / 10000)), some (.massKg (1 / 10000)), some (.massKg (1 / 10000))⟩,
+   ⟨49, "Pentachlorobenzene", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨50, "Pentachlorophenol (PCP)", some (.massKg 10), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨51, "Perfluorooctanoic acid (PFOA) and its salts", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨52, "Perfluorohexane-1-sulfonic acid (PFHxS) and its salts", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨53, "Polychlorinated biphenyls (PCBs)", some (.massKg (1 / 10)), some (.massKg (1 / 10)), some (.massKg (1 / 10))⟩,
+   ⟨54, "Simazine", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨55, "Tetrachloroethylene (PER)", some (.massKg 2_000), some (.massKg 10), none⟩,
+   ⟨56, "Tetrachloromethane (TCM)", some (.massKg 100), some (.massKg 1), none⟩,
+   ⟨57, "Trichlorobenzenes (TCBs) (all isomers)", some (.massKg 10), some (.massKg 1), none⟩,
+   ⟨58, "1, 1,1-trichloroethane", some (.massKg 100), none, none⟩,
+   ⟨59, "1, 1,2, 2-tetrachloroethane", some (.massKg 50), none, none⟩,
+   ⟨60, "Trichloroethylene", some (.massKg 2_000), some (.massKg 10), none⟩,
+   ⟨61, "Trichloromethane", some (.massKg 500), some (.massKg 10), none⟩,
+   ⟨62, "Toxaphene", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨63, "Vinyl chloride", some (.massKg 1_000), some (.massKg 10), some (.massKg 10)⟩,
+   ⟨64, "Anthracene", some (.massKg 50), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨65, "Benzene", some (.massKg 1_000), some .btex, some .btex⟩,
+   ⟨66, "Brominated diphenylethers (PBDE)", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨67, "Nonylphenol and Nonylphenol ethoxylates (NP/NPEs)", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨68, "Ethyl benzene", none, some .btex, some .btex⟩,
+   ⟨69, "Ethylene oxide", some (.massKg 1_000), some (.massKg 10), some (.massKg 10)⟩,
+   ⟨70, "Isoproturon", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨71, "Naphthalene", some (.massKg 100), some (.massKg 10), some (.massKg 10)⟩,
+   ⟨72, "Organotin compounds (as total Sn)", none, some (.massKg 50), some (.massKg 50)⟩,
+   ⟨73, "Di-(2-ethyl hexyl) phthalate (DEHP)", some (.massKg 10), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨74, "Phenols (as total C)", none, some (.massKg 20), some (.massKg 20)⟩,
+   ⟨75, "Polycyclic aromatic hydrocarbons (PAHs)", some (.massKg 50), some (.massKg 5), some (.massKg 5)⟩,
+   ⟨76, "Toluene", none, some .btex, some .btex⟩,
+   ⟨77, "Tributyltin and compounds", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨78, "Triphenyltin and compounds", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨79, "Total organic carbon (TOC) (as total C or COD/3)", none, some (.massKg 50_000), none⟩,
+   ⟨80, "Trifluralin", none, some (.massKg 1), some (.massKg 1)⟩,
+   ⟨81, "Xylenes", none, some .btex, some .btex⟩,
+   ⟨82, "Chlorides (as total Cl)", none, some (.massKg 2_000_000), some (.massKg 2_000_000)⟩,
+   ⟨83, "Chlorine and inorganic compounds (as HCl)", some (.massKg 10_000), none, none⟩,
+   ⟨84, "Asbestos", some (.massKg 1), some (.massKg 1), some (.massKg 1)⟩,
+   ⟨85, "Cyanides (as total CN)", none, some (.massKg 50), some (.massKg 50)⟩,
+   ⟨86, "Fluorides (as total F)", none, some (.massKg 2_000), some (.massKg 2_000)⟩,
+   ⟨87, "Fluorine and inorganic compounds (as HF)", some (.massKg 5_000), none, none⟩,
+   ⟨88, "Hydrogen cyanide (HCN)", some (.massKg 200), none, none⟩,
+   ⟨89, "Particulate matter (PM10)", some (.massKg 50_000), none, none⟩,
+   ⟨90, "Octylphenols and Octylphenol ethoxylates", none, some (.massKg 1), none⟩,
+   ⟨91, "Fluoranthene", none, some (.massKg 1), none⟩,
+   ⟨92, "Isodrin", none, some (.massKg 1), none⟩,
+   ⟨93, "Hexabromobiphenyl", some (.massKg (1 / 10)), some (.massKg (1 / 10)), some (.massKg (1 / 10))⟩,
+   ⟨94, "Benzo(g,h,i)perylene", none, some (.massKg 1), none⟩]
+
+/-- Annex II, columns 1a–1c: look up a threshold by legal row and medium. -/
+def annexIIThreshold (number : Nat) (medium : PollutantReleaseMedium) :
+    Option AnnexIIThreshold :=
+  (annexIITable.find? (fun row => row.number == number)).bind fun row =>
+    match medium with
+    | .air => row.air
+    | .water => row.water
+    | .land => row.land
+
+/-- Annex II, footnotes 1 and 3–17: quantities for the specific parameter
+    and medium use the statutory reporting basis. Supply the BTEX sum for
+    water and land only where required by footnote 11. Missing measurements
+    must remain unknown, including a missing aggregate. -/
+structure AnnexIIAnnualMass where
+  parameterKg : Option Rat
+  btexSumKg : Option Rat := none
+
+/-- Art. 6(1)(a), (c) and (2): compare the applicable annual amount, preserving
+    the difference between an inapplicable column and a missing measurement. -/
+def annexIIStatus (number : Nat) (medium : PollutantReleaseMedium)
+    (mass : AnnexIIAnnualMass) : Option ThresholdStatus :=
+  (annexIIThreshold number medium).map fun
+    | .massKg threshold => (mass.parameterKg.map (thresholdStatus · threshold)).getD .unknown
+    | .btex => (mass.btexSumKg.map (thresholdStatus · 200)).getD .unknown
+
+/-- Art. 6(1)(a) and (2): construct the applicable reporting item for a release. -/
+def annexIIReleaseItem (number : Nat) (medium : PollutantReleaseMedium)
+    (mass : AnnexIIAnnualMass) : Option PollutantReportingItem :=
+  (annexIIStatus number medium mass).map (.release medium)
+
+/-- Art. 6(1)(c) and (2): a qualifying off-site transfer in waste water for
+    treatment uses column 1b. It remains a transfer in the reporting assessment. -/
+def annexIIWasteWaterItem (number : Nat) (mass : AnnexIIAnnualMass) :
+    Option PollutantReportingItem :=
+  (annexIIStatus number .water mass).map .transferForWasteWaterTreatment
 
 /-- Art. 6(1)(a) and (c): the item needs a numeric report on strict
     exceedance, unless its data are already available to the authority. -/

@@ -66,6 +66,45 @@ private def nonHazardousExcess : WasteTransfer :=
 #guard !wasteThresholdLimbMet [nonHazardousRecovery, hazardousRecovery]
 #guard wasteThresholdLimbMet [nonHazardousExcess]
 
+-- Annex II: every row is present, in order, and all three threshold columns
+-- match the number of applicable cells in the original Official Journal table.
+#guard (annexIITable.map AnnexIIEntry.number) == (List.range 94).map (· + 1)
+#guard (annexIITable.filter fun row => row.air.isSome).length == 63
+#guard (annexIITable.filter fun row => row.water.isSome).length == 74
+#guard (annexIITable.filter fun row => row.land.isSome).length == 64
+#guard annexIIThreshold 1 .air == some (.massKg 100_000)
+#guard annexIIThreshold 1 .water == none
+#guard annexIIThreshold 3 .air == some (.massKg 100_000_000)
+#guard annexIIThreshold 82 .water == some (.massKg 2_000_000)
+#guard annexIIThreshold 94 .air == none
+#guard annexIIThreshold 94 .water == some (.massKg 1)
+#guard annexIIThreshold 94 .land == none
+#guard annexIIThreshold 95 .water == none
+#guard annexIIStatus 48 .land ⟨some (1 / 10000), none⟩ == some .equal
+#guard annexIIStatus 48 .land ⟨some (2 / 10000), none⟩ == some .above
+#guard annexIIStatus 53 .water ⟨some (1 / 10), none⟩ == some .equal
+#guard annexIIStatus 53 .water ⟨some (9 / 100), none⟩ == some .below
+#guard annexIIStatus 1 .air ⟨none, none⟩ == some .unknown
+#guard annexIIStatus 1 .water ⟨none, none⟩ == none
+
+-- Footnote 11: the sum controls water and land, whereas benzene's air
+-- threshold is individual. A single small component may be reportable.
+#guard (annexIITable.filter fun row => row.water == some .btex).map AnnexIIEntry.number ==
+  [65, 68, 76, 81]
+#guard (annexIITable.filter fun row => row.land == some .btex).map AnnexIIEntry.number ==
+  [65, 68, 76, 81]
+#guard annexIIStatus 65 .water ⟨some 1, some 200⟩ == some .equal
+#guard annexIIStatus 65 .water ⟨some 1, some (401 / 2)⟩ == some .above
+#guard annexIIStatus 68 .land ⟨some 1, some 199⟩ == some .below
+#guard annexIIStatus 81 .water ⟨some 201, none⟩ == some .unknown
+#guard annexIIStatus 65 .air ⟨some 999, some 2000⟩ == some .below
+#guard annexIIWasteWaterItem 1 ⟨some 1_000_000, none⟩ == none
+#guard annexIIWasteWaterItem 94 ⟨some 2, none⟩ == some (.transferForWasteWaterTreatment .above)
+#guard ordinaryOperatorReportingRequired [some true]
+  ((annexIIWasteWaterItem 65 ⟨some 3, some 202⟩).toList) (some false) == some false
+#guard ordinaryOperatorReportingRequired [some true]
+  ((annexIIReleaseItem 65 .land ⟨some 3, some 202⟩).toList) (some false) == some true
+
 -- Art. 6(1): only Annex II releases and facility waste can trigger the
 -- ordinary reporting duty. Waste water transfers still need their own data.
 #guard ordinaryOperatorReportingRequired [some true] [.release .land .above] (some false) ==

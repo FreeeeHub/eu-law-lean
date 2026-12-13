@@ -245,12 +245,17 @@ def austria : PensionClaim :=
 
 /-! ## Unemployment -/
 
--- Art. 64(1)(c): three months of export in December 2026, six from 1 January 2027.
+-- Art. 64(1)(c): three months of export for a claim submitted in December 2026 or in 2027, six
+-- for a claim submitted from 2 November 2028 (Art. 91, third paragraph, point (2)(l)); the date
+-- of 1 January 2027 in Art. 97 of 987/2009 concerns Art. 64 of that Regulation, not this one.
 #guard exportMonths today 12 == 3
-#guard exportMonths ⟨2027, 1, 1⟩ 12 == 6
-#guard exportMonths ⟨2027, 1, 1⟩ 4 == 4
+#guard exportMonths ⟨2027, 1, 1⟩ 12 == 3
+#guard exportMonths ⟨2028, 11, 1⟩ 12 == 3
+#guard exportMonths ⟨2028, 11, 2⟩ 12 == 6
+#guard exportMonths ⟨2028, 11, 2⟩ 4 == 4
 #guard exportMaxMonths today 12 == 6
-#guard exportMaxMonths ⟨2027, 1, 1⟩ 12 == 12
+#guard exportMaxMonths ⟨2027, 1, 1⟩ 12 == 6
+#guard exportMaxMonths ⟨2028, 11, 2⟩ 12 == 12
 
 /-- A frontier worker living in Belgium and working in the Netherlands becomes wholly
     unemployed. -/
@@ -264,19 +269,25 @@ def frontier : UnemployedPerson :=
 #guard reimbursementMonths { frontier with monthsInLast24 := 8 } == 3
 -- Partial unemployment: the competent State.
 #guard unemploymentState { frontier with kind := .partially } == .NL
--- From 2 November 2028: 30 uninterrupted weeks in the Netherlands, so the Netherlands pays, and
--- no reimbursement.
-#guard unemploymentState { frontier with date := in2029 } == .NL
-#guard reimbursementMonths { frontier with date := in2029 } == 0
+-- Claimed from 2 November 2028: 30 uninterrupted weeks in the Netherlands, so the Netherlands
+-- pays, and no reimbursement.
+def frontier2029 : UnemployedPerson := { frontier with date := in2029, claimDate := in2029 }
+#guard unemploymentState frontier2029 == .NL
+#guard reimbursementMonths frontier2029 == 0
+-- Art. 87b(6): benefits claimed on 31 October 2028 are still governed by the previous text in
+-- 2029: Belgium pays and the Netherlands reimburses.
+#guard unemploymentState { frontier2029 with claimDate := ⟨2028, 10, 31⟩ } == .BE
+#guard reimbursementMonths { frontier2029 with claimDate := ⟨2028, 10, 31⟩ } == 5
 -- Only 10 weeks: the State of residence, unless entitled in the Netherlands alone and chosen.
-#guard unemploymentState { frontier with date := in2029, uninterruptedWeeks := 10 } == .BE
+#guard unemploymentState { frontier2029 with uninterruptedWeeks := 10 } == .BE
 #guard unemploymentState
-  { frontier with date := in2029, uninterruptedWeeks := 10, choosesCompetent := true } == .NL
--- Luxembourg transition: old Art. 65 until 2 November 2031 (2033 if prolonged).
+  { frontier2029 with uninterruptedWeeks := 10, choosesCompetent := true } == .NL
+-- Luxembourg transition: old Art. 65 for claims until 2 November 2031 (2033 if prolonged).
 def luxFrontier : UnemployedPerson := { frontier with residence := .FR, competent := .LU }
-#guard unemploymentState { luxFrontier with date := in2029 } == .FR
-#guard unemploymentState { luxFrontier with date := ⟨2031, 11, 3⟩ } == .LU
-#guard unemploymentState { luxFrontier with date := ⟨2031, 11, 3⟩, luxembourgProlonged := true }
-  == .FR
+#guard unemploymentState { luxFrontier with date := in2029, claimDate := in2029 } == .FR
+#guard unemploymentState
+  { luxFrontier with date := ⟨2031, 11, 3⟩, claimDate := ⟨2031, 11, 3⟩ } == .LU
+#guard unemploymentState { luxFrontier with date := ⟨2031, 11, 3⟩, claimDate := ⟨2031, 11, 3⟩,
+                                            luxembourgProlonged := true } == .FR
 
 end EuLaw.Social.SocialSecurityTests

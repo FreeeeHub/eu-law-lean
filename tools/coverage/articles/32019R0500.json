@@ -1,0 +1,27 @@
+{
+  "32019R0500": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "covered": [
+      "2",
+      "3",
+      "4",
+      "6",
+      "7",
+      "8"
+    ],
+    "note": "spent: never applied (Art. 8, Withdrawal Agreement in force on 1 February 2020); modelled as counterfactual; Art. 1 is a renvoi",
+    "partly": [
+      "5"
+    ],
+    "version": "32019R0500"
+  }
+}

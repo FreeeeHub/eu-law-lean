@@ -55,7 +55,8 @@ consolidated; CELLAR records no amending act or corrigendum.
 
 ## Case law (operative parts read)
 * C-245/03 Merck, Sharp & Dohme and C-296/03 GlaxoSmithKline (20 January 2005): the Art. 6(1)
-  time limit is mandatory; exceeding it does not entail automatic inclusion (C-245/03); a new
+  time limit is mandatory; the Directive does not impose automatic inclusion where it is exceeded
+  (C-245/03, whose national law did provide it); a new
   decision after annulment is possible only within a reasonable time not exceeding the Art. 6(1)
   time limit (C-296/03).
 * C-317/05 Pohl-Boskamp (26 October 2006): a manufacturer affected by a decision allowing
@@ -94,7 +95,8 @@ consolidated; CELLAR records no amending act or corrigendum.
   and is bounded by the Art. 6(1) period; whether a new decision is possible at all is national law.
 * Statements of reasons, expert opinions, remedies and publication are Boolean inputs.
 
-Not modelled: Art. 9 (Commission proposal, spent), Art. 10 (consultative committee), Art. 12.
+Arts. 9 and 10, the definition of Art. 1(2), the triggers of Arts. 5, 7 and 8 and the case law
+on positive lists and remedies (C-424/99, C-229/00) are in `MedicinePricingProcedure`.
 -/
 
 namespace EuLaw.Health.MedicinePricing
@@ -215,7 +217,8 @@ inductive SilenceEffect where
   | marketAtProposedPrice
   /-- Art. 3(1), third subparagraph: apply in full the price increase requested. -/
   | applyIncreaseInFull
-  /-- Arts. 4(2) and 6(1): no tacit effect (C-245/03: no automatic inclusion). -/
+  /-- Arts. 4(2) and 6(1): no tacit effect under the Directive (C-245/03: the Directive does not
+      impose automatic inclusion; a national rule providing it is outside the model). -/
   | noTacitEffect
   deriving DecidableEq, Repr
 
@@ -360,7 +363,9 @@ theorem received_add_le_deadline (hol : List Date) (p : Procedure) (f : File) (h
   rw [hf] at h
   exact Nat.le_trans (days_le_periodEnd hol f.received p.baseDays) h
 
-/-- Art. 6(1), C-245/03: exceeding the inclusion time limit never leads to automatic inclusion. -/
+/-- Art. 6(1), C-245/03: the Directive attaches no automatic inclusion to exceeding the inclusion
+    time limit (the Belgian law in that case did provide it; such national rules are not
+    modelled). -/
 theorem inclusion_no_tacit (hol : List Date) {p : Procedure} (f : File) (c : Option Date) (asOf : Date)
     (hp : p = .inclusion ∨ p = .inclusionCombined) :
     silenceEffectOn hol p f c asOf = .noTacitEffect := by

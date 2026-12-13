@@ -20,17 +20,20 @@ Sources, retrieved from CELLAR on 10 December 2026:
   - from 1 November 2026: Art. 11(5) (flight crew, home base), Art. 50(2), Art. 72(ea),
     Arts. 75a, 86 to 88c, most Annexes; in 987/2009 e.g. Art. 1(2) (definition of fraud),
     Art. 65, Art. 87a;
-  - from 1 January 2027: Art. 64 (export of unemployment benefits: six months instead of three);
-  - from 2 November 2028: Art. 11(2), Art. 12 (posting), Art. 13(4a) and (5), Arts. 61 to 63,
-    64(1)(c) and (3), 64a, 65 (unemployed persons who resided in another Member State) and the
-    deletion of Art. 65a; in 987/2009 Art. 14(1), (1a), (3), (5a), (10), (12), Art. 15 (prior
-    notification of postings) and Art. 16;
+  - from 1 January 2027: Art. 64 of 987/2009 (monthly fixed amounts for the reimbursement of
+    benefits in kind; Art. 97, second paragraph, point (3), of 987/2009);
+  - from 2 November 2028: Art. 11(2), Art. 12 (posting), Art. 13(4a) and (5), Arts. 60a to 63,
+    64(1)(c) and (3) (export of unemployment benefits: six months instead of three), 64a, 65
+    (unemployed persons who resided in another Member State) and the deletion of Art. 65a; in
+    987/2009 Art. 14(1), (1a), (3), (5a), (10), (12), Art. 15 (prior notification of postings)
+    and Art. 16;
   - Luxembourg: for persons for whom Luxembourg was the competent Member State during their last
     activity, Arts. 65, 65a and 86 in the version in force before 1 November 2026 apply until
     2 November 2031, which Luxembourg may prolong until 2 November 2033.
   So on 10 December 2026 the posting and frontier-worker unemployment rules still in application
   are those resulting from Regulation (EU) No 465/2012; the model computes both versions and
-  selects one from the date of the situation.
+  selects one from the date of the situation for applicable legislation, and from the date of
+  the claim for unemployment benefits (Art. 87b(6)).
 
 ## Telework
 
@@ -81,10 +84,12 @@ Assumptions (also stated at each definition):
 
 Not modelled: Art. 11(2), (4) and (5) (cash benefits, vessels, flight crew), Art. 14(5a), (10)
 to (12) of 987/2009 (registered office, 24-month reassessment, non-EU residence and employers),
-procedures (A1 attestations, Arts. 15 to 21 of 987/2009), Art. 16(2), Arts. 61 to 63, Art. 65a
-and the specific Danish, Luxembourg and other national rules in the Annexes. The rest of the
-pensions chapter (Arts. 50, 52(2), (4) and (5), 53 to 56, 57(4), 58 and 59) is in
-`EuLawLean/Social/PensionCoordination.lean`.
+procedures (A1 attestations, Arts. 15 to 21 of 987/2009), Art. 16(2), Art. 65a and the specific
+Danish, Luxembourg and other national rules in the Annexes. The rest of the pensions chapter
+(Arts. 50, 52(2), (4) and (5), 53 to 56, 57(4), 58 and 59) is in
+`EuLawLean/Social/PensionCoordination.lean`; Arts. 60a to 64a (aggregation, competence,
+reference salary, residence rules and the rest of Art. 64) are in
+`EuLawLean/Social/UnemploymentBenefits.lean`.
 -/
 
 namespace EuLaw.Social.SocialSecurity
@@ -626,15 +631,22 @@ theorem aggregation_monotone (minimum : Nat) (c : PensionClaim) (cs : List Pensi
 
 /-- Art. 64(1)(c): the period during which a wholly unemployed person going to another Member
     State to seek work retains benefits, in months, before any extension: three months under the
-    text applicable until 31 December 2026 (extendable up to six), six months from 1 January 2027
-    (Art. 91, third paragraph, point (3); extendable until the end of entitlement); never longer
-    than the entitlement under the competent legislation. -/
+    text applicable until 1 November 2028 (extendable up to six), six months under the text as
+    amended by Regulation (EU) 2026/2359, which applies from 2 November 2028 (Art. 91, third
+    paragraph, point (2)(l); extendable until the end of entitlement); never longer than the
+    (remaining) entitlement under the competent legislation. `d` is the date on which the claim
+    for unemployment benefits was submitted: Title III, Chapter 6, in the version in force before
+    1 November 2026, continues to apply to benefits claimed before 2 November 2028 (Art. 87b(6)). -/
 def exportMonths (d : Date) (entitlementMonths : Nat) : Nat :=
-  min entitlementMonths (if (⟨2027, 1, 1⟩ : Date) ≤ d then 6 else 3)
+  min entitlementMonths (match versionOn d with | .current => 3 | .reformed => 6)
 
-/-- Art. 64(1)(c): the maximum period to which the competent services may extend it. -/
+/-- Art. 64(1)(c): the maximum period to which the competent services may extend it (at most
+    six months under the text applicable until 1 November 2028, the end of entitlement under the
+    amended text). -/
 def exportMaxMonths (d : Date) (entitlementMonths : Nat) : Nat :=
-  if (⟨2027, 1, 1⟩ : Date) ≤ d then entitlementMonths else min entitlementMonths 6
+  match versionOn d with
+  | .current => min entitlementMonths 6
+  | .reformed => entitlementMonths
 
 /-- Degree of unemployment. -/
 inductive Unemployment where
@@ -647,6 +659,9 @@ inductive Unemployment where
     one. -/
 structure UnemployedPerson where
   date : Date
+  /-- The date on which the claim for unemployment benefits was submitted (by default the date
+      of the situation). It selects the version of Title III, Chapter 6 (Art. 87b(6)). -/
+  claimDate : Date := date
   residence : MemberState
   /-- The competent Member State during the last activity. -/
   competent : MemberState
@@ -671,12 +686,16 @@ structure UnemployedPerson where
   luxembourgProlonged : Bool := false
   deriving Repr
 
-/-- Art. 91, fourth paragraph: the version of Art. 65 applicable to the person (Luxembourg keeps
-    the old Art. 65 until 2 November 2031, or 2 November 2033 if prolonged). -/
+/-- Art. 91, third and fourth paragraphs, and Art. 87b(6): the version of Art. 65 applicable to
+    the person, selected by the date of the claim. Title III, Chapter 6, in the version in force
+    before 1 November 2026, continues to apply to benefits claimed before the relevant date of
+    application: 2 November 2028, or, for persons for whom Luxembourg was the competent Member
+    State during their last activity, the end of the Luxembourg period (2 November 2031, or
+    2 November 2033 if prolonged). -/
 def art65Version (u : UnemployedPerson) : Version :=
   if u.competent = .LU &&
-      decide (u.date ≤ (if u.luxembourgProlonged then ⟨2033, 11, 2⟩ else ⟨2031, 11, 2⟩))
-  then .current else versionOn u.date
+      decide (u.claimDate ≤ (if u.luxembourgProlonged then ⟨2033, 11, 2⟩ else ⟨2031, 11, 2⟩))
+  then .current else versionOn u.claimDate
 
 /-- Art. 65(2)(c), new: 22 weeks. -/
 def frontierWeeks : Nat := 22
@@ -705,6 +724,11 @@ def reimbursementMonths (u : UnemployedPerson) : Nat :=
   if art65Version u = .current && u.kind == .wholly && unemploymentState u != u.competent then
     if 12 ≤ u.monthsInLast24 then 5 else 3
   else 0
+
+/-- Art. 87b(6): the version of Art. 65 depends on the date of the claim, not on the date of the
+    situation; benefits claimed before the reform keep the previous text afterwards. -/
+theorem art65Version_claimDate (u : UnemployedPerson) (d : Date) :
+    art65Version { u with date := d } = art65Version u := rfl
 
 /-- Art. 65(1): partially or intermittently unemployed persons are paid by the competent
     Member State, in both versions. -/

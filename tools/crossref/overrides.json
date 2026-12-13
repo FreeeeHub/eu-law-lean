@@ -224,6 +224,13 @@
       "effective": "2025-05-01",
       "reason": "Art. 34(1) of Regulation 2020/1783 repealed the act from 1 July 2022 except Art. 6, repealed from 1 May 2025 under recast Art. 35(3) and Art. 2 of Implementing Regulation 2022/422. CELLAR retains the in-force flag. Withdrawal Agreement Art. 68(b) saves requests received by a listed authority before the end of transition in qualifying UK cases.",
       "source": "https://eur-lex.europa.eu/eli/reg/2020/1783/2020-12-02/eng"
+    },
+    {
+      "celex": "32019R0500",
+      "inForce": false,
+      "effective": "2020-02-01",
+      "reason": "spent, never applied: under Art. 8 third paragraph it does not apply if a withdrawal agreement under Art. 50(2) TEU has entered into force by its date of application (the day following that on which the Treaties cease to apply to the United Kingdom); the Withdrawal Agreement (OJ L 29, 31.1.2020, p. 7) entered into force on 1 February 2020 under its Art. 185 (notice in OJ L 29, 31.1.2020, p. 189), the date from which the Treaties ceased to apply; no repealing act; CELLAR still flags it in force",
+      "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52020XG0131(01)"
     }
   ]
 }

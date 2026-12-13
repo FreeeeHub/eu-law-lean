@@ -2,7 +2,7 @@
 
 [Back to COVERAGE.md](../COVERAGE.md). Generated on 10 December 2026; do not edit by hand.
 
-178 basic acts of the Parliament and Council or of the Council: 23 formalised, 39 partial (a few articles), 116 to do (formalised in Lean: 34.8 %). Articles: 506 of 2,154 covered (23.5 %), 518 partly, in the 62 of 62 modelled acts that have an article list; 9 complete. Cross-references checked, not counted as coverage: 1. Commission acts in this chapter: 102.
+177 basic acts of the Parliament and Council or of the Council: 23 formalised, 39 partial (a few articles), 115 to do (formalised in Lean: 35.0 %). Articles: 506 of 2,154 covered (23.5 %), 518 partly, in the 62 of 62 modelled acts that have an article list; 9 complete. Cross-references checked, not counted as coverage: 1. Commission acts in this chapter: 102.
 
 Citations: acts/case law. Other chapters: all chapters of the act's directory codes. Articles: articles covered/articles in force (see Methodology in COVERAGE.md); blank when the act has no article list.
 
@@ -22,7 +22,7 @@ Citations: acts/case law. Other chapters: all chapters of the act's directory co
 
 ## 01.10 Principles, objectives and tasks of the Treaties
 
-15 acts, 8 to do.
+14 acts, 7 to do.
 
 | CELEX | Act | By | Short title | Chapters | Citations | Articles | Status |
 |---|---|---|---|---|---:|---|---|
@@ -37,7 +37,6 @@ Citations: acts/case law. Other chapters: all chapters of the act's directory co
 | [32019R0491](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019R0491) | Reg 2019/491 | EP+C | in order to allow for the continuation of the territorial cooperation programmes PEACE IV (Ireland-United... | 01, 14 | 2/0 |  | to do |
 | [32019R0494](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019R0494) | Reg 2019/494 | EP+C | on certain aspects of aviation safety with regard to the withdrawal of the United Kingdom of Great Britain... | 01, 07 | 0/0 |  | to do |
 | [32019R0499](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019R0499) | Reg 2019/499 | EP+C | laying down provisions for the continuation of ongoing learning mobility activities under the Erasmus+... | 01, 16 | 2/0 |  | to do |
-| [32019R0500](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019R0500) | Reg 2019/500 | EP+C | establishing contingency measures in the field of social security coordination following the withdrawal of... | 01, 05 | 0/0 |  | to do |
 | [32020R2092](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32020R2092) | Reg 2020/2092 | EP+C | on a general regime of conditionality for the protection of the Union budget | 01 | 32/49 | 4/10, 4 partly | partial: Rule-of-law conditionality: definitions of the rule of law and government entity (Art. 2), indications of breaches (Art. 3), conditions for measures with the sufficiently direct link read in C-156/21 and C-157/21 with the EPPO participation of Art. 4(2)(g) reused from the EPPO module (Art. 4), the eleven measures by management mode, persistence of obligations towards final recipients, quarterly reports, proportionality and complaint proof (Art. 5), procedure time limits under Regulation 1182/71 and the Council's qualified majority (Art. 6), reassessment, outcomes and the n+2 re-entry rule (Art. 7), dates (Arts. 9 and 10); not modelled: Art. 5(4) website and 5(5) recovery efforts, Art. 6(2) structured dialogue and 6(3), (4), (8) sources of the assessment, Art. 7(1) and the procedure by analogy of Art. 7(2), Art. 8 information of the Parliament, Art. 1 (subject matter only). |
 | [32025L1788](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025L1788) | Dir 2025/1788 | C | laying down detailed arrangements for the exercise of the right to vote and to stand as a candidate in... | 01, 20 | 1/0 | 15/24, 3 partly | core provisions: recast of 93/109 (applies from 30 Sept 2027): same core as 93/109 plus new declaration elements, Art. 13(1) six-week exchange start, Art. 14 means of voting, Art. 16 derogation without the 1993 date, reports Arts. 16(3), 17, 18, objection period Art. 20(6) |
 | [32026L1194](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026L1194) | Dir 2026/1194 | C | laying down detailed arrangements for the exercise of the right to vote and to stand as a candidate in... | 01, 20 | 0/0 |  | to do |

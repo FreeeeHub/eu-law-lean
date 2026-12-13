@@ -768,4 +768,239 @@ def noticeRecipient (d : Date) (f : Formality) : Option Issuer :=
     | _ => none
   else none
 
+/-! ## Workers in mines (Art. 32) and maximum period (Art. 33) -/
+
+/-- Art. 32: the institutions a worker in mines or similar undertakings, or a member of the
+    family, staying or residing outside the competent State may apply to. -/
+inductive MinersInstitution where
+  /-- The institution responsible for the special scheme for workers in mines. -/
+  | minersScheme
+  /-- The nearest institution in the State of stay or residence listed in Annex 3, even if it
+      administers the scheme for manual workers in the steel industry. -/
+  | nearest
+  deriving DecidableEq, Repr
+
+/-- Art. 32(1): where the benefits of the steel workers' scheme are equivalent, the person may
+    apply to the nearest institution, which provides the benefits. Art. 32(2): where the miners'
+    scheme is more advantageous, the person may choose between the institution of that scheme and
+    the nearest institution administering the steel workers' scheme (assumption: para. 1 covers
+    the other cases). -/
+def minersOptions (minersMoreAdvantageous : Bool) : List MinersInstitution :=
+  if minersMoreAdvantageous then [.minersScheme, .nearest] else [.nearest]
+
+/-- Art. 32(2), second sentence: the nearest institution applied to must point the person to the
+    more advantageous miners' scheme and give the name and address of its institution. -/
+def mustPointToMiners (minersMoreAdvantageous : Bool) (applied : MinersInstitution) : Bool :=
+  minersMoreAdvantageous && applied == .nearest
+
+/-- Art. 32: the nearest institution is always open to the person. -/
+theorem nearest_always_open (b : Bool) : MinersInstitution.nearest ∈ minersOptions b := by
+  cases b <;> simp [minersOptions]
+
+/-- Art. 33 with Art. 35(4) of the Regulation: the institution called upon to provide benefits may
+    ask the institution of another Member State for the period during which it already provided
+    benefits for the same case (`reply`); the period it reports is taken into account against the
+    maximum period. -/
+def remainingAfterInquiry (maximum here : Nat) (reply : Option Nat) : Nat :=
+  OldSicknessBenefits.remaining35 maximum here (reply.getD 0) reply.isSome
+
+/-- Art. 33: without a reply nothing is deducted for the other State. -/
+theorem no_reply_no_deduction (m h : Nat) :
+    remainingAfterInquiry m h none = OldSicknessBenefits.remaining35 m h 0 false := rfl
+
+/-- Art. 33: the information can only shorten what remains. -/
+theorem inquiry_shortens (m h : Nat) (r : Option Nat) :
+    remainingAfterInquiry m h r ≤ m - h := by
+  unfold remainingAfterInquiry OldSicknessBenefits.remaining35
+  cases r <;> simp <;> omega
+
+/-! ## Refund of expenses incurred during a stay (Art. 34) -/
+
+/-- The versions of Art. 34: paras. 1 to 3 only (before 1 June 1992); paras. 4 and 5 added by
+    Regulation 1249/92; para. 5 replaced by Regulation 1386/2001 from 1 September 2001. -/
+inductive Version34 where
+  | original
+  | v1992
+  | v2001
+  deriving DecidableEq, Repr
+
+/-- The version of Art. 34 applicable on the date of the refund decision. -/
+def version34 (d : Date) : Version34 :=
+  if d < reg1249Date then .original else if d < reg1386Date then .v1992 else .v2001
+
+/-- Art. 34(1): the stays whose formalities it lists: Arts. 21 and 31 (Art. 23 applies Art. 21 to
+    the members of the family; Art. 20 is deleted). Read literally, the unemployed person of
+    Art. 26 is not listed (assumption). -/
+def coveredBy34 : Formality → Bool
+  | .art21 | .art31 => true
+  | _ => false
+
+/-- The expenses a person paid during a stay. Amounts are inputs fixed by national rates. -/
+structure StayExpenses where
+  /-- The expenses actually incurred. -/
+  incurred : Nat
+  /-- Art. 34(1): the amount at the refund rates administered by the institution of the place of
+      stay; `none` if the legislation of the State of stay provides for no rates (para. 5). -/
+  atStayRates : Option Nat
+  /-- Art. 34(4): the amount at the rates administered by the competent institution. -/
+  atOwnRates : Nat
+  /-- Art. 34(4): it is possible to make a refund in accordance with those rates. -/
+  ownRatesAllow : Bool
+  /-- Art. 34(4): the level determined by the Administrative Commission (an input). -/
+  ceiling : Nat
+  /-- Art. 34(1): the formalities could not be completed during the stay. -/
+  formalitiesNotCompleted : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 34(1), (4) and (5): the refund routes, all by the competent institution. -/
+inductive Route34 where
+  /-- Para. 1: at the rates of the institution of the place of stay. -/
+  | stayRates
+  /-- Para. 4: at the competent institution's rates, with the person's agreement. -/
+  | ownRatesAgreed
+  /-- Para. 5: at the competent institution's rates where the State of stay has no rates. -/
+  | ownRatesNoStayRates
+  deriving DecidableEq, Repr
+
+/-- Whether a route is open, in version `v`, `agreed` being the person's agreement.
+    * Para. 1: the formalities of Arts. 20(1) and (4), 21, 23 or 31 could not be completed during
+      the stay, and the State of stay has rates.
+    * Para. 4 (from 1 June 1992), a derogation inside Art. 34 (assumption): own rates that make a
+      refund possible, expenses not above the ceiling, and the person's agreement.
+    * Para. 5: the State of stay has no rates; from 1 September 2001 own rates without the person's
+      agreement; from 1 June 1992 to 31 August 2001 "under the conditions laid down in
+      paragraph 4" without the agreement, so within the ceiling. -/
+def lawful34 (v : Version34) (e : StayExpenses) (agreed : Bool) : Route34 → Bool
+  | .stayRates => e.formalitiesNotCompleted && e.atStayRates.isSome
+  | .ownRatesAgreed =>
+    e.formalitiesNotCompleted && v != .original && e.ownRatesAllow &&
+      decide (e.incurred ≤ e.ceiling) && agreed
+  | .ownRatesNoStayRates =>
+    e.formalitiesNotCompleted && e.atStayRates.isNone &&
+      match v with
+      | .original => false
+      | .v1992 => e.ownRatesAllow && decide (e.incurred ≤ e.ceiling)
+      | .v2001 => true
+
+/-- Art. 34(1), (4) and (5): the amount refunded on a route, never more than the expenses actually
+    incurred (paras. 4 and 5; read into para. 1, assumption). -/
+def refund34 (e : StayExpenses) (r : Route34) : Nat :=
+  min e.incurred (if r == .stayRates then e.atStayRates.getD 0 else e.atOwnRates)
+
+/-- Art. 34(4) and (5): on every route the refund never exceeds the expenses. Bosch: a national
+    rule reimbursing the expenses in full therefore always gives at least what Art. 34 gives,
+    and Art. 34 does not preclude it. -/
+theorem refund34_le_incurred (e : StayExpenses) (r : Route34) : refund34 e r ≤ e.incurred :=
+  Nat.min_le_left _ _
+
+/-- Art. 34(1) and Bosch, para. 20: where the formalities were completed, Art. 34 opens no route
+    (the benefits in kind were to be provided by the institution of stay). -/
+theorem no_refund_if_formalities_done (v : Version34) (e : StayExpenses) (a : Bool)
+    (r : Route34) (h : e.formalitiesNotCompleted = false) : lawful34 v e a r = false := by
+  cases r <;> simp [lawful34, h]
+
+/-- Art. 34(2), second subparagraph: where the institution of stay and the competent institution
+    have agreed to waive refunds, or to refund benefits of Arts. 22(1)(a)(i) and 31 of the
+    Regulation by lump sums, the institution of stay transfers to the competent institution the
+    amount refunded to the person. Arts. 93 to 95 (refunds between institutions) are not modelled. -/
+def transferFromStay (waiverOrLumpSum : Bool) (refunded : Nat) : Nat :=
+  if waiverOrLumpSum then refunded else 0
+
+/-- Art. 34(3): where major expenses are involved, the competent institution may pay an
+    appropriate advance as soon as the person submits the claim for refund. -/
+def advanceMayBePaid34 (major claimSubmitted : Bool) : Bool := major && claimSubmitted
+
+/-- Art. 34(3) and Art. 25(9) of Regulation 987/2009 are the same rule. -/
+theorem advance_same (m s : Bool) :
+    advanceMayBePaid34 m s = SicknessProcedure.advanceMayBePaid m s := rfl
+
+/-! ### Comparison with Art. 25(4) to (8) of Regulation 987/2009 -/
+
+/-- The same expenses under Art. 25 of Regulation 987/2009. Art. 34 knows no refund by the
+    institution of stay, so its legislation is taken not to provide one. -/
+def StayExpenses.to987 (e : StayExpenses) : StayCosts :=
+  { incurred := e.incurred, atStayRates := e.atStayRates, atCompetentRates := e.atOwnRates,
+    stayReimbursesPersons := false }
+
+/-- The route of Art. 25 of Regulation 987/2009 that corresponds to each route of Art. 34:
+    para. 1 to Art. 25(5), para. 4 to Art. 25(6), para. 5 to Art. 25(7). -/
+def Route34.to987 : Route34 → Route
+  | .stayRates => .competentAtStayRates
+  | .ownRatesAgreed => .competentAgreed
+  | .ownRatesNoStayRates => .competentNoStayRates
+
+/-- Art. 34 has no counterpart of Art. 25(4) of Regulation 987/2009 (refund by the institution of
+    the place of stay): every route of Art. 34 is paid by the competent institution. -/
+theorem no_stay_institution_route (r : Route34) :
+    SicknessProcedure.payer r.to987 = .competent := by
+  cases r <;> rfl
+
+/-- On corresponding routes the two Regulations refund the same amount. -/
+theorem refund34_eq_987 (e : StayExpenses) (r : Route34) :
+    refund34 e r = SicknessProcedure.stayReimbursement e.to987 r.to987 := by
+  cases r <;> rfl
+
+/-- In the version in force since 1 September 2001, every route open under Art. 34 is open under
+    Art. 25 of Regulation 987/2009. -/
+theorem lawful34_imp_987 (e : StayExpenses) (a : Bool) (r : Route34)
+    (h : lawful34 .v2001 e a r = true) :
+    SicknessProcedure.lawfulRoute e.to987 a r.to987 = true := by
+  cases r <;> simp_all [lawful34, SicknessProcedure.lawfulRoute, StayExpenses.to987,
+    Route34.to987]
+
+/-- Art. 34(5) since 1 September 2001 and Art. 25(7) of Regulation 987/2009 open the route on the
+    same condition, once the formalities could not be completed. -/
+theorem para5_same_from_2001 (e : StayExpenses) (a : Bool) (h : e.formalitiesNotCompleted = true) :
+    lawful34 .v2001 e a .ownRatesNoStayRates =
+      SicknessProcedure.lawfulRoute e.to987 a .competentNoStayRates := by
+  simp [lawful34, SicknessProcedure.lawfulRoute, StayExpenses.to987, h]
+
+/-- Art. 34(4) needs the expenses to stay within the ceiling of the Administrative Commission;
+    Art. 25(6) of Regulation 987/2009 does not. Expenses of 1500 above a ceiling of 1000
+    (illustrative), with the person's agreement. -/
+theorem ceiling_differs :
+    ∃ e : StayExpenses, lawful34 .v2001 e true .ownRatesAgreed = false ∧
+      SicknessProcedure.lawfulRoute e.to987 true .competentAgreed = true :=
+  ⟨{ incurred := 1500, atStayRates := some 900, atOwnRates := 1200, ownRatesAllow := true,
+     ceiling := 1000, formalitiesNotCompleted := true }, by decide, by decide⟩
+
+/-! ### Pensioners: the refunding and issuing institution (Art. 31 and Art. 34) -/
+
+/-- Art. 31(1) of 574/72 and Art. 31(1)(a) of the Regulation: for a pensioner or a member of the
+    family residing in `home` and staying in `stay`, the State whose institution issues the stay
+    document and refunds under Art. 34 (assumption, IKA point 4): the State of residence, as
+    charged by `OldPensionersSickness.oldStayCharge`. -/
+def pensionerRefunder (p : PensionersSickness.Pensioner) (home stay : MemberState)
+    (medicallyNecessary listed agreed : Bool) : Option MemberState :=
+  (OldPensionersSickness.oldStayCharge p home stay medicallyNecessary listed agreed).map (·.2)
+
+/-- Arts. 25(1) and (5) of Regulation 987/2009 with Art. 27(4) of Regulation 883/2004: the State
+    of the competent institution that bears the cost of the pensioner's benefits in kind. -/
+def pensionerRefunder987 (p : PensionersSickness.Pensioner) (home : MemberState) :
+    Option MemberState :=
+  PensionersSickness.stayCostBearer p .stay home false
+
+/-- Under 574/72 the refunding institution is always that of the place of residence. -/
+theorem pensioner_refund_by_residence (p : PensionersSickness.Pensioner) (home stay : MemberState)
+    (m l a : Bool) (s : MemberState) (h : pensionerRefunder p home stay m l a = some s) :
+    s = home := by
+  unfold pensionerRefunder at h
+  cases hc : OldPensionersSickness.oldStayCharge p home stay m l a with
+  | none => simp [hc] at h
+  | some x =>
+    rw [hc] at h
+    have := OldPensionersSickness.stay_charged_to_residence p home stay m l a x hc
+    subst this
+    simp at h
+    exact h.symm
+
+/-- A pensioner residing in Italy without a right there, with a French pension, staying in Spain:
+    the Italian institution issues the document and refunds under 574/72, the French one under
+    Regulation 987/2009. -/
+theorem pensioner_refunder_differs :
+    ∃ p : PensionersSickness.Pensioner, pensionerRefunder p .IT .ES true false false = some .IT ∧
+      pensionerRefunder987 p .IT = some .FR :=
+  ⟨{ residence := .IT, pensions := [⟨.FR, true, 300, 2010⟩], entitledInResidence := false,
+     residenceBasedScheme := false }, by decide, by decide⟩
+
 end EuLaw.Social.OldSicknessProcedure

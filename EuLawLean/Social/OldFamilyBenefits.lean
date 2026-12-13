@@ -10,8 +10,9 @@ security schemes to employed persons, to self-employed persons and to members of
 moving within the Community, OJ L 149, 5.7.1971, p. 2, ELI
 <http://data.europa.eu/eli/reg/1971/1408/oj>, CELEX 31971R1408. Version used: the last
 consolidated text, `01971R1408-20080707`, retrieved from CELLAR on 13 December 2026, compared with
-the French text of the same consolidation. Chapter 7 (Arts. 72 to 76a) is the text of Regulation
-(EEC) No 3427/89, with Art. 72a and Art. 76a added later (`M4` for Art. 76a); Chapter 8
+the French text of the same consolidation. Chapter 7 is the text of the base of the consolidation
+(the version of Regulation (EC) No 118/97), whose Arts. 72 to 76 take over the wording given by
+Regulation (EEC) No 3427/89, with Art. 76a inserted by Regulation (EC) No 307/1999 (`M4`); Chapter 8
 (Arts. 77 to 79a) has Art. 78(1) and Art. 78a as amended or inserted by Regulation (EC)
 No 1399/1999 (`M5`) and Art. 79a as inserted by Regulation (EC) No 1606/98 (`M3`). The
 implementing Regulation (EEC) No 574/72 (last consolidated text `01972R0574-20090302`) is cited,
@@ -114,7 +115,7 @@ Operative parts read on CELLAR on 13 December 2026:
   an equivalent claim before the date of the judgment, the invalidity cannot be relied on for
   periods before that date (point 2). Regulation (EEC) No 3427/89 then replaced Chapter 7 by the
   text modelled here; under its Art. 3 it applies with effect from 15 January 1986, Art. 76 in its
-  new wording only from 1 May 1990, and its Art. 1(3) inserted in Art. 94(9) a transitional rule
+  new wording only from 1 May 1990, and its Art. 1(3) replaced Art. 94(9) by a transitional rule
   for persons employed in France (Art. 94 is a transitional provision, cited, not modelled).
   `formerArt73State` and `pinnaInvocable` record the former rule and the temporal effect.
 * Case C-543/03 Dodl and Oberhollenzer, 7 June 2005 (versions of 1408/71 and 574/72 as amended by

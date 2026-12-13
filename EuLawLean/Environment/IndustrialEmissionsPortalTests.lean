@@ -339,7 +339,20 @@ private def operatorContext : AnnualOperatorContext where
 private def capacityAt600 : IndustrialEmissions.Herd :=
   ⟨0, 0, 0, 2_000, 0, 0, 0, 0, 0, 0, 0, false⟩
 private def newlyCoveredAt600 : PortalInstallationScope :=
-  PortalInstallationScope.forHerd capacityAt600 (some false)
+  PortalInstallationScope.forHerd capacityAt600 (some true) (some false)
+
+private def excludedOrganicHerd : IndustrialEmissions.Herd :=
+  { capacityAt600 with productionPigs := 1_200, pigsExcluded := true }
+private def outsidePortalHerd : PortalInstallationScope :=
+  PortalInstallationScope.forHerd excludedOrganicHerd (some false) (some false)
+
+#guard !excludedOrganicHerd.old66
+#guard !excludedOrganicHerd.annexIa
+#guard outsidePortalHerd.reportingStart == .outside
+#guard scheduledMemberStateStatusReportRequired outsidePortalHerd .below 2032
+  .annually none == some false
+#guard (PortalInstallationScope.forHerd capacityAt600 none (some true)).reportingStart ==
+  .unresolved
 
 #guard newlyCoveredAt600.reportingStart == .firstYear 2030
 #guard newlyCoveredAt600.reportingStart.reportRequired 2029 == some false

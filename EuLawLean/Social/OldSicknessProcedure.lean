@@ -288,7 +288,8 @@ inductive Issuer where
   deriving DecidableEq, Repr
 
 /-- The issuer of each statement or document. Art. 19a(1): the institution of the place of
-    residence of the members of the family; Art. 25(2): that of the members of the family; Art. 31(1):
+    residence of the members of the family; Art. 25(2): that of the members of the family;
+    Art. 31(1):
     that of the pensioner (of the members of the family if they reside elsewhere, para. 3); Art. 27
     applies Art. 17 by analogy. For Arts. 21 and 22 applied to separate families by Art. 23,
     second paragraph, see `familyIssuer`. -/
@@ -405,7 +406,8 @@ structure Statement where
   deriving DecidableEq, Repr
 
 /-- The last day of a validity of one year (or 12 months) from `issued`: Art. 3(1) and (2)(c) of
-    Regulation 1182/71, without Art. 3(4) (assumption: a validity is not a time limit for an act). -/
+    Regulation 1182/71, without Art. 3(4) (assumption: a validity is not a time limit for an
+    act). -/
 def yearEnd (issued : Date) : Nat := Reg1182_71.Period.lastDay issued (.months 12)
 
 /-- The statement has not been cancelled by the date. -/
@@ -729,7 +731,8 @@ def priorNotice (hol : List Date) (d : Date) (b : CostlyBenefit) : NoticeOutcome
   else if b.extremeUrgency then .grantAndInform
   else if b.lumpSumRefund then .grantWithoutObjection
   else match b.objection with
-    | some o => if o.toDays ≤ objectionEnd hol b then .objected else .grantAfter (objectionEnd hol b)
+    | some o =>
+      if o.toDays ≤ objectionEnd hol b then .objected else .grantAfter (objectionEnd hol b)
     | none => .grantAfter (objectionEnd hol b)
 
 /-- Regulation 631/2004 deleted Art. 17(6) and (7) from 1 June 2004; Regulation 987/2009 has no
@@ -902,7 +905,8 @@ theorem no_refund_if_formalities_done (v : Version34) (e : StayExpenses) (a : Bo
 /-- Art. 34(2), second subparagraph: where the institution of stay and the competent institution
     have agreed to waive refunds, or to refund benefits of Arts. 22(1)(a)(i) and 31 of the
     Regulation by lump sums, the institution of stay transfers to the competent institution the
-    amount refunded to the person. Arts. 93 to 95 (refunds between institutions) are not modelled. -/
+    amount refunded to the person. Arts. 93 to 95 (refunds between institutions) are not
+    modelled. -/
 def transferFromStay (waiverOrLumpSum : Bool) (refunded : Nat) : Nat :=
   if waiverOrLumpSum then refunded else 0
 

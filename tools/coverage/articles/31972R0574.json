@@ -135,7 +135,26 @@
       "121",
       "122"
     ],
-    "covered": [],
+    "covered": [
+      "16",
+      "17",
+      "18",
+      "19",
+      "19a",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "33",
+      "34"
+    ],
     "note": "implementing Regulation of Reg 1408/71, modelled chapter by chapter, see the description in coverage.py; repealed by Art. 96 of Reg 987/2009, residual application as for Reg 1408/71",
     "partly": [],
     "version": "01972R0574-20090302"

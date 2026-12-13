@@ -34,8 +34,9 @@ Art. 59(2); the row "Article 20(11) third and fourth subparagraphs" has an empty
 cell (checked on the HTML table, not only on the flattened text). IORP II confers no power to
 adopt implementing technical standards on this reporting (its only such power, in Art. 63a(5),
 concerns ESAP). So the reporting duty that the Regulation implements continues in Art. 59, but
-the empowerment under which it was adopted has no counterpart. Neither IORP II nor any other
-act repeals the Regulation. This module therefore takes the Regulation as still applicable,
+the empowerment under which it was adopted has no counterpart. IORP II does not repeal the
+Regulation, and CELLAR records no act repealing or amending it (in force, end of validity
+31 December 9999). This module therefore takes the Regulation as still applicable,
 with its references to Directive 2003/41/EC read through Annex II (`iorp2Counterpart`), and
 records the open question for review instead of treating the act as spent. Art. 59(1) also
 words the scope differently: provisions "not covered by national social and labour law on the

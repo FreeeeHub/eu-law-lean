@@ -16,8 +16,8 @@ CELEX 32024L1500. Version used: the original text 32024L1500, retrieved from CEL
 
 The companion Council Directive (EU) 2024/1499 of 7 May 2024 lays down the same minimum standards
 for the matters covered by Directives 79/7/EEC, 2000/43/EC, 2000/78/EC and 2004/113/EC
-(recital 38 of Directive 2024/1500). It is not modelled here; `standardsAct` only records which of
-the two instruments governs the equality body for each underlying Directive.
+(recital 38 of Directive 2024/1500). See CouncilEquality for that instrument. The shared
+`standardsAct` identifies the instrument governing each underlying Directive.
 
 Pending proposals were not checked against their text; none is modelled.
 
@@ -137,7 +137,7 @@ inductive UnderlyingDirective where
 inductive StandardsAct where
   /-- This Directive. -/
   | dir2024_1500
-  /-- Council Directive (EU) 2024/1499 (not modelled). -/
+  /-- Council Directive (EU) 2024/1499, modelled in CouncilEquality. -/
   | dir2024_1499
   deriving DecidableEq, Repr
 

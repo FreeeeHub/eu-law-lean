@@ -1899,3 +1899,5 @@ import EuLawLean.Consumer.CrystalGlass
 import EuLawLean.Consumer.CrystalGlassTests
 import EuLawLean.InternalMarket.MeasurementUnits
 import EuLawLean.InternalMarket.MeasurementUnitsTests
+import EuLawLean.Social.CouncilEquality
+import EuLawLean.Social.CouncilEqualityTests

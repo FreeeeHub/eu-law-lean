@@ -598,6 +598,8 @@ import EuLawLean.Social.SelfEmployedExtension
 import EuLawLean.Social.SelfEmployedExtensionTests
 import EuLawLean.Social.SicknessBenefits
 import EuLawLean.Social.SicknessBenefitsTests
+import EuLawLean.Social.OldSicknessBenefits
+import EuLawLean.Social.OldSicknessBenefitsTests
 import EuLawLean.Social.PostingOfWorkers
 import EuLawLean.Social.PostingOfWorkersTests
 import EuLawLean.Social.ItalianReimbursements

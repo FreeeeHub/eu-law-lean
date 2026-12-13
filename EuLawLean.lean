@@ -1881,3 +1881,5 @@ import EuLawLean.InternalMarket.ICSMSNotifications
 import EuLawLean.InternalMarket.ICSMSNotificationsTests
 import EuLawLean.Social.GlobalisationFund
 import EuLawLean.Social.GlobalisationFundTests
+import EuLawLean.Food.CeramicArticles
+import EuLawLean.Food.CeramicArticlesTests

@@ -1,0 +1,26 @@
+{
+  "31984L0500": {
+    "articles": [
+      "1",
+      "2",
+      "2a",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "covered": [
+      "1",
+      "2a",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "note": "Article 2 covers classification and limits, exact lid normalization and multi-specimen retesting for both metals. The non-fillable cookware overlap remains unresolved and qualitative Annex I/II conditions are laboratory findings. Article 2a distinguishes supply-chain declarations from authority dossiers.",
+    "partly": [
+      "2"
+    ],
+    "version": "01984L0500-20050520"
+  }
+}

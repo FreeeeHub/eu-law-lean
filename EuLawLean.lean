@@ -566,6 +566,8 @@ import EuLawLean.Social.PensionPortability
 import EuLawLean.Social.PensionPortabilityTests
 import EuLawLean.Social.PensionersSickness
 import EuLawLean.Social.PensionersSicknessTests
+import EuLawLean.Social.OldPensionersSickness
+import EuLawLean.Social.OldPensionersSicknessTests
 import EuLawLean.Social.PlatformWork
 import EuLawLean.Social.PlatformWorkTests
 import EuLawLean.Social.UnemploymentFamilyProcedure

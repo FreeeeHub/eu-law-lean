@@ -1,6 +1,7 @@
 import EuLawLean.Time.Calendar
 import EuLawLean.Institutions.OfficialJournal
 import EuLawLean.Migration.VisaCode
+import EuLawLean.Institutions.Comitology
 
 /-!
 # Regulation (EC) No 1683/95: uniform format for visas
@@ -112,9 +113,9 @@ is cited.
 * Qualitative duties (Art. 4(1) "where appropriate", Art. 7 anti-confusion measures, Art. 2(1)
   conditions of Regulation 2023/2685) are Boolean inputs.
 
-Not modelled: the content of the technical specifications and implementing acts, the
-committee procedure of Art. 6 beyond its two-month period, the image of the sticker in the
-Annex. Regulation 333/2002 (separate sheet) is not referred to by this Regulation and is not
+Not modelled: the content of the technical specifications and implementing acts, the image of
+the sticker in the Annex. Art. 6 is read through Art. 13(1)(c) of Regulation 182/2011
+(`art6Outcome`). Regulation 333/2002 (separate sheet) is not referred to by this Regulation and is not
 modelled.
 -/
 
@@ -858,5 +859,26 @@ theorem spurious_ltv_fails :
     digitalCompliant { kind := .uniform }
       ⟨DataField.limitedTerritorial :: requiredFields { kind := .uniform }, true, true, true⟩
       = false := by decide
+
+/-! ## Art. 6: committee procedure, read through Art. 13(1)(c) of Regulation 182/2011 -/
+
+/-- Art. 6(2) refers to Arts. 5 and 7 of Decision 1999/468 (regulatory procedure). Under
+    Art. 13(1)(c) of Regulation 182/2011 that reference now means the examination procedure of
+    its Art. 5, and the basic act is deemed to provide that without an opinion the Commission
+    may not adopt (point (b) of the second subparagraph of Art. 5(4)). Only a positive opinion
+    allows adoption. The two-month Council period (`committeePeriodMonths`) has no remaining
+    object. -/
+def art6Outcome : EuLaw.Institutions.Comitology.Opinion → EuLaw.Institutions.Comitology.Outcome
+  | .positive => .mustAdopt
+  | .negative => .cannotAdopt
+  | .noOpinion => .cannotAdopt
+
+/-- Art. 6(3): the committee adopts its own rules of procedure. -/
+def rulesOfProcedureAdoptedBy : String := "the committee"
+
+/-- Only a positive opinion lets the Commission adopt. -/
+theorem art6_only_positive (o : EuLaw.Institutions.Comitology.Opinion)
+    (h : art6Outcome o ≠ .cannotAdopt) : o = .positive := by
+  cases o <;> simp_all [art6Outcome]
 
 end EuLaw.Citizenship.VisaFormat

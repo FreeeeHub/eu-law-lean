@@ -97,7 +97,8 @@ Assumptions (also stated at each definition):
 Not modelled: Art. 64(4) and the procedures of Arts. 54 to 57 of Regulation (EC) No 987/2009
 (documents, information, follow-up, civil servants); national conditions of entitlement,
 amounts and reference periods (inputs); Art. 65 and Art. 65a(1) and (2) of the previous text
-(in `SocialSecurity.lean`); Art. 65a(3) of the previous text; Art. 6 and Art. 7 as general rules (only their use in this Chapter is modelled).
+(in `SocialSecurity.lean`); Art. 65a(3) of the previous text; Art. 6 and Art. 7 as general rules
+(only their use in this Chapter is modelled).
 -/
 
 namespace EuLaw.Social.UnemploymentBenefits

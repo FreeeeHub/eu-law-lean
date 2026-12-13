@@ -76,6 +76,11 @@ Assumptions (also stated at each definition):
   is subject to the administration's State (Art. 11(3)(b), Art. 13(4)).
 * A posting that does not qualify under Art. 12 leaves the person subject to the host State
   (Art. 11(3)(a)): the person is assumed to work only there during the posting.
+* Art. 57(2) makes the other institutions take the short periods of a relieved institution
+  into account "for the purposes of Article 52(1)(b)(i)" (the theoretical amount); read a
+  contrario, as Art. 48(2) of Regulation (EEC) No 1408/71 said expressly, they are left out of
+  the ratio of Art. 52(1)(b)(ii) (`ratioTotal`), although that point speaks of the periods
+  completed under the legislations of "all the Member States concerned".
 * Art. 87b(4), third subparagraph, keeps the old Art. 12 for persons sent before 2 November
   2028; the old Art. 14(1) to (3) of 987/2009, which implement it, are assumed to follow it.
 * The old Art. 14(1) of 987/2009 ("immediately before the start of his employment, ... already
@@ -102,7 +107,8 @@ Other parts of the two Regulations are modelled in other modules of `EuLawLean/S
   reference salary, residence rules and the rest of Art. 64) in `UnemploymentBenefits`; family
   benefits and special non-contributory cash benefits in `FamilyBenefits`; Title IV and
   Arts. 88 to 91 in `AdministrativeCommission`; Title V in `CoordinationCooperation`.
-* Regulation 987/2009: Title I in `ImplementingGeneralProvisions`; Title II (Arts. 15 to 21,
+* Regulation 987/2009: Title I in `ImplementingGeneralProvisions` (Art. 12(3) to (6) in
+  `PensionProcedure`, Art. 13 in `PeriodConversion`); Title II (Arts. 15 to 21,
   procedures and A1 attestations) in `ApplicableLegislationProcedure`; Title III in
   `SicknessProcedure`, `AccidentsProcedure`, `PensionProcedure` and
   `UnemploymentFamilyProcedure`; Title IV in `Reimbursements`, `RecoveryAndOffsetting` and

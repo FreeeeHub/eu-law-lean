@@ -224,10 +224,15 @@ def silicosis2 : OldAccidentsAtWork.DiseaseClaim :=
 def silicosis3 : OldAccidentsAtWork.DiseaseClaim :=
   { silicosis with conditions := fun _ => { otherConditions := false } }
 #guard refusals67 silicosis3 == [.FR, .DE, .IT]
--- Art. 68(2): Germany advances 800; France, losing the appeal, owes 500 and reimburses the 800;
--- 300 remain to recover from later French payments.
-#guard (settle68 800 500).reimbursed == 800
-#guard (settle68 800 500).fromOngoing == 300
+-- Art. 68(2): Germany advances 450, an amount fixed after consulting France, which said it would
+-- probably owe 500; France loses the appeal, owes 2000 in all, reimburses the 450 and deducts them
+-- from the 2000.
+#guard advanceLawful68 450 500
+#guard settle68 450 2000 == { reimbursed := 450, deducted := 450, unrecovered := 0 }
+-- An advance of 800 against 500 finally due: Art. 68 is silent on the 300 above the total; under
+-- Art. 73 of 987/2009 they are deducted from ongoing payments (where the 500 are arrears).
+#guard (settle68 800 500).unrecovered == 300
+#guard (AccidentsProcedure.settleUpheld 800 500).fromOngoing == 300
 
 /-! ## Sclerogenic pneumoconiosis (Art. 69) -/
 

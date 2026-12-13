@@ -105,8 +105,8 @@ The successor rules are Arts. 33 to 42 of Regulation 987/2009, in
   claim (`received_same`);
 * the chain of Art. 67, which ends at the same State as that of Art. 36 of 987/2009, the State of
   Art. 57(1) of the Regulation (`stopsAt_art57`, `routing67_ends_art57`); the institution informed
-  of an appeal (same ambiguity, same reading, `informed68_is_art57`); the settlement of an advance
-  once the appeal succeeds (`settle68_same`);
+  of an appeal (same ambiguity, same reading, `informed68_is_art57`); the reimbursement of an
+  advance once the appeal succeeds and its deduction (`settle68_vs_987`);
 * the institution that carries out checks (`checking76_same`).
 They differ:
 * validity: one year for a statement of a French institution (Art. 17(2) of 574/72 also names
@@ -121,14 +121,16 @@ They differ:
 * Art. 66(2) reclassifies the benefits without the date limit of Art. 35(2) of 987/2009
   (`character66_eq_987`, tests);
 * Art. 67(1) lets the notification go through the institution of the place of residence, and
-  Art. 67(3)(b) has each refusal notified to the person; Art. 68(2) has no ceiling against
-  overpayments and no time limit for a statement of the advances (`overpayment68`);
+  Art. 67(3)(b) has each refusal notified to the person; Art. 68(2) states no clause against
+  overpayments (the consultation plays that role, `consultation_avoids_overpayment`), no recovery
+  from ongoing payments and no time limit for a statement of the advances;
 * Arts. 69 and 71(2) to (4) (refunds of the cost of pneumoconiosis and of an aggravation),
   Art. 70, Art. 73 and Art. 74 have no counterpart in Arts. 33 to 42 of 987/2009;
-* Art. 72(3): the requesting institution takes into account an incapacity under a legislation
-  that makes no distinction only if it results from an accident at work within the meaning of
-  its own legislation; Art. 39(b) of 987/2009 puts the duty to take it into account on the
-  institution of the other State (`art72_needs_accident`);
+* Art. 72(3), as read here: the requesting institution takes into account an incapacity under a
+  legislation that makes no distinction only if it results from an accident at work within the
+  meaning of its own legislation; Art. 39(b) of 987/2009 puts the duty to take the degrees into
+  account on the institution of the legislation without distinction, whatever their origin
+  (`art72_needs_accident`, which states both rules; they concern different institutions);
 * Art. 75 excludes pensions for diseases of Art. 57 of the Regulation, Art. 40 of 987/2009 does
   not (`art57_pension_differs`); Art. 78 covers only a claimant residing outside the competent
   State, Art. 42 of 987/2009 every claim (`art78_narrower`).
@@ -147,8 +149,8 @@ and 75(2) (the opinions were not read, the judgments were).
   of the Regulation does not require later accidents under another legislation to be taken into
   account; they fall under Art. 61(6) (`considered72`).
 * Case 28/85 Deghillage, 11 March 1986 (CELEX 61985CJ0028): the Member State that must pay under
-  Art. 57(1) recognises a diagnosis made in another Member State; consistent with the forwarding
-  of the medical findings under Art. 67(3)(a).
+  Art. 57(1) of the Regulation recognises a diagnosis made in another Member State. Cited for
+  Art. 57(1), which Art. 67 implements; it does not interpret Art. 67.
 * Case 66/74 Farrauto, 18 February 1975 (CELEX 61974CJ0066), on Art. 56(2) of Regulation No 4,
   the corresponding provision before Art. 75(2) (same "directly", same copy to the liaison body
   of the State of residence): a decision notified "directly" is notified without an
@@ -171,8 +173,8 @@ and 75(2) (the opinions were not read, the judgments were).
   the benefits provided as sickness benefits under para. 1, without a date limit.
 * Art. 68(1): the institution informed of an appeal is the last one seized, as
   `AccidentsProcedure` reads Art. 37(1) of 987/2009, whose wording is the same; Art. 68(2): the
-  amount of the advances is determined by the advancing institution (an input) and deducted from
-  the total of the benefits due.
+  amount of the advances is determined after consultation (an input) and deducted from the total
+  of the benefits due; Art. 68 is silent on an advance above that total.
 * Art. 72(3), second subparagraph: "Where such is the case, the provisions of paragraph 2 shall
   apply by analogy" makes the requesting institution take into account the degree of an
   incapacity under a legislation that makes no distinction when it results from an accident at
@@ -780,33 +782,57 @@ theorem informed68_is_art57 (c : OldAccidentsAtWork.DiseaseClaim) (r s t : Membe
   rw [← stopsAt_art57, AccidentsProcedure.stopsAt_eq_art38] at ht
   exact AccidentsProcedure.informed_is_art38 _ _ r s t hi ht
 
-/-- Art. 68(2): an advance is lawful if it does not exceed the amount determined by the advancing
-    institution, where necessary after consulting the institution whose decision is appealed (an
-    input). The text has no clause against overpayments. -/
+/-- Art. 68(2): an advance is lawful if it does not exceed the amount determined, where necessary
+    after consulting the institution whose decision is appealed (an input). The text has no
+    express clause against overpayments, as Art. 37(2) of 987/2009 has; the consultation is what
+    keeps the amount near the benefit finally due (reading, see
+    `consultation_avoids_overpayment`). -/
 def advanceLawful68 (amount determined : Nat) : Bool := decide (amount ≤ determined)
 
-/-- Art. 37(2) of 987/2009 as `AccidentsProcedure` reads it: within a ceiling that avoids
-    overpayments. -/
-def advanceLawful987 (amount own probable : Nat) : Bool :=
-  decide (amount ≤ AccidentsProcedure.advanceCeiling own probable)
+/-- Art. 68(2), second and third sentences: what happens when, as a result of the appeal, the
+    institution whose decision was appealed is required to provide the benefits. -/
+structure Settlement68 where
+  /-- Reimbursed by that institution to the advancing institution. -/
+  reimbursed : Nat
+  /-- Deducted from the total amount of the benefits due to the person. -/
+  deducted : Nat
+  /-- The part of the advances above that total, on whose recovery Art. 68 is silent. -/
+  unrecovered : Nat
+  deriving DecidableEq, Repr
 
-/-- Art. 68(2), second and third sentences: if the appeal succeeds the institution whose decision
-    was appealed reimburses the advance, and the amount is deducted from the total of the benefits
-    due to the person (`due`): the settlement of Art. 37(2) of 987/2009, which adds the procedure
-    of its Arts. 72 and 73 (with a time limit for the statement of the amount, which Art. 68 does
-    not have). -/
-def settle68 (advances due : Nat) : AccidentsProcedure.Settlement :=
-  AccidentsProcedure.settleUpheld advances due
+/-- Art. 68(2): the advances are reimbursed in full and deducted from the total amount of the
+    benefits due to the person (`totalDue`). Art. 37(2) of 987/2009 adds the procedure of its
+    Arts. 72 and 73 (arrears first, then ongoing payments, and a time limit for the statement of
+    the amount advanced), which Art. 68 does not have. -/
+def settle68 (advances totalDue : Nat) : Settlement68 :=
+  { reimbursed := advances
+    deducted := min advances totalDue
+    unrecovered := advances - totalDue }
 
-theorem settle68_same (a d : Nat) : settle68 a d = AccidentsProcedure.settleUpheld a d := rfl
+/-- Art. 68(2) and Art. 37(2) of 987/2009: the same reimbursement; where the arrears are the whole
+    amount due, the same deduction, and what Art. 73 of 987/2009 recovers from ongoing payments is
+    what Art. 68 leaves unrecovered. -/
+theorem settle68_vs_987 (a d : Nat) :
+    (settle68 a d).reimbursed = (AccidentsProcedure.settleUpheld a d).reimbursed ∧
+      (settle68 a d).deducted = (AccidentsProcedure.settleUpheld a d).fromArrears ∧
+      (settle68 a d).unrecovered = (AccidentsProcedure.settleUpheld a d).fromOngoing :=
+  ⟨rfl, rfl, rfl⟩
 
-/-- Art. 68(2) allows an advance that leaves an overpayment (an amount still to recover from
-    ongoing payments), which the ceiling read into Art. 37(2) of 987/2009 forbids: own benefit
-    800, probable benefit of the refusing institution 500, finally due 500 (illustrative). -/
-theorem overpayment68 :
-    advanceLawful68 800 800 = true ∧ (settle68 800 500).fromOngoing = 300 ∧
-      advanceLawful987 800 800 500 = false := by
-  decide
+/-- Art. 68(2): the whole advance is either deducted or left unrecovered. -/
+theorem settle68_total (a d : Nat) : (settle68 a d).deducted + (settle68 a d).unrecovered = a := by
+  simp only [settle68]
+  omega
+
+/-- Art. 68(2): an advance within an amount determined after consultation, not above the benefit
+    the refusing institution says it would probably owe, which is not above what it finally owes,
+    leaves nothing unrecovered: the protection that Art. 37(2) of 987/2009 states expressly
+    (`AccidentsProcedure.ceiling_avoids_overpayment`). -/
+theorem consultation_avoids_overpayment (a determined probable due : Nat)
+    (ha : advanceLawful68 a determined = true) (hd : determined ≤ probable) (hp : probable ≤ due) :
+    (settle68 a due).unrecovered = 0 := by
+  simp only [advanceLawful68, decide_eq_true_eq] at ha
+  simp only [settle68]
+  omega
 
 /-! ## Sclerogenic pneumoconiosis (Art. 69) -/
 
@@ -938,12 +964,15 @@ def takenIntoAccount72 (o : AccidentsProcedure.OtherIncapacity) : Bool :=
   !o.noDistinction || o.accidentAtWork == some true
 
 /-- Art. 72(3): an incapacity under a legislation that makes no distinction, which cannot be shown
-    to be an accident at work, is not taken into account by the requesting institution; under
-    Art. 39(b) of 987/2009 the institution of that legislation itself takes the degrees into
-    account. -/
+    to be an accident at work, is not taken into account by the requesting institution (reading);
+    under Art. 39(b) of 987/2009 the institution of that legislation combines the degrees, as its
+    legislation provides (`combine`), whatever the origin. -/
 theorem art72_needs_accident (o : AccidentsProcedure.OtherIncapacity) (h : o.noDistinction = true)
-    (ha : o.accidentAtWork ≠ some true) : takenIntoAccount72 o = false := by
-  simp [takenIntoAccount72, h, ha]
+    (ha : o.accidentAtWork ≠ some true) (combine : Nat → List Nat → Nat) (own : Nat)
+    (others : List Nat) :
+    takenIntoAccount72 o = false ∧
+      AccidentsProcedure.art39Degree combine o.noDistinction own others = combine own others := by
+  simp [takenIntoAccount72, AccidentsProcedure.art39Degree, h, ha]
 
 /-! ## Workers in mines (Art. 73) and maximum period (Art. 74) -/
 

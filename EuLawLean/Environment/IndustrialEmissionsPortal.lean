@@ -664,17 +664,22 @@ inductive PortalReportingStart where
     about the Directive version, so a present-day herd cannot settle it. -/
 inductive PortalInstallationScope where
   | outside
+  | unresolved
   | otherInScope
   | pigOrPoultryInScope (coveredByIEDOn3August2024 : Option Bool)
       (capacityMilliLsu : Option Nat)
   deriving DecidableEq, Repr
 
-/-- Decision (EU) 2026/2267, Art. 4(3): reuse the IED model's unweighted LSU
-    coefficients for capacity. The operator supplies the historical scope
-    finding separately. The herd facts represent installed capacity. -/
+/-- Regulation (EU) 2024/1244, Annex I, and Decision (EU) 2026/2267,
+    Art. 4(3): first require a current Portal-scope finding. Only then use
+    the historical IED finding and the installed capacity in unweighted LSU
+    to select the reporting year. An unknown current scope stays unresolved. -/
 def PortalInstallationScope.forHerd (herd : IndustrialEmissions.Herd)
-    (coveredByIEDOn3August2024 : Option Bool) : PortalInstallationScope :=
-  .pigOrPoultryInScope coveredByIEDOn3August2024 (some herd.totalMilliLsu)
+    (withinPortalScope coveredByIEDOn3August2024 : Option Bool) : PortalInstallationScope :=
+  match withinPortalScope with
+  | some false => .outside
+  | none => .unresolved
+  | some true => .pigOrPoultryInScope coveredByIEDOn3August2024 (some herd.totalMilliLsu)
 
 /-- Arts. 6(2) and 7(1), Decision (EU) 2026/2267, Art. 4(1) and (3):
     this is the reporting year, not the later year of submission. The
@@ -685,7 +690,7 @@ def PortalInstallationScope.reportingStart : PortalInstallationScope → PortalR
   | .otherInScope | .pigOrPoultryInScope (some true) _ => .firstYear 2027
   | .pigOrPoultryInScope (some false) (some capacity) =>
     .firstYear (if 600_000 ≤ capacity then 2030 else if 400_000 ≤ capacity then 2031 else 2032)
-  | .pigOrPoultryInScope _ _ => .unresolved
+  | .unresolved | .pigOrPoultryInScope _ _ => .unresolved
 
 /-- Art. 7(1) and Decision (EU) 2026/2267, Art. 4(1) and (3):
     determine whether a reporting year is covered by the installation's

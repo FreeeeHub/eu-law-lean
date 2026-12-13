@@ -1009,6 +1009,8 @@ import EuLawLean.Company.Audit
 import EuLawLean.Company.AuditTests
 import EuLawLean.Company.CommercialAgents
 import EuLawLean.Company.CommercialAgentsTests
+import EuLawLean.Company.MultipleVoteShares
+import EuLawLean.Company.MultipleVoteSharesTests
 import EuLawLean.IP.Enforcement
 import EuLawLean.IP.EnforcementTests
 import EuLawLean.IP.PlantProtectionSPC

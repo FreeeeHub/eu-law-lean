@@ -480,7 +480,8 @@ def Overlap10.toOverlap (o : Overlap10) (d birth : Date) : FamilyBenefits.Overla
 theorem art10_a_eq_art68 (o : Overlap10) (d birth : Date) (hd : d < reformDate)
     (hdue : o.due = true) :
     (art10_1 .upToOverlap o).total = FamilyBenefits.received (o.toOverlap d birth) := by
-  rw [Overlap10.toOverlap, received_activity_residence d birth o.residence _ _ hd (by simp) rfl rfl rfl,
+  rw [Overlap10.toOverlap,
+    received_activity_residence d birth o.residence _ _ hd (by simp) rfl rfl rfl,
     art10_total o hdue]
   exact Nat.max_comm _ _
 

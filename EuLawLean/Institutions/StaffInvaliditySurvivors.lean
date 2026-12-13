@@ -52,7 +52,7 @@ retirement (`retirementAge`, which already reads "66" as "65" for officials in s
   pension, the children dependent at the time of death or born less than 300 days after it.
 * Art. 81a: the ceiling on survivors' benefits, points (a) to (f) of paragraph 1, and the
   apportionment of paragraph 3.
-* Art. 76a: the conditions for financial aid to a surviving spouse.
+* Art. 76a, partly: the conditions for financial aid to a surviving spouse.
 
 Arithmetic: amounts in euro cents, rates in basis points, divisions round down (the Staff
 Regulations set no rounding rule). Durations of marriage are compared on dates; differences in
@@ -96,7 +96,12 @@ age and durations used by Art. 25 are whole months.
   whole months and then in full years.
 * Art. 80, third paragraph: "the conditions set out in the first paragraph are not satisfied"
   is read as the official leaving a spouse entitled to a survivor's pension; the dependent
-  children then receive half the Art. 21 pension (floor included). Whether a child is dependent
+  children then receive half the Art. 21 pension (floor included). This matches the facts in
+  Joined Cases T-568/16 and T-599/16 (para. 18: survivor's pension to the widower and orphan's
+  pensions to the three children of the marriage), but the text does not say how this half
+  pension combines with the doubled dependent child allowance of Art. 81, second paragraph, paid
+  to the surviving spouse for the same children; both are modelled separately. Whether a child is
+  dependent
   is judged on the substantive conditions of Annex VII Art. 2 at the time of death, not on a
   prior decision of the administration (Case T-143/22, OP v Parliament).
 * Annex VIII Art. 22: the "total pension, calculated as if for a surviving spouse having all these
@@ -113,7 +118,9 @@ age and durations used by Art. 25 are whole months.
   No 260/68 is not recomputed. The ceiling covers orphans' pensions as well as the survivor's
   pension (Joined Cases T-568/16 and T-599/16, Spagnolli and Others v Commission, para. 297).
   The ceiling of point (b) applies after the date on which the official would have reached the
-  age of automatic retirement.
+  age of automatic retirement. An official on an allowance under Art. 41 or 42c is still in an
+  Art. 35 status, so points (a) and (e) can both describe him; point (e), the more specific, is
+  applied.
 * Annex VIII Art. 13(1) still reads "aged less than sixty-five years" while Art. 78 and Art. 52
   use 66 since 2014; the age condition is modelled as written.
 
@@ -366,7 +373,9 @@ theorem art18_after_leaving (m : Marriage) (d : Date) (b : Bool) (hu : m.union =
 
 /-- Annex VIII Art. 19 against Art. 18: a marriage of one day before the official became eligible
     for the invalidity allowance gives a survivor's pension, while the same marriage before
-    retirement does not, Art. 19 having no minimum duration. -/
+    retirement does not, Art. 19 having no minimum duration (as Case T-694/19, FI v Commission,
+    para. 52, observes; that judgment then held Art. 20 unlawful, a holding not followed here, the
+    Court of Justice having upheld Art. 20 in Case C-116/21 P for marriages after retirement). -/
 theorem art19_no_minimum_duration :
     spouseEligible .invalidity ⟨.marriage, ⟨2026, 1, 10⟩, true, false⟩ ⟨2026, 1, 11⟩ false
       = true ∧
@@ -762,10 +771,11 @@ theorem ceiling_overrides_minimum :
 
 /-! ## Art. 76a: financial aid to a surviving spouse -/
 
-/-- Art. 76a: a surviving spouse with a serious or protracted illness or a disability may receive
-    financial aid increasing the pension, for the duration of the illness or disability, after an
-    examination of his or her social and medical circumstances (`examined`). The amount and the
-    rules are fixed by common accord between the institutions, an input. -/
+/-- Art. 76a (partly): a surviving spouse with a serious or protracted illness or a disability may
+    receive financial aid increasing the pension, for the duration of the illness or disability,
+    after an examination of his or her social and medical circumstances (`examined`). Only these
+    conditions are modelled; the grant is discretionary and the amount, duration and rules are
+    fixed by common accord between the institutions. -/
 def financialAidPossible (survivingSpouse illnessOrDisability examined : Bool) : Bool :=
   survivingSpouse && illnessOrDisability && examined
 

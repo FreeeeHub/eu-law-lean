@@ -112,7 +112,8 @@ def vw : Marriage := ⟨.marriage, ⟨2018, 6, 1⟩, false, false⟩
 #guard spouseEligible .deferredPension ⟨.marriage, ⟨2026, 1, 1⟩, true, true⟩ ⟨2026, 2, 1⟩ false
 
 -- OP v Parliament (T-143/22): married in 1980, divorced in 2017, remarried on 29 January 2021
--- after the official retired in 2019; death in March 2021. Only the second marriage counts.
+-- after the official retired in 2019; death in March 2021. The action on the survivor's pension
+-- was dismissed; the model dates the marriage from the remarriage.
 #guard !spouseEligible .retirementPensioner ⟨.marriage, ⟨2021, 1, 29⟩, false, false⟩
   ⟨2021, 3, 25⟩ false
 

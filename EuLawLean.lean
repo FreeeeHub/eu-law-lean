@@ -1951,3 +1951,5 @@ import EuLawLean.Migration.QualificationDirective2004
 import EuLawLean.Migration.QualificationDirective2004Tests
 import EuLawLean.Migration.AsylumProcedureDirective2005
 import EuLawLean.Migration.AsylumProcedureDirective2005Tests
+import EuLawLean.Finance.CreditServicers
+import EuLawLean.Finance.CreditServicersTests

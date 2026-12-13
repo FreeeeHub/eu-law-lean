@@ -48,6 +48,24 @@ def spells : List Spell := [⟨.BE, 4⟩, ⟨.FR, 2⟩]
 -- From the middle of a month: last insured 15 March, resumed on 16 July.
 #guard withinFourMonths ⟨2007, 3, 15⟩ ⟨2007, 7, 16⟩
 #guard !withinFourMonths ⟨2007, 3, 15⟩ ⟨2007, 7, 17⟩
+-- The two readings agree in both cases above.
+#guard withinFourMonths ⟨2008, 10, 31⟩ ⟨2009, 3, 1⟩ .calendar
+#guard !withinFourMonths ⟨2008, 10, 31⟩ ⟨2009, 3, 2⟩ .calendar
+#guard withinFourMonths ⟨2007, 3, 15⟩ ⟨2007, 7, 16⟩ .calendar
+-- They differ after 30 November 2008. Under Regulation 1182/71 the four months end on
+-- 30 March 2009, the day with the same date as the last day of insurance, so insurance must
+-- resume on 31 March. Counting four calendar months from 1 December, they end on 31 March 2009,
+-- and resuming on 1 April 2009 is in time.
+#guard withinFourMonths ⟨2008, 11, 30⟩ ⟨2009, 3, 31⟩
+#guard !withinFourMonths ⟨2008, 11, 30⟩ ⟨2009, 4, 1⟩
+#guard withinFourMonths ⟨2008, 11, 30⟩ ⟨2009, 4, 1⟩ .calendar
+#guard !withinFourMonths ⟨2008, 11, 30⟩ ⟨2009, 4, 2⟩ .calendar
+-- Last insured on 28 February 2009. Under Regulation 1182/71 the four months end on 28 June, so
+-- insurance must resume by 29 June. Under the calendar reading they end on 30 June, so resuming
+-- by 1 July is in time.
+#guard withinFourMonths ⟨2009, 2, 28⟩ ⟨2009, 6, 29⟩
+#guard !withinFourMonths ⟨2009, 2, 28⟩ ⟨2009, 7, 1⟩
+#guard withinFourMonths ⟨2009, 2, 28⟩ ⟨2009, 7, 1⟩ .calendar
 
 /-! ## Arts. 19, 21(1) and 22: a worker insured in Germany who resides in Poland -/
 
@@ -269,12 +287,20 @@ def seeker : JobSeeker :=
 
 /-! ## Art. 35 -/
 
--- A miner where the State of stay has a miners' scheme that the institution applied to
--- administers (illustrative).
-#guard scheme35 true true true == .miners
-#guard scheme35 true true false == .steelManualWorkers
-#guard scheme35 false true true == .steelManualWorkers
-#guard scheme987 == .generalEmployed
+-- Illustrative schemes, numbered 1 to 3. In the first State the steel workers are in the
+-- general scheme (1) and there is a miners' scheme (3). A miner goes to an institution that
+-- administers the miners' scheme: Art. 35(1) designates it, Art. 23 of Regulation 987/2009 the
+-- general scheme. With any other institution, or for someone who is not a miner, both rules give
+-- the general scheme.
+def schemesA : Schemes := { steelManualWorkers := 1, generalEmployed := 1, miners := some 3 }
+#guard scheme35 schemesA true true == 3
+#guard scheme987 schemesA == 1
+#guard scheme35 schemesA true false == 1
+#guard scheme35 schemesA false true == 1
+-- In the second State the steel workers have a scheme of their own (2): the rules differ.
+def schemesB : Schemes := { steelManualWorkers := 2, generalEmployed := 1 }
+#guard scheme35 schemesB false true == 2
+#guard scheme987 schemesB == 1
 -- Art. 35(3): a national condition on the origin of the illness does not apply.
 #guard entitled35 true true false
 #guard !entitled35 false true false

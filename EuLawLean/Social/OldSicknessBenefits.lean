@@ -1,5 +1,6 @@
 import EuLawLean.Social.SicknessBenefits
 import EuLawLean.Social.OldPensionCoordination
+import EuLawLean.Time.Reg1182_71
 
 /-!
 # Sickness and maternity benefits under Regulation (EEC) No 1408/71 (Title III, Chapter 1)
@@ -84,8 +85,10 @@ reimbursement between institutions follow the same rules (reused, not redefined)
 * Art. 19(2), second subparagraph: a residence-based scheme bears the cost for the family only
   if the spouse or the person looking after the children is active there; Art. 32(2) of
   883/2004 also where that person receives a pension (`spouse_pensioner_differs`).
-* Art. 35(1): the scheme of manual workers in the steel industry, or the miners' scheme; Art. 23
-  of Regulation (EC) No 987/2009: the general scheme for employed persons (`miners_differ`).
+* Art. 35(1): the scheme covering manual workers in the steel industry, or the miners' scheme;
+  Art. 23 of Regulation (EC) No 987/2009: the general scheme for employed persons. They agree
+  where the steel workers are in the general scheme and the miners' rule does not apply
+  (`schemes_agree`); they differ for a miner under a miners' scheme (`miners_differ`).
 
 ## Case law
 
@@ -122,8 +125,10 @@ modelled.
   residence.
 * Art. 21(1): "as though he were resident there" covers any benefit in kind, scheduled
   treatment included, without authorisation.
-* Arts. 20, 21 and 34a: a student, or a person covered only by Art. 22a, has no right under the
-  Chapter in the competent State outside the State of residence; national law decides.
+* Arts. 20, 21 and 34a: a student residing outside the competent State has no right under the
+  Chapter in the competent State; national law decides. A person covered only by Art. 22a has
+  no right under the Chapter in the competent State nor, when residing outside it, in the State
+  of residence (Arts. 19 to 21 are not extended).
 * Art. 22a extends Art. 22(1)(a) and (c) and (1a), not Art. 22(2): the text gives the persons it
   covers no mandatory ground for the authorisation (`mustGrant22_art22a`). Art. 18 applies to
   them through the opening words of Art. 22(1).
@@ -132,8 +137,15 @@ modelled.
 * Arts. 21(2) and 22(3)(a): the field `onBehalf` is the institution on whose behalf the
   benefits are provided, which refunds them under Art. 36; how that institution is itself
   reimbursed (lump sums under Regulation (EEC) No 574/72) is not modelled.
-* Art. 18(2): the break does not exceed four months if insurance resumes at the latest on the
-  day after the date four calendar months after the last day of insurance.
+* Art. 18(2): the four months are counted under Art. 3(1) and (2)(c) of Regulation (EEC,
+  Euratom) No 1182/71, from the last day of insurance to the same date four months later; the
+  other reading (four calendar months from the first day without insurance) is available as
+  `FourMonthReading.calendar` and differs after the last day of a month longer than the month
+  four months later (tests).
+* Art. 18(1) names the acquisition, retention and recovery of the right, not its duration; the
+  model reads the silence literally (`duration_aggregated_only_in_883`). Art. 35(4) separately
+  allows the periods of benefits already provided elsewhere to count against a maximum
+  period.
 * Art. 25(4): the extension for force majeure runs to the date fixed by the competent
   institution, capped by the limit of its legislation.
 
@@ -231,11 +243,28 @@ theorem satisfied18_of_own (p : PeriodPurpose) (c : MemberState) (r : Nat) (l : 
   have := months_filter_le (·.state == c) l
   split <;> simp only [decide_eq_true_eq] <;> omega
 
-/-- Art. 18(2): the person has not ceased to be insured for a period exceeding four months.
-    Assumption: insurance resumes at the latest on the day after the date four calendar months
-    after the last day of insurance. -/
-def withinFourMonths (lastInsured resumed : Date) : Bool :=
-  decide (resumed.toDays ≤ (lastInsured.addMonths 4).toDays + 1)
+/-- How the four months of Art. 18(2) are counted. -/
+inductive FourMonthReading where
+  /-- Regulation (EEC, Euratom) No 1182/71, Art. 3(1) and (2)(c): the period runs from the day
+      after the last day of insurance and ends with the day that has the same date, four months
+      later, as the last day of insurance (`Reg1182_71.Period.lastDay`). Art. 3(4) is not
+      applied: the break is not a time limit for an act. -/
+  | reg1182
+  /-- Four calendar months counted from the first day without insurance. -/
+  | calendar
+  deriving DecidableEq, Repr
+
+/-- The last day of a break that does not exceed four months, as a day number. -/
+def fourMonthsEnd (r : FourMonthReading) (lastInsured : Date) : Nat :=
+  match r with
+  | .reg1182 => Reg1182_71.Period.lastDay lastInsured (.months 4)
+  | .calendar => ((lastInsured.addDays 1).addMonths 4).toDays - 1
+
+/-- Art. 18(2): the person has not ceased to be insured for a period exceeding four months:
+    insurance resumes at the latest on the day after the last day of the four months. The
+    default reading is that of Regulation 1182/71 (assumption). -/
+def withinFourMonths (lastInsured resumed : Date) (r : FourMonthReading := .reg1182) : Bool :=
+  decide (resumed.toDays ≤ fourMonthsEnd r lastInsured + 1)
 
 /-- Art. 18(2): the periods before a break in insurance are taken into account if the break is
     allowed by the competent legislation (an input) or, for a seasonal worker, if it does not
@@ -696,13 +725,16 @@ theorem insured_worker_same (c : Case) (d : Date) (hc : c.category = .worker)
     pension from the State of residence but is not active there, the benefits of the family in
     that residence-based scheme are on behalf of the competent institution under 1408/71, at
     the expense of the State of residence under 883/2004. -/
-theorem spouse_pensioner_differs (c : Case) (hc : c.category = .worker)
+theorem spouse_pensioner_differs (c : Case) (d : Date) (hc : c.category = .worker)
     (hr : c.role = .familyMember) (hp : c.place = c.residence) (hres : c.residence ≠ c.competent)
     (hu : c.residenceSchemeUniversal = true) (ha : c.spouseActiveAtResidence = false) :
     benefitsInKind c = some ⟨.art19, c.residence, c.residence, c.competent, none⟩ ∧
-      SicknessBenefits.residenceStateBears true true = true := by
+      (SicknessBenefits.benefitsInKind { c.to883 d with
+        residenceStateBears := SicknessBenefits.residenceStateBears true true }).map triple883 =
+        some (c.residence, c.residence, c.residence) := by
   simp [benefitsInKind, familyExcluded, hr, hu, hp, hres, art19, applies, hc, residenceSchemeOwn,
-    ha, SicknessBenefits.residenceStateBears]
+    ha, SicknessBenefits.residenceStateBears, SicknessBenefits.benefitsInKind, Case.to883,
+    triple883]
 
 /-! ## Cash benefits (Arts. 19(1)(b), 20, 21, 22(1)(ii) and 25) -/
 
@@ -876,28 +908,45 @@ theorem deduction25a_only_25_2 (n : Bool) (c : Nat) : deduction25a false n c = 0
 
 /-! ## Miscellaneous provisions (Art. 35) -/
 
-/-- The scheme applied where the legislation of the State of stay or residence has several. -/
-inductive Scheme where
-  /-- Art. 35(1): the scheme of manual workers in the steel industry. -/
-  | steelManualWorkers
-  /-- Art. 35(1): the special scheme for workers in mines and similar undertakings. -/
-  | miners
-  /-- Art. 23 of Regulation 987/2009: the general scheme for employed persons. -/
-  | generalEmployed
+/-- The sickness schemes of the legislation of the State of stay or residence, identified by
+    numbers (national law, an input). -/
+structure Schemes where
+  /-- The scheme covering manual workers in the steel industry. -/
+  steelManualWorkers : Nat
+  /-- The general scheme for employed persons. -/
+  generalEmployed : Nat
+  /-- The special scheme for workers in mines and similar undertakings, if any. -/
+  miners : Option Nat := none
   deriving DecidableEq, Repr
 
-/-- Art. 35(1), for Arts. 19, 21(1), 22, 25, 26, 28(1), 29(1) and 31: the steel workers' scheme;
-    the miners' scheme for miners and their families if the legislation has one and the
-    institution applied to administers it. -/
-def scheme35 (miner hasMinersScheme administers : Bool) : Scheme :=
-  if miner && hasMinersScheme && administers then .miners else .steelManualWorkers
+/-- Art. 35(1), for Arts. 19, 21(1), 22, 25, 26, 28(1), 29(1) and 31: the scheme covering manual
+    workers in the steel industry; the miners' scheme for miners and the members of their
+    families if the legislation has one and the institution applied to administers it. -/
+def scheme35 (s : Schemes) (miner administers : Bool) : Nat :=
+  match s.miners with
+  | some m => if miner && administers then m else s.steelManualWorkers
+  | none => s.steelManualWorkers
 
-/-- Art. 23 of Regulation 987/2009, the successor rule: the general scheme for employed persons. -/
-def scheme987 : Scheme := .generalEmployed
+/-- Art. 23 of Regulation 987/2009, the successor rule: the general scheme for employed
+    persons. -/
+def scheme987 (s : Schemes) : Nat := s.generalEmployed
 
-/-- The two rules never designate the same scheme. -/
-theorem miners_differ (m h a : Bool) : scheme35 m h a ≠ scheme987 := by
-  unfold scheme35 scheme987; split <;> simp
+/-- Where the steel workers are in the general scheme and the miners' rule does not apply, the
+    two Regulations designate the same scheme. -/
+theorem schemes_agree (s : Schemes) (m a : Bool) (h : s.steelManualWorkers = s.generalEmployed)
+    (hm : m = false ∨ a = false ∨ s.miners = none) : scheme35 s m a = scheme987 s := by
+  unfold scheme35 scheme987
+  rcases hm with hm | hm | hm
+  · cases s.miners <;> simp [hm, h]
+  · cases s.miners <;> simp [hm, h]
+  · simp [hm, h]
+
+/-- A miner under a miners' scheme distinct from the general scheme, administered by the
+    institution applied to: Art. 35(1) designates the miners' scheme, Art. 23 of Regulation
+    987/2009 the general scheme. -/
+theorem miners_differ (s : Schemes) (k : Nat) (hk : s.miners = some k)
+    (hd : k ≠ s.generalEmployed) : scheme35 s true true ≠ scheme987 s := by
+  simp [scheme35, scheme987, hk, hd]
 
 /-- Art. 35(3): a condition on the origin of the illness does not apply to persons to whom the
     Regulation applies, wherever they reside. -/

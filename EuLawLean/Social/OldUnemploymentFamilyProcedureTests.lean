@@ -225,31 +225,40 @@ def claim90 : Claim90 :=
 #guard !forwarded90 { claim90 with residence := .DE, submittedTo := .DE }
 
 -- Art. 90(3): the deceased worked 100 months in France, 200 in Germany, 150 in Italy; no right in
--- Germany. The claim goes to Germany, then Italy, then France; Italy grants. Art. 61 of 987/2009
--- gives the same order and the same State.
+-- Germany; the orphan lives in Spain. The claim goes to Germany, then Italy, then France; Italy
+-- grants. Art. 61 of 987/2009 gives the same order and the same State.
 def careers : List OldFamilyBenefits.PastLegislation :=
   [{ state := .FR, months := 100, rightAcquired := true },
    { state := .DE, months := 200, rightAcquired := false },
    { state := .IT, months := 150, rightAcquired := true }]
 #guard forwardingOrder90 careers == [.DE, .IT, .FR]
-#guard reached90 careers == some .IT
+#guard reached90 .ES careers == some .IT
+#guard (UnemploymentFamilyProcedure.forwardingOrder (careers.map toOrphanLegislation)).map
+  (·.state) == [.DE, .IT, .FR]
 #guard UnemploymentFamilyProcedure.orphanBenefitState .FR false
   (careers.map toOrphanLegislation) == some .IT
--- Equal periods of 120 months in Belgium and the Netherlands, last legislation Dutch: Art. 79(2)
--- designates the Netherlands; Art. 61 of 987/2009 keeps the order of the list (Belgium).
+-- Equal periods of 120 months in Belgium and the Netherlands, last legislation Dutch, orphan in
+-- Luxembourg: Art. 79(2) sends the claim to the Netherlands first, which grants; Art. 61 of
+-- 987/2009 keeps the order of the list (Belgium first, which grants).
 def tie : List OldFamilyBenefits.PastLegislation :=
   [{ state := .BE, months := 120, rightAcquired := true },
    { state := .NL, months := 120, rightAcquired := true, lastSubject := true }]
-#guard reached90 tie == some .NL
+#guard forwardingOrder90 tie == [.NL, .BE]
+#guard reached90 .LU tie == some .NL
 #guard UnemploymentFamilyProcedure.orphanBenefitState .LU false (tie.map toOrphanLegislation) ==
   some .BE
 -- Case C-471/99 Martínez Domínguez: a pensioner living in Spain, no longer entitled there; the
--- German right rests on aggregation. Forwarding reaches Germany, but Germany need not grant.
+-- German right rests on aggregation. The claim reaches Germany, which need not grant; the text
+-- alone would have designated Germany.
 def spanish : List OldFamilyBenefits.PastLegislation :=
   [{ state := .ES, months := 300, rightAcquired := false },
    { state := .DE, months := 120, rightAcquired := true }]
-#guard reached90 spanish == some .DE
-#guard OldFamilyBenefits.designate .ES spanish == none
+#guard forwardingOrder90 spanish == [.ES, .DE]
+#guard reached90 .ES spanish == none
+#guard OldFamilyBenefits.designateText .ES spanish == some .DE
+-- With a German right acquired under German legislation alone, Germany grants.
+#guard reached90 .ES [{ state := .ES, months := 300, rightAcquired := false },
+  { state := .DE, months := 120, rightAcquired := true, solelyNational := true }] == some .DE
 
 -- Art. 91(1) with Art. 53(1): paid directly, the German institution notifies the institution of
 -- residence; through a paying body, the schedule reaches it 20 days before the due date.

@@ -88,8 +88,8 @@ The successor rules are Arts. 54 to 61 of Regulation 987/2009, in
 12 December 2026 (`Version.current`). Same result:
 * Art. 82 with Art. 68(2) and Art. 54(3) of 987/2009 count the same members while the statement
   is valid (`counted82_eq_987`);
-* Art. 90(3) and Art. 61 of 987/2009 forward in the same order, in the same words
-  (`forwardingOrder90`);
+* Art. 90(3) and Art. 61 of 987/2009, in the same words, forward in the same order of decreasing
+  periods (`forwardingOrder90`), except on equal periods (below);
 * Art. 90(2) and Art. 81 of Regulation (EC) No 883/2004 keep the date of the first submission
   (`claimDate90_forwarded`).
 Differences, proved or shown in the tests:
@@ -145,9 +145,11 @@ of judgments interpreting or citing 31972R0574):
   Art. 60(1) of 987/2009 is stated.
 * The judgments on Arts. 77 to 79 of the Regulation read for `OldFamilyBenefits` (Cases 733/79
   Laterza, 1/88 Baldi, 115/77 Laumann, 100/78 Rossi, C-471/99 Martínez Domínguez, C-113/96
-  Gómez Rodríguez) were read again; none mentions 574/72. Rossi (points 1 and 2) and Laumann
-  govern what a report under Art. 92 leads to (`paidAfterReport92`); Martínez Domínguez and
-  Gómez Rodríguez govern where the forwarding of Art. 90(3) ends (`OldFamilyBenefits.designate`).
+  Gómez Rodríguez) were read again; none interprets Arts. 80 to 92 (Gómez Rodríguez mentions
+  only Art. 118(1) of 574/72, paras. 43 and 44). Rossi (points 1 and 2) and Laumann govern what
+  a report under Art. 92 leads to (`paidAfterReport92`); Martínez Domínguez (operative part) and
+  Gómez Rodríguez (point 1) govern where the forwarding of Art. 90(3) ends: the legislation
+  reached is that of `OldFamilyBenefits.designate` (`reached90`).
 Read and not cited: Cases 227/81 Aubin and 375/85 Campana (Arts. 71 and 67 of the Regulation;
 574/72 only mentioned), C-178/97 Banks and C-321/12 van der Helder and Farrington (other
 articles). No judgment in the metadata interprets Arts. 80 to 83 or 85 to 92; Art. 10 of 574/72,
@@ -174,7 +176,7 @@ on which there is abundant case law, belongs to another package and is only cite
 * Art. 86: active self-employed persons have no claim rule in Chapter 7; students claim under
   their national rules, Art. 76a extending only Art. 72 (`claimRule`).
 * Art. 90(3): ties between legislations with equal periods follow Art. 79(2) of the Regulation
-  (`OldFamilyBenefits.better79`).
+  (`OldFamilyBenefits.better79`), in the order of forwarding as in the legislation reached.
 
 ## Not modelled
 
@@ -921,41 +923,40 @@ def toOrphanLegislation (l : OldFamilyBenefits.PastLegislation) :
 /-- Art. 90(3): when the competent institution finds no entitlement under its legislation, it
     forwards the claim forthwith, with all documents, to the institution of the Member State to
     whose legislation the person was subject for the longest period, and the claim goes on, under
-    the same conditions, down to the shortest period (French text). The order is that of
-    Art. 61 of 987/2009, whose wording is the same (`UnemploymentFamilyProcedure.forwardingOrder`
-    is reused). -/
+    the same conditions, down to the shortest period (French text). Ties of periods follow
+    Art. 79(2) of the Regulation: the legislation to which the person was last subject first
+    (`OldFamilyBenefits.better79`). Art. 61 of 987/2009 has the same wording but keeps the order
+    of the list on equal periods (`UnemploymentFamilyProcedure.forwardingOrder`); the tests show
+    both. -/
 def forwardingOrder90 (ls : List OldFamilyBenefits.PastLegislation) : List MemberState :=
-  (UnemploymentFamilyProcedure.forwardingOrder (ls.map toOrphanLegislation)).map (·.state)
+  (ls.mergeSort fun a b => OldFamilyBenefits.better79 a b).map (·.state)
 
 /-- Art. 90(3): the claim reaches only Member States to whose legislation the person was subject,
     each of them. -/
 theorem forwardingOrder90_mem (ls : List OldFamilyBenefits.PastLegislation) (s : MemberState) :
     s ∈ forwardingOrder90 ls ↔ ∃ l ∈ ls, l.state = s := by
-  simp only [forwardingOrder90, UnemploymentFamilyProcedure.forwardingOrder, List.mem_map,
-    List.mem_mergeSort, List.mem_filter]
-  constructor
-  · rintro ⟨a, ⟨⟨l, hl, rfl⟩, _⟩, rfl⟩
-    exact ⟨l, hl, rfl⟩
-  · rintro ⟨l, hl, rfl⟩
-    exact ⟨toOrphanLegislation l, ⟨⟨l, hl, rfl⟩, rfl⟩, rfl⟩
+  simp [forwardingOrder90, List.mem_mergeSort]
 
-/-- Art. 90(3) with Arts. 77(2)(b)(ii), 78(2)(b)(ii) and 79(2): the institution reached grants the
-    benefits if a right is acquired under its legislation; the first in the order with a right is
-    `OldFamilyBenefits.longest79` (ties broken by the last legislation), whose State has a right
-    and the longest periods among those with a right. Where the person resides in one of the
-    States and has no right there, the case law limits the result to rights acquired under
-    national legislation alone (`OldFamilyBenefits.designate`, Case C-471/99 Martínez
-    Domínguez). -/
-def reached90 (ls : List OldFamilyBenefits.PastLegislation) : Option MemberState :=
-  (OldFamilyBenefits.longest79 ls).map (·.state)
+/-- Art. 90(3) with Arts. 77(2), 78(2) and 79 as interpreted by the Court: the Member State whose
+    institution, reached by the claim, grants the benefits, the person residing in `residence`
+    (`OldFamilyBenefits.designate`). Where the person resides in none of the States concerned,
+    it is the first legislation in the order of forwarding under which a right is acquired
+    (`reached90_spec`); where the person resides in one of them without a right there, another
+    State grants only a right acquired under its legislation alone (Case C-471/99 Martínez
+    Domínguez; Case C-113/96 Gómez Rodríguez, point 1, for an orphan's right lost at an
+    age-limit), so a claim may reach a State that need not grant (tests). -/
+def reached90 (residence : MemberState) (ls : List OldFamilyBenefits.PastLegislation) :
+    Option MemberState :=
+  OldFamilyBenefits.designate residence ls
 
-theorem reached90_spec (ls : List OldFamilyBenefits.PastLegislation) (s : MemberState)
-    (h : reached90 ls = some s) :
+/-- Art. 90(3): with several legislations, none of them that of the State of residence, the State
+    reached has a right and no State with a right has longer periods. -/
+theorem reached90_spec (r : MemberState) (ls : List OldFamilyBenefits.PastLegislation)
+    (hlen : 2 ≤ ls.length) (hno : ∀ l ∈ ls, l.state ≠ r) (s : MemberState)
+    (h : reached90 r ls = some s) :
     ∃ m ∈ ls, m.state = s ∧ m.rightAcquired = true ∧
-      ∀ l ∈ ls, l.rightAcquired = true → l.months ≤ m.months := by
-  obtain ⟨m, hm, rfl⟩ := Option.map_eq_some_iff.mp h
-  obtain ⟨h1, h2, h3⟩ := OldFamilyBenefits.longest79_spec ls m hm
-  exact ⟨m, h1, rfl, h2, h3⟩
+      ∀ l ∈ ls, l.rightAcquired = true → l.months ≤ m.months :=
+  OldFamilyBenefits.designate_longest r ls hlen hno s h
 
 /-- Art. 91(1): benefits due under Art. 77 or 78 are paid in accordance with Arts. 53 to 58 of the
     implementing Regulation (`OldPensionProcedure.Method53`: directly, or through a paying body

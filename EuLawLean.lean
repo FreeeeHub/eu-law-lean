@@ -114,6 +114,8 @@ import EuLawLean.Migration.ResettlementFramework
 import EuLawLean.Migration.ResettlementFrameworkTests
 import EuLawLean.Migration.CrisisAndForceMajeure
 import EuLawLean.Migration.CrisisAndForceMajeureTests
+import EuLawLean.Migration.AsylumMigrationIntegrationFund
+import EuLawLean.Migration.AsylumMigrationIntegrationFundTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure

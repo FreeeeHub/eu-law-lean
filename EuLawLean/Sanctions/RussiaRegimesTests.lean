@@ -216,4 +216,11 @@ def pump : Activity :=
     clause). -/
 #guard Reg269.applies { memberStateNational := true }
 
+-- Regulation 2025/2600, Arts. 1, 3 and 7.
+#guard cbrAims.length == 2
+#guard !({ holdsControlsOrCounterparty := true, alreadyRequiredElsewhere := true, identifiesOwners := true, amountOrMarketValue := true, assetTypes := true } : CbrReport).required
+#guard !({ holdsControlsOrCounterparty := true, alreadyRequiredElsewhere := false, identifiesOwners := true, amountOrMarketValue := false, assetTypes := true } : CbrReport).complete
+#guard cbrRequestCopiedTo true == ["person", "competent authority of the Member State"]
+#guard cbrInForce == ⟨2025, 12, 14⟩
+
 end EuLaw.Sanctions.RussiaRegimesTests

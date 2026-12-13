@@ -194,4 +194,7 @@ def reg20Tanker : Tanker :=
 #guard alignmentAllowed true false
 #guard !alignmentAllowed true true
 
+-- Art. 1.
+#guard purposeConcerns true .heavyGradeOilBan && !purposeConcerns false .acceleratedPhasingIn
+
 end EuLaw.Transport.SingleHullTankersTests

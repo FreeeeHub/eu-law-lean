@@ -258,4 +258,21 @@ private def compensated (loss : Nat) : List Nat :=
 #guard transitionalAcceptance (.current .ireland) true true true
 #guard !transitionalAcceptance (.current .netherlands) true true false
 
+-- Art. 4(4): 500 g is 17.65 oz; 2 l is 3.52 pints.
+#guard imperialEquivalent .ouncePerGram 500 == 17_650_000
+#guard imperialEquivalent .pintPerLitre 2 == 3_520_000
+#guard imperialRequirementLawful "IE" true && !imperialRequirementLawful "FR" true
+-- Art. 6a(2): first period ends 26 July 2024, report by 26 October 2023, opposition by 26 April 2024.
+#guard delegationPeriodEnd 1 == ⟨2024, 7, 26⟩
+#guard delegationReportBy == ⟨2023, 10, 26⟩
+#guard oppositionTimely 1 ⟨2024, 4, 26⟩ && !oppositionTimely 1 ⟨2024, 4, 27⟩
+-- Art. 6a(3) and (6).
+#guard revocationEffectiveDate ⟨2026, 3, 10⟩ none == ⟨2026, 3, 11⟩
+#guard delegatedActEntersIntoForce true true false false false 3
+#guard !delegatedActEntersIntoForce true true false true false 4
+-- Art. 7: a notification on 21 January 1976 gives 21 July 1977; the Netherlands had until 1979.
+#guard transpositionDeadline ⟨1976, 1, 21⟩ == ⟨1977, 7, 21⟩
+#guard implementationDeadline "NL" ⟨1976, 1, 21⟩ == ⟨1979, 12, 31⟩
+#guard mustAcceptWithoutSign true true && standstillRespected false
+
 end EuLaw.InternalMarket.Prepackages.Tests

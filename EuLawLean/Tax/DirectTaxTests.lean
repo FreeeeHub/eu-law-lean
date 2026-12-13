@@ -202,4 +202,14 @@ example : (MD.Art15.mk ⟨true, true, true, false⟩ false false).mayRefuse = fa
 example : (MD.Art15.mk ⟨false, false, true, false⟩ true false).mayRefuse = true := by decide
 example : (MD.Art15.mk ⟨false, false, true, false⟩ true true).mayRefuse = false := by decide
 
+-- Art. 2: bond premiums are interest; software licence fees and equipment rentals are royalties.
+#guard IRD.classify (some .premiumOrPrize) none == some .interest
+#guard IRD.classify none (some .software) == some .royalty
+#guard IRD.classify none (some .equipment) == some .royalty
+#guard IRD.classify (some .latePaymentPenalty) none == none
+#guard IRD.reviewReportDue == ⟨2006, 12, 31⟩
+-- Art. 9: a treaty rate of 0 beats a Directive rate of 0 equally; a domestic exemption applies.
+#guard IRD.withholdingAfterDelimitation 0 0 true == 0
+#guard IRD.withholdingAfterDelimitation 1000 0 true == 0
+
 end EuLaw.Tax.DirectTax.Tests

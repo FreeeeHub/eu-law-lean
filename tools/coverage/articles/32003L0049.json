@@ -15,17 +15,18 @@
     ],
     "covered": [
       "1",
+      "2",
       "3",
       "4",
       "5",
       "6",
       "7",
+      "8",
+      "9",
       "10",
       "11"
     ],
-    "partly": [
-      "2"
-    ],
+    "note": "Interest and Royalties Directive: Art. 2 definitions of interest (late-payment penalties excluded) and royalties (equipment included); Art. 8 review date; Art. 9 delimitation keeping more generous domestic or treaty relief.",
     "version": "02003L0049-20130701"
   }
 }

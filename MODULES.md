@@ -1182,7 +1182,7 @@ Every act modelled in Lean, grouped by folder of `EuLawLean/` (1122 acts). The d
 
 | Act | Status | Modules | What is modelled |
 |---|---|---|---|
-| [Reg 1182/71](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31971R1182) | formalised | `Time/Reg1182_71, FixedDates` | Arts. 1 to 6: scope, holidays, forward periods, fixed dates and legal effects |
+| [Reg 1182/71](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31971R1182) | formalised | `Time/Reg1182_71, FixedDates, Time/Reg1182_71Periods` | Arts. 1 to 6: scope, holidays, forward periods, periods in hours of any length, in working days, with parts of months and calculated retroactively, fixed dates and legal effects |
 
 ## Trade
 

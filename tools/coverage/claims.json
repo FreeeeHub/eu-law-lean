@@ -306,6 +306,78 @@
       "by": "@ValentinStrach",
       "since": "2026-12-13",
       "issue": "https://github.com/ValentinStrach/eu-law-lean/issues/1162"
+    },
+    {
+      "target": "32012R1260",
+      "by": "@ValentinStrach",
+      "since": "2026-12-13",
+      "issue": "https://github.com/ValentinStrach/eu-law-lean/issues/1164"
+    },
+    {
+      "target": "31995R1683",
+      "by": "@ValentinStrach",
+      "since": "2026-12-13",
+      "issue": "https://github.com/ValentinStrach/eu-law-lean/issues/1164"
+    },
+    {
+      "target": "32004R2182",
+      "by": "@ValentinStrach",
+      "since": "2026-12-13",
+      "issue": "https://github.com/ValentinStrach/eu-law-lean/issues/1164"
+    },
+    {
+      "target": "32016R0052",
+      "by": "@ValentinStrach",
+      "since": "2026-12-13",
+      "issue": "https://github.com/ValentinStrach/eu-law-lean/issues/1164"
+    },
+    {
+      "target": "32018R1807",
+      "by": "@ValentinStrach",
+      "since": "2026-12-13",
+      "issue": "https://github.com/ValentinStrach/eu-law-lean/issues/1164"
+    },
+    {
+      "target": "32010R0407",
+      "by": "@ValentinStrach",
+      "since": "2026-12-13",
+      "issue": "https://github.com/ValentinStrach/eu-law-lean/issues/1164"
+    },
+    {
+      "target": "32009L0033",
+      "by": "@ValentinStrach",
+      "since": "2026-12-13",
+      "issue": "https://github.com/ValentinStrach/eu-law-lean/issues/1164"
+    },
+    {
+      "target": "32010L0064",
+      "by": "@ValentinStrach",
+      "since": "2026-12-13",
+      "issue": "https://github.com/ValentinStrach/eu-law-lean/issues/1164"
+    },
+    {
+      "target": "32012L0013",
+      "by": "@ValentinStrach",
+      "since": "2026-12-13",
+      "issue": "https://github.com/ValentinStrach/eu-law-lean/issues/1164"
+    },
+    {
+      "target": "32001L0023",
+      "by": "@ValentinStrach",
+      "since": "2026-12-13",
+      "issue": "https://github.com/ValentinStrach/eu-law-lean/issues/1164"
+    },
+    {
+      "target": "32009L0012",
+      "by": "@ValentinStrach",
+      "since": "2026-12-13",
+      "issue": "https://github.com/ValentinStrach/eu-law-lean/issues/1164"
+    },
+    {
+      "target": "32001L0084",
+      "by": "@ValentinStrach",
+      "since": "2026-12-13",
+      "issue": "https://github.com/ValentinStrach/eu-law-lean/issues/1164"
     }
   ]
 }

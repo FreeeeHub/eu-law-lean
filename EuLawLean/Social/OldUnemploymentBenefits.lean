@@ -9,10 +9,11 @@ security schemes to employed persons, to self-employed persons and to members of
 moving within the Community, OJ L 149, 5.7.1971, p. 2, ELI
 <http://data.europa.eu/eli/reg/1971/1408/oj>, CELEX 31971R1408, Title III, Chapter 6 (Arts. 67
 to 71a). Version used: the last consolidated text, `01971R1408-20080707`, retrieved from CELLAR
-on 13 December 2026. The text of Arts. 67 to 71 is the base `B` of the consolidation (Regulation
-(EC) No 118/97); Art. 71a was inserted by Regulation (EC) No 1606/98 (`M3`). The mark `M8` after
-Art. 69(3) records a deleted paragraph (Art. 69(4)), which is not modelled. The French text of
-the same consolidation was compared for Art. 69 and gives the same reading.
+on 13 December 2026. The text of Arts. 67 to 71 is the base `B` of the consolidation
+(Regulation (EC) No 118/97); Art. 71a was inserted by Regulation (EC) No 1606/98 (`M3`). The mark
+`M8` (Regulation (EC) No 647/2005) after Art. 69(3) records a deleted paragraph, which is not
+modelled. The French text of the same consolidation was compared for Art. 69 and gives the same
+reading.
 
 ## When the Chapter still applies
 
@@ -122,8 +123,8 @@ Operative parts read on CELLAR on 13 December 2026:
 
 Not modelled: Regulation (EEC) No 574/72 (procedures, forms, the reimbursement procedure of
 Art. 70(2)); national conditions of entitlement, amounts and durations (inputs); Annexes; the
-deleted Art. 69(4); the extension of the payment abroad (see above); Art. 1(b) (definition of
-frontier worker, an input).
+paragraph deleted after Art. 69(3); the extension of the payment abroad (see above); Art. 1(b)
+(definition of frontier worker, an input).
 -/
 
 namespace EuLaw.Social.OldUnemploymentBenefits
@@ -365,7 +366,8 @@ def lastCondition67 (c : Claim67) : Bool :=
     where Art. 67(3) allows it ("to the extent necessary"). -/
 def entitled67 (c : Claim67) : Bool :=
   decide (c.qualifyingMonths ≤ ownMonths c.claimedIn (c.career.map (·.spell))) ||
-    (lastCondition67 c && decide (c.qualifyingMonths ≤ aggregated67 c.claimedIn c.required c.career))
+    (lastCondition67 c &&
+      decide (c.qualifyingMonths ≤ aggregated67 c.claimedIn c.required c.career))
 
 /-- Art. 67(4): where the duration of benefits depends on the periods, aggregation applies to it
     too. `duration` is the national rule (an input). -/

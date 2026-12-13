@@ -453,8 +453,8 @@ def mayRejectForLanguage84 (l : CoordinationCooperation.Language) : Bool :=
 
 /-- Art. 84(4) against Art. 76(7) of 883/2004: a document in an official language of another
     Member State that is not an official language of the Union institutions may not be rejected
-    under 1408/71, but may be under 883/2004 (`CoordinationCooperation.regional_language_unprotected`).
-    -/
+    under 1408/71, but may be under 883/2004
+    (`CoordinationCooperation.regional_language_unprotected`). -/
 theorem language_wider :
     mayRejectForLanguage84 ⟨true, false⟩ = false ∧
       CoordinationCooperation.mayRejectForLanguage ⟨true, false⟩ = true := by
@@ -462,7 +462,8 @@ theorem language_wider :
 
 /-- Art. 84(4): whatever the language, 1408/71 never allows a rejection that 883/2004 forbids. -/
 theorem language84_le (l : CoordinationCooperation.Language)
-    (h : mayRejectForLanguage84 l = true) : CoordinationCooperation.mayRejectForLanguage l = true := by
+    (h : mayRejectForLanguage84 l = true) :
+    CoordinationCooperation.mayRejectForLanguage l = true := by
   cases l with
   | mk o u => simp_all [mayRejectForLanguage84, CoordinationCooperation.mayRejectForLanguage]
 
@@ -566,8 +567,9 @@ theorem electronic_accepted (d : CoordinationCooperation.ElectronicDocument)
 
 /-- Art. 86(1): a claim, declaration or appeal submitted within the period to a corresponding
     body of another Member State is admissible, forwarded without delay, and its date at that body
-    is its date of submission. The words of Art. 81 of 883/2004 (`CoordinationCooperation.Submission`,
-    reused); the period is set by the legislation of the first Member State (input). -/
+    is its date of submission. The words of Art. 81 of 883/2004
+    (`CoordinationCooperation.Submission`, reused); the period is set by the legislation of the
+    first Member State (input). -/
 def admissible86 (s : CoordinationCooperation.Submission) : Bool := s.admissible
 
 /-- Art. 86(1): submitted in time abroad, admissible however late it is forwarded. -/
@@ -1090,7 +1092,8 @@ theorem lumpSum_excluded (hol : List Date) (t : Transitional) (terr : Territory)
     of application, without forfeiture or limitation. -/
 theorem timely (hol : List Date) (t : Transitional) (terr : Territory) (r : Request)
     (he : r.eligible t = true)
-    (h : r.lodged.toDays ≤ (CoordinationPrinciples.requestDeadline hol (deadlineStart t terr)).toDays) :
+    (h : r.lodged.toDays ≤
+      (CoordinationPrinciples.requestDeadline hol (deadlineStart t terr)).toDays) :
     effect hol t terr r = some ⟨applicationDate t terr, false⟩ := by
   simp [effect, he, h]
 

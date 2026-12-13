@@ -1885,6 +1885,8 @@ import EuLawLean.Social.OldPensionCoordination
 import EuLawLean.Social.OldPensionCoordinationTests
 import EuLawLean.Social.Invalidity
 import EuLawLean.Social.InvalidityTests
+import EuLawLean.Social.OldInvalidity
+import EuLawLean.Social.OldInvalidityTests
 import EuLawLean.Environment.WaterReuse
 import EuLawLean.Environment.WaterReuseTests
 import EuLawLean.Social.EGFIrregularities

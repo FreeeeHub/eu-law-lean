@@ -185,7 +185,8 @@ theorem hungary_reversed (a l : Bool) :
 /-- Annex IV, part A: the French legislations on invalidity insurance of employed persons
     (except miners) are listed; Annex VI of 883/2004 has no French entry. -/
 theorem france_changes_type :
-    legislationType1408 .FR true true = .typeA ∧ Invalidity.legislationType .FR true true = .typeB :=
+    legislationType1408 .FR true true = .typeA ∧
+      Invalidity.legislationType .FR true true = .typeB :=
   typeA_1408_typeB_883 .FR (by decide) (by decide)
 
 /-! ## The regime (Arts. 37(1), 39, 40(1) and 40(2)) -/
@@ -489,10 +490,12 @@ def rightFromLater (expiry : Date) (invalidityRightSecond : Option Date) (lastSi
     | some d => notBefore d next
     | none => next)
 
+/-- `notBefore` is never earlier than its first date. -/
 theorem notBefore_ge_left (d f : Date) : d.toDays ≤ (notBefore d f).toDays := by
   unfold notBefore
   split <;> omega
 
+/-- `notBefore` is never earlier than its second date. -/
 theorem notBefore_ge_right (d f : Date) : f.toDays ≤ (notBefore d f).toDays := by
   unfold notBefore
   split <;> omega

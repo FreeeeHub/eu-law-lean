@@ -895,6 +895,8 @@ import EuLawLean.Statistics.Migration
 import EuLawLean.Statistics.MigrationTests
 import EuLawLean.Statistics.NACE
 import EuLawLean.Statistics.NACETests
+import EuLawLean.Statistics.ESSPROSNetBenefitsLaunch
+import EuLawLean.Statistics.ESSPROSNetBenefitsLaunchTests
 import EuLawLean.Programmes.CreativeEurope
 import EuLawLean.Programmes.CreativeEuropeTests
 import EuLawLean.Programmes.DefenceFund

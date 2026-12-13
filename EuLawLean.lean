@@ -1977,3 +1977,5 @@ import EuLawLean.CivilJustice.ECodex
 import EuLawLean.CivilJustice.ECodexTests
 import EuLawLean.CriminalProcedure.LawEnforcementInfoExchange
 import EuLawLean.CriminalProcedure.LawEnforcementInfoExchangeTests
+import EuLawLean.Programmes.EDIRPA
+import EuLawLean.Programmes.EDIRPATests

@@ -25,7 +25,8 @@ Regulation 1408/71; "883/2004" is Regulation (EC) No 883/2004 in its consolidate
 `02004R0883-20261101`.
 
 The English consolidated text was compared with the French text of the same consolidation
-(CELLAR, French expression). Four points are read as the French text:
+(CELLAR, French expression). Three points are read as the French text, and one error is in the
+French text only:
 * Art. 93(1) says "an occurrence in the territory of another State"; the French text says
   "d'un autre État membre", as Art. 93(2) does in English. Read as another Member State.
 * Art. 95(6), second subparagraph, says "4 October 1990"; Art. 95(7) and both subparagraphs of
@@ -33,7 +34,8 @@ The English consolidated text was compared with the French text of the same cons
 * Art. 95c(5), second sentence, "the other benefits referred to in Articles 78 and 79 insofar as
   it applies to Articles 78 and 79a": the French text says the benefits of Art. 78, of Art. 79 in
   so far as it concerns Art. 78, and of Art. 79a. Read so.
-* Art. 95b(9) in French says "antérieurement au 1er 1992"; the English text gives 1 June 1992.
+* Art. 95b(9): the French text says "antérieurement au 1er 1992"; the English text, followed
+  here, gives 1 June 1992.
 
 ## When these provisions matter today
 
@@ -50,7 +52,8 @@ below.
    of the Commission do not, reusing `AdministrativeCommission.Attendee`), rules by mutual
    agreement, decisions on interpretation by unanimity and their publicity, secretariat.
 2. Art. 81: the tasks (a) to (g); decisions do not bind national courts (Case 98/80 Romano).
-3. Art. 82: the Advisory Committee: 162 members, two per category and Member State, one
+3. Art. 82: the Advisory Committee: 162 members, two per category and Member State (one
+   government representative at least sitting on the Administrative Commission), one
    alternate per category and Member State, appointed by the Council, a two-year term with
    members remaining in office until replaced, a chair who does not vote, convening at the
    request of one third of the members, opinions by an absolute majority of the votes validly
@@ -330,6 +333,11 @@ def advisoryMembers82 (n : Nat) : List (Nat × AdministrativeCommission.Category
   (List.range n).flatMap fun s =>
     [(s, .government), (s, .government), (s, .tradeUnions), (s, .tradeUnions),
       (s, .employers), (s, .employers)]
+
+/-- Art. 82(1)(a): of the two government representatives of a Member State, at least one is a
+    member of the Administrative Commission. -/
+def governmentRepresentativesValid (firstInCommission secondInCommission : Bool) : Bool :=
+  firstInCommission || secondInCommission
 
 /-- Art. 82(1): an alternate member for each category and each Member State. -/
 def advisoryAlternates82 (n : Nat) : Nat := 3 * n
@@ -686,11 +694,14 @@ def luxembourgCutoff : List Date → Date
 /-- Annex VI, Luxembourg, point 1 (an exception to Art. 94(2), "notwithstanding"): periods of
     insurance under Luxembourg pensions legislation before the cut-off are taken into account only
     if the person has completed six months of insurance under the Luxembourg scheme after that
-    date. Periods are split at the cut-off by the input. The months counted. -/
+    date; periods completed under the legislation of other Member States are not affected.
+    Periods are split at the cut-off by the input. The months counted. Annex XI of 883/2004 (text
+    `02004R0883-20261101`) has no Luxembourg heading, so the rule has no counterpart there. -/
 def luxembourgMonths (cutoff : Date) (ps : List CoordinationPrinciples.DatedPeriod)
     (monthsAfterCutoff : Nat) : Nat :=
   total (ps.map fun p =>
-    if cutoff ≤ p.start || decide (6 ≤ monthsAfterCutoff) then p.months else 0)
+    if p.state != .LU || cutoff ≤ p.start || decide (6 ≤ monthsAfterCutoff) then p.months
+    else 0)
 
 /-- Annex VI, Luxembourg, point 1: never more than Art. 94(2) counts. -/
 theorem luxembourgMonths_le (c : Date) (ps : List CoordinationPrinciples.DatedPeriod) (m : Nat) :
@@ -1216,8 +1227,9 @@ theorem french_readings_differ :
   decide
 
 /-- Art. 94(10), with Art. 3 of Regulation (EEC) No 2195/91 (OJ L 206, 29.7.1991): the provision
-    now numbered Art. 45(6), inserted by that Regulation as Art. 45(8) and renumbered by the
-    codification of Regulation (EC) No 118/97, entered into force on 29 July 1991. -/
+    inserted by that Regulation as Art. 45(8), numbered Art. 45(6) in the codified text of
+    Regulation (EC) No 118/97 and in the consolidated text, entered into force on 29 July 1991,
+    the day of publication. -/
 def art45_6InForce : Date := ⟨1991, 7, 29⟩
 
 /-- Art. 94(10): a pension awarded before that date may be reviewed at the request of the person

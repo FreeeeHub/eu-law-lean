@@ -33,6 +33,8 @@ open EuLaw.Time EuLaw.Social.SocialSecurity EuLaw.Social.OldFinalProvisions
 -- Art. 82(1): 162 members for 27 Member States, 81 alternates.
 #guard (advisoryMembers82 27).length == 162
 #guard advisoryAlternates82 27 == 81
+-- Art. 82(1)(a): neither government representative sits on the Administrative Commission.
+#guard !governmentRepresentativesValid false false && governmentRepresentativesValid false true
 -- Art. 82(5): one third of 162 members is 54; 53 applicants are not enough.
 #guard mustConvene 54 162 true
 #guard !mustConvene 53 162 true
@@ -102,6 +104,8 @@ open EuLaw.Time EuLaw.Social.SocialSecurity EuLaw.Social.OldFinalProvisions
 -- after the cut-off only the four count; with six months after it, all count.
 #guard luxembourgMonths ⟨1946, 1, 1⟩ [⟨.LU, ⟨1940, 1, 1⟩, 60⟩, ⟨.LU, ⟨1946, 1, 1⟩, 4⟩] 4 == 4
 #guard luxembourgMonths ⟨1946, 1, 1⟩ [⟨.LU, ⟨1940, 1, 1⟩, 60⟩, ⟨.LU, ⟨1946, 1, 1⟩, 6⟩] 6 == 66
+-- A German period of 1940 is not touched by the Luxembourg rule.
+#guard luxembourgMonths ⟨1946, 1, 1⟩ [⟨.DE, ⟨1940, 1, 1⟩, 24⟩, ⟨.LU, ⟨1946, 1, 1⟩, 4⟩] 4 == 28
 
 -- Art. 91: the national rule would charge an employer established in Belgium 25 % (in basis
 -- points) where a domestic employer pays 20 %.

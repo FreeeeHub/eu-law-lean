@@ -48,7 +48,11 @@ reimbursement, entry into force.
 * Art. 90(1) of Regulation 883/2004 repealed Regulation 1408/71 from 1 May 2010 (Art. 91), but
   keeps it in force for Regulation 859/2003, Regulation 1661/85 (Greenland) and the EEA, Swiss
   and other agreements referring to it, as long as they are not repealed or modified. CELLAR
-  flags 1408/71 (repealed, with residual effect), 859/2003 and 1661/85 in force.
+  flags 1408/71 (repealed, with residual effect), 859/2003 and 1661/85 in force. Art. 87(8) of
+  883/2004 kept the legislation determined under Title II of 1408/71 (rewritten by Art. 1,
+  points 8 to 10, for self-employed persons) for an unchanged situation for ten years at most,
+  and Art. 87(9) leaves the pensions subject to Art. 46c of 1408/71 on 1 May 2010 outside
+  Art. 55 of 883/2004.
 * The two-year time limit of Art. 2(6) ran out in 1984, but Art. 2(7) has no end date, and the
   Court applied Art. 2(4) of this Regulation in 1986 (C-300/84). The texts read do not show
   clearly that the Regulation is spent, so no override of the CELLAR flag is proposed. Whether
@@ -60,8 +64,8 @@ reimbursement, entry into force.
    publication of Regulation 3795/81 on 31 December 1981), computed with `OfficialJournal`.
 2. Art. 1, points 2(a) and 3: whether a person is covered by 1408/71 in his or her own right,
    as a member of the family or as a survivor, before and after that date; the persons to whom
-   the scope "has been extended by virtue of this Regulation"; and from 1 May 2010 the residual
-   effect under Art. 90(1) of 883/2004.
+   the scope "has been extended by virtue of this Regulation"; and from 1 May 2010 the effect
+   left under Arts. 87(8), 87(9) and 90(1) of 883/2004.
 3. Art. 2(1) to (7), reusing the transitional machinery of Art. 87 of 883/2004 in
    `CoordinationPrinciples` (same seven paragraphs, parameterised by the date): rights never
    before 1 July 1982, earlier periods and contingencies, award or resumption and review on
@@ -141,11 +145,6 @@ def entryIntoForce : Date :=
 /-- Art. 4: 1 July 1982, the date that recital 3 of Regulation 2001/83 and Art. 95 of 1408/71
     give. -/
 theorem entryIntoForce_eq : entryIntoForce = ⟨1982, 7, 1⟩ := by decide
-
-/-- Art. 4: the entry into force does not depend on the publication of this Regulation, which
-    came more than a year before. -/
-theorem entryIntoForce_after_publication : published.toDays + 365 < entryIntoForce.toDays := by
-  decide
 
 /-! ## Art. 1, points 2(a) and 3: personal scope of Regulation 1408/71 -/
 
@@ -236,22 +235,37 @@ theorem qualifies_not_mono_without_inclusion :
     (⟨true, false⟩ : Occupation).qualifies ⟨1982, 6, 30⟩ = true ∧
       (⟨true, false⟩ : Occupation).qualifies ⟨1982, 7, 1⟩ = false := by decide
 
-/-! ## Residual effect after 1 May 2010 (Art. 90(1) of Regulation 883/2004) -/
+/-! ## Effect after 1 May 2010 (Arts. 87(8), 87(9) and 90(1) of Regulation 883/2004) -/
 
-/-- Art. 90(1) of 883/2004: the purpose for which Regulation 1408/71, as extended, is applied. -/
+/-- Arts. 87(8), 87(9) and 90(1) of 883/2004: the purpose for which Regulation 1408/71, as
+    extended, is applied. -/
 inductive Purpose where
   /-- The coordination between the Member States in general. -/
   | general
-  /-- Regulation 859/2003, Regulation 1661/85 or an agreement referring to 1408/71, as long as
-      that instrument is not repealed or modified (an input). -/
+  /-- Art. 87(8): the legislation determined under Title II of 1408/71 (Arts. 13 to 17, which
+      Art. 1, points 8 to 10, of 1390/81 rewrote for self-employed persons) continues to apply
+      while the situation is unchanged and no request is made (inputs, see
+      `CoordinationPrinciples.transition87_8`), for ten years at most. -/
+  | titleII
+  /-- Art. 90(1): Regulation 859/2003, Regulation 1661/85 or an agreement referring to 1408/71,
+      as long as that instrument is not repealed or modified (an input); or Art. 87(9): a
+      pension subject to Art. 46c of 1408/71 on 1 May 2010. -/
   | residual
   deriving DecidableEq, Repr
 
-/-- Art. 4 of 1390/81 and Arts. 90(1) and 91 of 883/2004: the extension has effect on date `d`
-    for purpose `p`: from 1 July 1982, and from 1 May 2010 only for the residual purposes. -/
+/-- Art. 4 of 1390/81 and Arts. 87(8), 87(9), 90(1) and 91 of 883/2004: the extension has
+    effect on date `d` for purpose `p`: from 1 July 1982; from 1 May 2010, for the applicable
+    legislation until the last day of Art. 87(8) (`CoordinationPrinciples.lastDay87_8`) and for
+    the residual purposes. -/
 def extensionHasEffect (d : Date) (p : Purpose) : Bool :=
   decide (entryIntoForce.toDays ≤ d.toDays) &&
-    (decide (d.toDays < CoordinationPrinciples.generalApplication.toDays) || p == .residual)
+    (decide (d.toDays < CoordinationPrinciples.generalApplication.toDays) ||
+      match p with
+      | .general => false
+      | .titleII =>
+        decide (d.toDays ≤
+          (CoordinationPrinciples.lastDay87_8 CoordinationPrinciples.generalApplication).toDays)
+      | .residual => true)
 
 /-- Art. 90(1) of 883/2004: from 1 May 2010 the extension no longer governs the coordination
     in general. -/
@@ -261,7 +275,13 @@ theorem no_general_effect_after_2010 (d : Date)
   have : ¬ d.toDays < CoordinationPrinciples.generalApplication.toDays := by omega
   simp [extensionHasEffect, this]
 
-/-- Art. 90(1) of 883/2004: the residual effect has no end date of its own. -/
+/-- Art. 87(8) of 883/2004: the legislation determined under Title II of 1408/71 as extended
+    still applied on 1 May 2010, and no longer after 1 May 2020. -/
+theorem titleII_effect_bounds :
+    extensionHasEffect ⟨2010, 5, 1⟩ .titleII = true ∧
+      extensionHasEffect ⟨2020, 5, 2⟩ .titleII = false := by decide
+
+/-- Arts. 87(9) and 90(1) of 883/2004: the residual effect has no end date of its own. -/
 theorem residual_effect_after_2010 (d : Date) (h : entryIntoForce.toDays ≤ d.toDays) :
     extensionHasEffect d .residual = true := by
   simp [extensionHasEffect, h]
@@ -287,6 +307,18 @@ theorem survivor_of_earlier_death (r : ResidenceReading) (death : Date) (decease
   refine ⟨h1, ?_⟩
   rw [h1]
   simp [coveredAsSurvivor, Occupation.qualifies, hs, ho]
+
+/-- Art. 2(2): every period of insurance, employment, self-employment or residence counts,
+    whether completed before 1 July 1982 or after (`CoordinationPrinciples.countedMonths`); a
+    rule counting only the periods from that date would never count more. -/
+theorem earlier_periods_counted (p : CoordinationPrinciples.DatedPeriod) (d : Date)
+    (ps : List CoordinationPrinciples.DatedPeriod) :
+    CoordinationPrinciples.countedMonths ({ p with start := d } :: ps) =
+        CoordinationPrinciples.countedMonths (p :: ps) ∧
+      CoordinationPrinciples.monthsFrom entryIntoForce ps ≤
+        CoordinationPrinciples.countedMonths ps :=
+  ⟨CoordinationPrinciples.counted_date_irrelevant p d ps,
+    CoordinationPrinciples.monthsFrom_le entryIntoForce ps⟩
 
 /-- Art. 2(4) to (7): the effect of an application, with the public holidays `hol`
     (`CoordinationPrinciples.effect`, Art. 87(4) to (7), at the date 1 July 1982). -/

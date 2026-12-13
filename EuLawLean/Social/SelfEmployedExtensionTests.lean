@@ -61,6 +61,10 @@ def widow : Person := ⟨.national .IT, .memberState .IT, false⟩
 #guard extensionHasEffect ⟨2010, 4, 30⟩ .general
 #guard !extensionHasEffect ⟨2010, 5, 1⟩ .general
 #guard extensionHasEffect ⟨2026, 12, 13⟩ .residual
+-- The legislation determined under Title II of 1408/71 for an unchanged situation still
+-- applied in 2015 (Art. 87(8) of 883/2004), not in 2021.
+#guard extensionHasEffect ⟨2015, 6, 1⟩ .titleII
+#guard !extensionHasEffect ⟨2021, 1, 1⟩ .titleII
 #guard !extensionHasEffect ⟨1982, 6, 30⟩ .residual
 
 /-! ## Art. 2: transitional provisions -/
@@ -70,6 +74,13 @@ def widow : Person := ⟨.national .IT, .memberState .IT, false⟩
 #guard rightsFrom ⟨1980, 3, 10⟩ == ⟨1982, 7, 1⟩
 -- A death on 2 August 1983 keeps its own date.
 #guard rightsFrom ⟨1983, 8, 2⟩ == ⟨1983, 8, 2⟩
+
+-- Art. 2(2): ten years of self-employment in Germany from 1975 and two years in Belgium from
+-- 1983 count in full (144 months); counting only from 1 July 1982 would give 24 months.
+def career : List CoordinationPrinciples.DatedPeriod :=
+  [⟨.DE, ⟨1975, 1, 1⟩, 120⟩, ⟨.BE, ⟨1983, 1, 1⟩, 24⟩]
+#guard CoordinationPrinciples.countedMonths career == 144
+#guard CoordinationPrinciples.monthsFrom entryIntoForce career == 24
 
 -- Art. 2(6): the deadline is Monday 2 July 1984, the last day (Sunday 1 July) moving to the
 -- next working day; with 2 July a public holiday, Tuesday 3 July 1984.

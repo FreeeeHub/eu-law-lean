@@ -55,7 +55,11 @@ the answer of Art. 77 of 1408/71 or the priority rule of Art. 68(1) of 883/2004.
    for orphans are granted: one pension or one legislation (point (a)); the State of residence of
    the pensioner or of the orphan if a right is acquired there (point (b)(i)); otherwise the
    longest period, then the decreasing order of the periods (point (b)(ii)); the legislation of
-   Art. 77 kept for the orphans of a pensioner (Art. 78(2), last subparagraph).
+   Art. 77 kept for the orphans of a pensioner (Art. 78(2), last subparagraph). With the case law:
+   the supplement paid by another State whose benefits are higher, when its right is acquired
+   under its legislation alone (`received77`); the limit on point (b)(ii) when the conditions of
+   the State of residence are not satisfied (`designate`, against the wording `designateText`);
+   Art. 78(2) only for the orphan of a deceased who was personally a worker.
 7. Art. 78a: orphans' pensions treated as benefits of Art. 78 when the deceased was covered by a
    scheme of Annex VIII (an input); Art. 79a: orphans' pensions of special schemes for civil
    servants under Chapter 3, and the benefits of a general scheme under Chapter 8 with the periods
@@ -63,8 +67,8 @@ the answer of Art. 77 of 1408/71 or the priority rule of Art. 68(1) of 883/2004.
 8. Art. 79: provision at the expense of the designated institution as if the person had been
    subject only to its legislation, aggregation including residence periods (para. 1(a)), the
    theoretical amount of Art. 46(2) as basis (para. 1(b)), ties broken by the legislation to which
-   the person was last subject (para. 2), suspension when the children become entitled by virtue
-   of an activity (para. 3).
+   the person was last subject (para. 2), suspension up to the amount actually paid when the
+   children become entitled by virtue of an activity (para. 3, as interpreted by the Court).
 
 ## Comparison with Arts. 67 to 69 of Regulation 883/2004 (`FamilyBenefits`)
 
@@ -76,18 +80,22 @@ Same result: Art. 73 and the first sentence of Art. 67 (`art73_eq_art67`); Art. 
 second sentence of Art. 67 (`art77_single_eq_art67`); Art. 75(2) and Art. 68a
 (`payee75_eq_art68a`); Art. 76(1) and Art. 68(1)(b)(i) and (2) for two rights based on an
 activity, the family residing in one of the two States (`art76_received_eq_art68`,
-`art76_priority_eq_art68`).
+`art76_priority_eq_art68`); Art. 79(3) as interpreted by the Court and Art. 68(2) for a right of
+Chapter 8 against a right based on an activity (`upToOverlap_eq_art68`).
 
 Differences: Art. 72 does not aggregate periods of residence, Art. 6 of 883/2004 does
 (`residence_not_aggregated`); Art. 75(3) has no counterpart in Art. 68a
-(`agreement_no_counterpart`); Art. 79(3) suspends the right of Chapter 8 in full where
-Art. 68(2) only suspends it up to the amount of the right based on an activity
-(`art79_3_full_lt_art68`); the tests show that Art. 77(2)(b)(i) looks at the residence of the
-pensioner and Art. 68(1)(b)(ii) at that of the children, that only one State pays under Art. 77
-where Art. 68(2) adds a differential supplement, that Art. 79(2) breaks ties by the last
-legislation where `FamilyBenefits.longestWithRight` uses the order of the input, and that
-Art. 78(2) keeps the pensioner's legislation and gives priority to the orphan's residence where
-Art. 69(1) of 883/2004 does neither.
+(`agreement_no_counterpart`). Between several pensions, both Regulations end up giving the family
+the higher amount in the common case, but by different routes, and the tests show where they part:
+Art. 77(2)(b)(i) designates the State where the pensioner resides, Art. 68(1)(b)(ii) the State
+where the children reside; under 1408/71 the other State pays a supplement only when the State of
+residence is designated and only if its own pension right is acquired under its legislation alone
+(Cases 733/79 Laterza and C-59/95 Bastos Moriana), whereas under Art. 68(2) every legislation
+without priority pays the differential supplement, whether or not the pension rests on
+aggregation; Art. 79(2) breaks ties by the last legislation where
+`FamilyBenefits.longestWithRight` uses the order of the input; Art. 78(2) keeps the pensioner's
+legislation and gives priority to the orphan's residence where Art. 69(1) of 883/2004 does
+neither.
 
 ## What became of Chapter 8
 
@@ -95,9 +103,11 @@ Regulation 883/2004 has no chapter on the children of pensioners and on orphans.
 pensioner's children are family benefits under the legislation of the Member State competent for
 the pension (Art. 67, second sentence), ranked after rights based on an activity and before rights
 based on residence (Art. 68(1)(a)), with the residence of the children and then the longest
-period as subsidiary criteria between pensions (Art. 68(1)(b)(ii)); the overlap gives a
-differential supplement (Art. 68(2)) instead of the single designated legislation and the full
-suspension of Arts. 77 and 79(3). Orphans receive the ordinary family benefits under Arts. 67
+period as subsidiary criteria between pensions (Art. 68(1)(b)(ii)); every legislation without
+priority pays a differential supplement (Art. 68(2)), a general rule where the case law on
+Arts. 77 and 78 granted the supplement only for a pension acquired under national legislation
+alone, and where Art. 79(3), as interpreted, already suspended a right of Chapter 8 only up to the
+amount paid by virtue of an activity. Orphans receive the ordinary family benefits under Arts. 67
 and 68 like any other child; only the "additional or special family benefits for orphans" have a
 rule of their own, by default under the legislation of the longest period (Art. 69(1)). Benefits
 paid in the form of pensions or supplements to pensions follow the pensions chapter (Art. 69(2)),
@@ -118,6 +128,33 @@ Operative parts read on CELLAR on 13 December 2026:
   new wording only from 1 May 1990, and its Art. 1(3) replaced Art. 94(9) by a transitional rule
   for persons employed in France (Art. 94 is a transitional provision, cited, not modelled).
   `formerArt73State` and `pinnaInvocable` record the former rule and the temporal effect.
+* Case 733/79 Laterza, 12 June 1980 (Art. 77(2)(b)(i)), and Case 807/79 Gravina, 9 July 1980
+  (Art. 78(2)(b)(i)), original wording of 1408/71: the entitlement in the State of residence does
+  not remove the right to higher benefits acquired earlier under the legislation of another
+  Member State (Gravina: "alone"); the institution of that State pays a supplement equal to the
+  difference.
+* Case 1/88 Baldi, 14 March 1989: Art. 78(2) applies only to an orphan whose deceased father or
+  mother personally had the status of worker (point 1); in the cases of Art. 77(2)(a) and (b)(i)
+  the person keeps the higher amount and receives the difference from the institution of the
+  other State responsible for payment (point 3).
+* Case C-59/95 Bastos Moriana, 27 February 1997 (1408/71 as amended by Regulation 2001/83): no
+  supplement where the right to the pension, or to the orphan's pension, has not been acquired
+  solely by virtue of insurance periods completed in the other State.
+* Case C-113/96 Gómez Rodríguez, 7 May 1998 (same version), point 1: Art. 78(2)(b)(ii) does not
+  become applicable where a right that arose under point (b)(i) in the State of residence is lost
+  at an age-limit while a right would run on in another State through the aggregation of Art. 79.
+* Case C-471/99 Martínez Domínguez, 24 September 2002 (same version): where the conditions of the
+  State of residence are not, or no longer, satisfied, the institution of another State is not
+  required to grant the benefits unless the entitlement is acquired there under its legislation
+  alone, save an established right under a social security convention concluded before the
+  Regulation.
+* Case C-188/90 Doriguzzi-Zordanin, 19 March 1992 (version of Regulation 2001/83): the supplement
+  for orphans is calculated on all the benefits within Art. 78(1) in the States concerned.
+* Case 115/77 Laumann, 16 March 1978, and Case 100/78 Rossi, 6 March 1979 (original wording of
+  Art. 79(3), the same in substance): the right is suspended only in so far as it overlaps
+  benefits of the same kind acquired by virtue of an activity (Laumann), not where the other
+  parent has not actually become entitled (Rossi, point 1), and only to the extent of the amount
+  actually paid (Rossi, point 2).
 * Case C-543/03 Dodl and Oberhollenzer, 7 June 2005 (versions of 1408/71 and 574/72 as amended by
   Regulations 1386/2001 and 410/2002): where the legislations of the State of employment and of
   the State of residence both give a right for the same family member and period, the State of
@@ -145,19 +182,26 @@ Operative parts read on CELLAR on 13 December 2026:
   the longest period of time" and then of the decreasing order of the "periods of insurance or
   residence". One measure is used for both: the periods of insurance or residence completed under
   each legislation, as in `FamilyBenefits.OrphanLegislation`.
-* Art. 77: the States not designated owe nothing under Art. 77; a right under national legislation
-  alone is an input of Art. 79(3).
+* The supplement of the case law is computed only where the State designated is the State of
+  residence of the pensioner or orphan (the cases of Laterza, Gravina and Baldi); several other
+  States each pay the excess over what is already received, in the order of the input. Whether a
+  right is acquired under national legislation alone, and the assimilated convention rights of
+  Martínez Domínguez, are inputs (`solelyNational`).
+* `designate` applies the limit of Martínez Domínguez and Gómez Rodríguez whenever the person
+  resides in one of the States concerned and no right is acquired there, whatever the reason the
+  national conditions are not met.
+* Art. 78(2): whether the deceased was personally a worker is an input (`deceasedWorker`).
 * Art. 79(2) needs the legislation to which the pensioner or the deceased was last subject: an
   input (`PastLegislation.lastSubject`); without it, ties keep the order of the input list.
-* Art. 79(3), "shall be suspended", without "up to the amount": the right of Chapter 8 is
-  suspended in full when the children become entitled to family benefits by virtue of an activity
-  (`Suspension79.full`). Where the activity is pursued in the State of residence of the
-  children, Art. 10(1)(b)(ii) of 574/72 likewise suspends the family allowances of Arts. 77 and
-  78 without limit to an amount, but keeps the entitlement, where appropriate, to the benefits
-  other than those family allowances (the increases of pensions in respect of children) at the
-  cost of the competent State; that carve-out is not modelled. The reading of a suspension up to
-  the overlapping amount (`Suspension79.upToOverlap`) is available and gives the result of
-  Art. 68(2) of 883/2004 (`upToOverlap_eq_art68`).
+* Art. 79(3), "shall be suspended": the text alone would suspend in full (`Suspension79.full`),
+  but the Court held that the suspension is limited to the amount actually paid by virtue of the
+  activity (Laumann, Rossi); the model's reading is `Suspension79.upToOverlap`, and
+  `full_lt_art68` shows what the literal reading would give. Where the activity is pursued in the
+  State of residence of the children, Art. 10(1)(b)(ii) of 574/72 also governs: it suspends the
+  family allowances of Arts. 77 and 78 and keeps, where appropriate, the benefits other than those
+  family allowances (the increases of pensions in respect of children) at the cost of the
+  competent State; it is cited, not modelled, and no judgment read decides how far Laumann and
+  Rossi extend to it.
 * Art. 79(1)(b): the national rule linking the benefit to the amount of the pension or to the
   periods is an input (`rule`).
 * Art. 69(2) of 883/2004 is read as covering increases of pensions in respect of children as well
@@ -172,7 +216,8 @@ Art. 10 of Regulation 574/72 (overlap with rights not based on an occupation, ri
 Arts. 77 and 78 against an activity in the State of residence, cost sharing of Art. 10(3)) and the
 procedures of that Regulation; Art. 94(9) (transitional rule for France); the agreements under
 Art. 8 themselves; the determination of the theoretical amount (Art. 46(2), an input reused from
-`SocialSecurity.PensionClaim`).
+`SocialSecurity.PensionClaim`); a supplement where the State designated is not the State of
+residence, which the judgments read do not address.
 -/
 
 namespace EuLaw.Social.OldFamilyBenefits
@@ -558,6 +603,13 @@ structure PastLegislation where
   rightAcquired : Bool
   /-- Art. 79(2): the pensioner or the deceased was last subject to it (an input). -/
   lastSubject : Bool := false
+  /-- The right to the pension (Art. 77) or to the orphan's pension through the deceased
+      (Art. 78) is acquired under this legislation alone, by the periods of insurance completed
+      under it, without aggregation under the Regulation (Case C-59/95 Bastos Moriana, Case
+      C-471/99 Martínez Domínguez). An established right to the continued application of a social
+      security convention concluded before the Regulation is assimilated to it (Martínez
+      Domínguez, paragraph 31 and operative part); that assessment is an input folded in here. -/
+  solelyNational : Bool := false
   deriving DecidableEq, Repr
 
 /-- The same legislation in the form used by Art. 69(1) of 883/2004. -/
@@ -649,19 +701,36 @@ theorem longest79_spec (ls : List PastLegislation) (m : PastLegislation)
           omega
         · exact hmax l hl hrl
 
-/-- Arts. 77(2) and 78(2): the Member State whose legislation governs the benefits, the person
-    (pensioner or orphan) residing in `residence`. Point (a): a single legislation. Point (b)(i):
-    the one of these States in which the person resides, if a right is acquired under its
-    legislation. Point (b)(ii) with Art. 79(2): otherwise `longest79`. Under Art. 79(1) the
-    institution of that State provides the benefits at its expense as if the person had been
-    subject only to its legislation. -/
-def designate (residence : MemberState) (ls : List PastLegislation) : Option MemberState :=
+/-- Arts. 77(2) and 78(2), as worded: the Member State whose legislation governs the benefits,
+    the person (pensioner or orphan) residing in `residence`. Point (a): a single legislation.
+    Point (b)(i): the one of these States in which the person resides, if a right is acquired
+    under its legislation. Point (b)(ii) with Art. 79(2): otherwise `longest79`. -/
+def designateText (residence : MemberState) (ls : List PastLegislation) : Option MemberState :=
   match ls with
   | [l] => some l.state
   | _ =>
     match ls.find? (fun l => l.state == residence && l.rightAcquired) with
     | some l => some l.state
     | none => (longest79 ls).map (·.state)
+
+/-- Arts. 77(2) and 78(2) as interpreted by the Court: as `designateText`, except that when the
+    person resides in one of these States and the conditions of its legislation are not, or are no
+    longer, satisfied, the connecting factor of point (b)(ii) can be relied on against another
+    State only if the right to the pension, or the orphan's right through the deceased, is
+    acquired there under its legislation alone (Case C-471/99 Martínez Domínguez, operative part;
+    Case C-113/96 Gómez Rodríguez, point 1 of the operative part, for an orphan's right lost at an
+    age-limit). Under Art. 79(1) the institution of the State designated provides the benefits at
+    its expense as if the person had been subject only to its legislation. -/
+def designate (residence : MemberState) (ls : List PastLegislation) : Option MemberState :=
+  match ls with
+  | [l] => some l.state
+  | _ =>
+    match ls.find? (fun l => l.state == residence && l.rightAcquired) with
+    | some l => some l.state
+    | none =>
+      if ls.any (·.state == residence) then
+        (longest79 (ls.filter (·.solelyNational))).map (·.state)
+      else (longest79 ls).map (·.state)
 
 /-- Art. 77(2)(b)(i) and 78(2)(b)(i): with several legislations, the State of residence comes first
     if a right is acquired under its legislation. -/
@@ -681,28 +750,69 @@ theorem designate_residence (r : MemberState) (ls : List PastLegislation) (hlen 
     simp only [Bool.and_eq_true, beq_iff_eq] at this
     simp [this.1]
 
-/-- Arts. 77(2)(b)(ii) and 78(2)(b)(ii): with several legislations and no right in the State of
-    residence, the State designated has a right and no State with a right has longer periods. -/
+/-- The reading of the Court and the wording give the same State when the person does not reside
+    in one of the States concerned. -/
+theorem designate_eq_text (r : MemberState) (ls : List PastLegislation)
+    (h : ∀ l ∈ ls, l.state ≠ r) : designate r ls = designateText r ls := by
+  have hany : ls.any (·.state == r) = false := by
+    simp only [List.any_eq_false, beq_iff_eq]
+    exact h
+  unfold designate designateText
+  split
+  · rfl
+  · split <;> simp [hany]
+
+/-- Arts. 77(2)(b)(ii) and 78(2)(b)(ii): with several legislations, none of them that of the State
+    of residence, the State designated has a right and no State with a right has longer
+    periods. -/
 theorem designate_longest (r : MemberState) (ls : List PastLegislation) (hlen : 2 ≤ ls.length)
-    (hno : ∀ l ∈ ls, l.state = r → l.rightAcquired = false) (s : MemberState)
-    (h : designate r ls = some s) :
+    (hno : ∀ l ∈ ls, l.state ≠ r) (s : MemberState) (h : designate r ls = some s) :
     ∃ m ∈ ls, m.state = s ∧ m.rightAcquired = true ∧
       ∀ l ∈ ls, l.rightAcquired = true → l.months ≤ m.months := by
+  have hf : ls.find? (fun l => l.state == r && l.rightAcquired) = none := by
+    apply List.find?_eq_none.mpr
+    intro l hl
+    simp [hno l hl]
+  have hany : ls.any (·.state == r) = false := by
+    simp only [List.any_eq_false, beq_iff_eq]
+    exact hno
+  have h' : (longest79 ls).map (·.state) = some s := by
+    obtain ⟨a, b, rest, rfl⟩ : ∃ a b rest, ls = a :: b :: rest := by
+      match ls, hlen with
+      | a :: b :: rest, _ => exact ⟨a, b, rest, rfl⟩
+    simp only [designate, hf, hany, Bool.false_eq_true, ↓reduceIte] at h
+    exact h
+  obtain ⟨m, hm, rfl⟩ := Option.map_eq_some_iff.mp h'
+  obtain ⟨h1, h2, h3⟩ := longest79_spec ls m hm
+  exact ⟨m, h1, rfl, h2, h3⟩
+
+/-- Case C-471/99 Martínez Domínguez: the person resides in one of the States concerned and no
+    right is acquired there; another State is designated only if the right to the pension (or the
+    orphan's right) is acquired there under its legislation alone. -/
+theorem designate_after_residence_solelyNational (r : MemberState) (ls : List PastLegislation)
+    (hlen : 2 ≤ ls.length) (hr : ∃ l ∈ ls, l.state = r)
+    (hno : ∀ l ∈ ls, l.state = r → l.rightAcquired = false) (s : MemberState)
+    (h : designate r ls = some s) :
+    ∃ m ∈ ls, m.state = s ∧ m.rightAcquired = true ∧ m.solelyNational = true := by
   have hf : ls.find? (fun l => l.state == r && l.rightAcquired) = none := by
     apply List.find?_eq_none.mpr
     intro l hl
     by_cases hs : l.state = r
     · simp [hs, hno l hl hs]
     · simp [hs]
-  have h' : (longest79 ls).map (·.state) = some s := by
+  have hany : ls.any (·.state == r) = true := by
+    obtain ⟨l, hl, hs⟩ := hr
+    exact List.any_eq_true.mpr ⟨l, hl, by simp [hs]⟩
+  have h' : (longest79 (ls.filter (·.solelyNational))).map (·.state) = some s := by
     obtain ⟨a, b, rest, rfl⟩ : ∃ a b rest, ls = a :: b :: rest := by
       match ls, hlen with
       | a :: b :: rest, _ => exact ⟨a, b, rest, rfl⟩
-    simp only [designate, hf] at h
+    simp only [designate, hf, hany, ↓reduceIte] at h
     exact h
   obtain ⟨m, hm, rfl⟩ := Option.map_eq_some_iff.mp h'
-  obtain ⟨h1, h2, h3⟩ := longest79_spec ls m hm
-  exact ⟨m, h1, rfl, h2, h3⟩
+  obtain ⟨h1, h2, _⟩ := longest79_spec _ m hm
+  have hmem := List.mem_filter.mp h1
+  exact ⟨m, hmem.1, rfl, h2, hmem.2⟩
 
 /-- A pensioner, for Art. 77. -/
 structure Pensioner where
@@ -731,25 +841,114 @@ structure Orphan where
   /-- Art. 78(2), last subparagraph: the deceased was a pensioner, and this is the State whose
       legislation applied to the benefits of Art. 77 for his or her children. -/
   art77State : Option MemberState := none
+  /-- The deceased father or mother personally had the status of employed or self-employed
+      person (an input). Case 1/88 Baldi, point 1 of the operative part: Art. 78(2) applies only to
+      such an orphan, not to the orphan of a family member of a worker who was not a worker. -/
+  deceasedWorker : Bool := true
   deriving DecidableEq, Repr
 
 /-- Art. 78(2): the Member State under whose legislation the orphans' benefits (Art. 78(1)) are
     granted, irrespective of where the orphan or the person actually maintaining the orphan
-    resides; the legislation of Art. 77 remains applicable after the death of a pensioner. -/
+    resides; the legislation of Art. 77 remains applicable after the death of a pensioner.
+    `none` when the deceased was not personally a worker (Case 1/88 Baldi, point 1). -/
 def art78 (o : Orphan) : Option MemberState :=
-  match o.art77State with
-  | some s => some s
-  | none => designate o.residence o.legislations
+  if !o.deceasedWorker then none
+  else match o.art77State with
+    | some s => some s
+    | none => designate o.residence o.legislations
 
 /-- Art. 78(2), last subparagraph: the legislation applicable to the pensioner's children remains
     applicable to the orphans, whatever the residence of the orphan and the periods. -/
 theorem art78_keeps_pensioner (r : MemberState) (ls : List PastLegislation) (s : MemberState) :
-    art78 ⟨r, ls, some s⟩ = some s := rfl
+    art78 ⟨r, ls, some s, true⟩ = some s := rfl
+
+/-- Case 1/88 Baldi, point 1: Art. 78(2) does not apply to the orphan of a person who was not
+    personally a worker. -/
+theorem art78_needs_worker (r : MemberState) (ls : List PastLegislation)
+    (s : Option MemberState) : art78 ⟨r, ls, s, false⟩ = none := rfl
 
 /-- Arts. 77(2) and 78(2) follow the same rule, the orphan's residence standing for the
     pensioner's. -/
 theorem art78_as_art77 (r : MemberState) (ls : List PastLegislation) :
-    art78 ⟨r, ls, none⟩ = art77 ⟨r, ls⟩ := rfl
+    art78 ⟨r, ls, none, true⟩ = art77 ⟨r, ls⟩ := rfl
+
+/-! ### Supplement paid by another State (case law on Arts. 77(2) and 78(2)) -/
+
+/-- The right under the legislation of a Member State other than the one designated. -/
+structure OtherRight where
+  state : MemberState
+  /-- The benefits of Art. 77(1) or 78(1) its legislation provides for, all of them taken into
+      account (Case C-188/90 Doriguzzi-Zordanin, for orphans). -/
+  amount : Nat
+  /-- The right to the pension or orphan's pension is acquired there under its legislation alone
+      (as `PastLegislation.solelyNational`). -/
+  solelyNational : Bool
+  deriving DecidableEq, Repr
+
+/-- The supplement each other State pays, in the order of the list, `provided` being the amount
+    already received: the difference between the amount of its legislation and that amount, if
+    its right is acquired under its legislation alone, nothing otherwise. -/
+def supplements (provided : Nat) : List OtherRight → List (MemberState × Nat)
+  | [] => []
+  | o :: os =>
+    let s := if o.solelyNational then o.amount - provided else 0
+    (o.state, s) :: supplements (provided + s) os
+
+/-- The highest amount among the other rights acquired under national legislation alone. -/
+def bestNational : List OtherRight → Nat
+  | [] => 0
+  | o :: os => max (if o.solelyNational then o.amount else 0) (bestNational os)
+
+/-- Arts. 77(2) and 78(2) as interpreted by the Court: what the family receives. Where the State
+    designated is the State of residence of the pensioner (Art. 77(2)(a) and (b)(i)) or of the
+    orphan (Art. 78(2)(b)(i)) and its benefits are lower than those of another State, the person
+    keeps the higher amount: the institution of that other State pays a supplement equal to the
+    difference (Case 733/79 Laterza; Case 807/79 Gravina; Case 1/88 Baldi, point 3). The supplement
+    is due only if the right to the pension, or to the orphan's pension, is acquired in that State
+    under its legislation alone (Case C-59/95 Bastos Moriana). The text itself provides for no
+    supplement; the case for a State designated under point (b)(ii) is not covered by these
+    judgments, and no supplement is computed there. -/
+def received77 (residence designated : MemberState) (designatedAmount : Nat)
+    (others : List OtherRight) : Nat :=
+  designatedAmount +
+    (if designated = residence then total ((supplements designatedAmount others).map (·.2))
+     else 0)
+
+/-- The supplements bring the amount received to the highest of the amount already received and
+    the amounts of the rights acquired under national legislation alone. -/
+theorem supplements_total (provided : Nat) (os : List OtherRight) :
+    provided + total ((supplements provided os).map (·.2)) = max provided (bestNational os) := by
+  induction os generalizing provided with
+  | nil => simp [supplements, total, bestNational]
+  | cons o os ih =>
+    have := ih (provided + if o.solelyNational then o.amount - provided else 0)
+    simp only [supplements, List.map_cons, total, bestNational] at this ⊢
+    cases hs : o.solelyNational <;>
+      simp only [hs, Bool.false_eq_true, ↓reduceIte, Nat.add_zero] at this ⊢ <;> omega
+
+/-- Case 733/79 Laterza and Case 1/88 Baldi: the State of residence designated, the person
+    receives the highest of its amount and of the amounts of the other States whose right is
+    acquired under their legislation alone. -/
+theorem received77_highest (r : MemberState) (a : Nat) (os : List OtherRight) :
+    received77 r r a os = max a (bestNational os) := by
+  simp [received77, supplements_total]
+
+/-- Case C-59/95 Bastos Moriana: no supplement from a State whose right rests on aggregation. -/
+theorem received77_no_supplement (r d : MemberState) (a : Nat) (os : List OtherRight)
+    (h : ∀ o ∈ os, o.solelyNational = false) : received77 r d a os = a := by
+  have hb : bestNational os = 0 := by
+    induction os with
+    | nil => rfl
+    | cons o os ih =>
+      simp only [bestNational, h o (by simp), Bool.false_eq_true, ↓reduceIte]
+      rw [ih (fun x hx => h x (by simp [hx]))]
+      rfl
+  unfold received77
+  split
+  · have := supplements_total a os
+    rw [hb] at this
+    omega
+  · rfl
 
 /-! ### Which chapter governs a benefit (Arts. 44(3), 77(1), 78(1), 78a and 79a) -/
 
@@ -862,18 +1061,22 @@ theorem benefit79_ge_proRata (rule : Nat → Nat) (hm : ∀ a b, a ≤ b → rul
 
 /-- Readings of "shall be suspended" in Art. 79(3). -/
 inductive Suspension79 where
-  /-- The right is suspended in full (the model's reading, the wording of the text). -/
+  /-- The right is suspended in full (the wording taken alone). -/
   | full
-  /-- The right is suspended up to the amount of the benefits due by virtue of the activity. -/
+  /-- The right is suspended only up to the amount actually paid by virtue of the activity (the
+      model's reading: Case 115/77 Laumann; Case 100/78 Rossi, point 2). -/
   | upToOverlap
   deriving DecidableEq, Repr
 
 /-- Art. 79(3): what is paid under a right due under national legislation alone, or under
     Art. 79(2) and Arts. 77, 78 and 78a (`amount`), when the children become entitled to family
     benefits or family allowances under the legislation of a Member State by virtue of the
-    pursuit of a professional or trade activity (`activityRight`, with the amount
-    `activityAmount`): the right is suspended, and the persons concerned are treated as family
-    members of an employed or self-employed person. -/
+    pursuit of a professional or trade activity (`activityRight`: the right is actually acquired,
+    Case 100/78 Rossi, point 1; `activityAmount`: the amount actually paid under it): the right is
+    suspended, and the persons concerned are treated as family members of an employed or
+    self-employed person. The Court held that the suspension applies only in so far as the right
+    overlaps benefits of the same kind acquired by virtue of an activity (Case 115/77 Laumann) and
+    only to the extent of the amount actually paid (Rossi, point 2): `Suspension79.upToOverlap`. -/
 def chapter8Pays (s : Suspension79) (amount activityAmount : Nat) (activityRight : Bool) : Nat :=
   if !activityRight then amount
   else match s with
@@ -892,12 +1095,10 @@ def suspensionOverlap (d birth : Date) (children pensionState activityState : Me
     entitlements := [{ state := pensionState, basis := .pension, other := amount },
       { state := activityState, basis := .activity, other := activityAmount }] }
 
-/-- Art. 79(3) against Art. 68(2) of 883/2004, for family allowances (the increases of pensions in
-    respect of children may stay payable under Art. 10(1)(b)(ii) of 574/72, not modelled): where
-    the right of Chapter 8 is higher than the right based on an activity, the family receives less
-    under 1408/71 (the activity amount only) than under 883/2004 (the higher amount, with a
-    differential supplement). -/
-theorem art79_3_full_lt_art68 (d birth : Date) (hd : d < reformDate)
+/-- Art. 79(3) read alone as a suspension in full, a reading the Court rejected (Cases 115/77
+    Laumann and 100/78 Rossi): where the right of Chapter 8 is higher than the right based on an
+    activity, the family would receive less than under Art. 68(2) of 883/2004. -/
+theorem full_lt_art68 (d birth : Date) (hd : d < reformDate)
     (r p a : MemberState) (amount activityAmount : Nat) (h : activityAmount < amount) :
     activityAmount + chapter8Pays .full amount activityAmount true <
       received (suspensionOverlap d birth r p a amount activityAmount) := by
@@ -905,8 +1106,9 @@ theorem art79_3_full_lt_art68 (d birth : Date) (hd : d < reformDate)
   simp only [chapter8Pays, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   omega
 
-/-- Art. 79(3), reading of a suspension up to the overlapping amount: the family receives what
-    Art. 68(2) of 883/2004 gives. -/
+/-- Art. 79(3) as interpreted in Cases 115/77 Laumann and 100/78 Rossi (suspension up to the
+    amount actually paid by virtue of the activity): the family receives what Art. 68(2) of
+    883/2004 gives. -/
 theorem upToOverlap_eq_art68 (d birth : Date) (hd : d < reformDate)
     (r p a : MemberState) (amount activityAmount : Nat) :
     activityAmount + chapter8Pays .upToOverlap amount activityAmount true =

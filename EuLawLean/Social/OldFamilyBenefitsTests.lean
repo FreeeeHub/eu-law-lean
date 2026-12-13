@@ -136,9 +136,33 @@ def pensioner : Pensioner := { residence := .BE, pensions := [frPension, bePensi
 -- Art. 68(1)(b)(ii) of 883/2004: France, the State of residence of the children.
 def amounts : MemberState → Nat := fun s => if s = .BE then 120 else if s = .FR then 150 else 0
 #guard priority (pensioner.toOverlap period2009 born2003 .FR amounts) == some .FR
--- Under 1408/71 only Belgium pays (120); under 883/2004 France pays 150 and Belgium no supplement.
+-- Under 883/2004 France pays 150 and Belgium no supplement, whether or not the pensions rest on
+-- aggregation.
 #guard received (pensioner.toOverlap period2009 born2003 .FR amounts) == 150
 #guard paidBy (pensioner.toOverlap period2009 born2003 .FR amounts) (.category .other) .BE == 0
+-- Under 1408/71 Belgium pays 120. If the French pension is acquired under French legislation
+-- alone, France pays a supplement of 30 and the family also receives 150 (Case 733/79 Laterza,
+-- Case 1/88 Baldi, point 3), but the supplement comes from France, not Belgium.
+#guard supplements 120 [{ state := .FR, amount := 150, solelyNational := true }] == [(.FR, 30)]
+#guard received77 .BE .BE 120 [{ state := .FR, amount := 150, solelyNational := true }] == 150
+-- If the French pension rests on aggregation, no supplement: the family receives 120
+-- (Case C-59/95 Bastos Moriana), less than the 150 of 883/2004.
+#guard received77 .BE .BE 120 [{ state := .FR, amount := 150, solelyNational := false }] == 120
+-- French benefits lower than Belgian ones: no supplement.
+#guard received77 .BE .BE 120 [{ state := .FR, amount := 100, solelyNational := true }] == 120
+-- Two other States with national rights, 150 and 180: supplements of 30 and 30, the family
+-- receives the highest amount, 180.
+def frNational : OtherRight := { state := .FR, amount := 150, solelyNational := true }
+def luNational : OtherRight := { state := .LU, amount := 180, solelyNational := true }
+#guard supplements 120 [frNational, luNational] == [(.FR, 30), (.LU, 30)]
+-- Case 1/88 Baldi: Italian invalidity pension only (Art. 77(2)(a)), residing in Italy with lower
+-- Italian allowances (illustrative 60); Belgian benefits of 140 for invalidity pensioners, the
+-- Belgian right acquired under Belgian legislation alone: Belgium pays the difference, 80.
+def itPension : PastLegislation := { state := .IT, months := 120, rightAcquired := true }
+#guard art77 { residence := .IT, pensions := [itPension] } == some .IT
+#guard received77 .IT .IT 60 [{ state := .BE, amount := 140, solelyNational := true }] == 140
+-- The State designated is not that of residence (point (b)(ii)): no supplement is computed.
+#guard received77 .ES .BE 120 [{ state := .FR, amount := 150, solelyNational := true }] == 120
 -- The pensioner moves to Spain: no Spanish pension, so the longest period, Belgium.
 #guard art77 { pensioner with residence := .ES } == some .BE
 -- No right in Belgium: the next in decreasing order of the periods, France.
@@ -147,6 +171,15 @@ def noRightBE : PastLegislation := { bePension with rightAcquired := false }
 -- No right anywhere: no State is designated.
 #guard art77 { residence := .ES, pensions := [{ frPension with rightAcquired := false },
   { bePension with rightAcquired := false }] } == none
+-- Case C-471/99 Martínez Domínguez: the pensioner resides in Belgium, the Belgian conditions
+-- are not met (for example an age-limit); France, with the right resting on aggregation, is not
+-- designated under point (b)(ii); the wording alone would designate it.
+def frAggregated : PastLegislation := frPension
+#guard art77 { residence := .BE, pensions := [frAggregated, noRightBE] } == none
+#guard designateText .BE [frAggregated, noRightBE] == some .FR
+-- With the French pension acquired under French legislation alone, France is designated.
+def frNationalPension : PastLegislation := { frPension with solelyNational := true }
+#guard art77 { residence := .BE, pensions := [frNationalPension, noRightBE] } == some .FR
 -- A single pension, from France: French legislation, wherever the pensioner resides; under
 -- Art. 67 of 883/2004 too.
 #guard art77 { residence := .ES, pensions := [frPension] } == some .FR
@@ -175,6 +208,11 @@ def orphan : Orphan := { residence := .IT, legislations := [deLeg, itLeg] }
 -- The deceased was a pensioner whose children's benefits came under Belgian legislation: Belgian
 -- legislation remains applicable to the orphans (Art. 78(2), last subparagraph).
 #guard art78 { orphan with art77State := some .BE } == some .BE
+-- Case 1/88 Baldi, point 1: the deceased mother was never a worker; Art. 78(2) does not apply.
+#guard art78 { orphan with deceasedWorker := false } == none
+-- Case 807/79 Gravina: Italian orphans' benefits 50, German ones 90 under German legislation
+-- alone: Germany pays the difference, 40.
+#guard received77 .IT .IT 50 [{ state := .DE, amount := 90, solelyNational := true }] == 90
 
 /-! ## Which chapter governs a benefit (Arts. 44(3), 77(1), 78a and 79a) -/
 
@@ -208,12 +246,15 @@ def claim : PensionClaim :=
 
 /-! ## Art. 79(3): the children become entitled by virtue of an activity -/
 
--- Family allowances: Chapter 8 right 300 (Belgium), activity right 200 (Germany): the Chapter 8
--- right is suspended, the family receives 200; under Art. 68(2) of 883/2004 it receives 300.
-#guard chapter8Pays .full 300 200 true == 0
-#guard received (suspensionOverlap period2009 born2003 .DE .BE .DE 300 200) == 300
+-- Chapter 8 right 300 (Belgium), 200 actually paid by virtue of the activity (Germany): under
+-- Cases 115/77 Laumann and 100/78 Rossi the Belgian right is suspended up to 200, Belgium pays
+-- 100 and the family receives 300, as under Art. 68(2) of 883/2004.
 #guard chapter8Pays .upToOverlap 300 200 true == 100
-#guard chapter8Pays .full 300 200 false == 300
+#guard received (suspensionOverlap period2009 born2003 .DE .BE .DE 300 200) == 300
+-- The wording read alone would suspend the Belgian right in full: the family would receive 200.
+#guard chapter8Pays .full 300 200 true == 0
+-- Case 100/78 Rossi, point 1: the other parent has not actually become entitled; no suspension.
+#guard chapter8Pays .upToOverlap 300 200 false == 300
 
 /-! ## Which Regulation governs -/
 

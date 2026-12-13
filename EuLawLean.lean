@@ -100,6 +100,12 @@ import EuLawLean.MDR.PostMarket
 import EuLawLean.MDR.Vigilance
 import EuLawLean.Migration.AdvancePassengerInfo
 import EuLawLean.Migration.AdvancePassengerInfoTests
+import EuLawLean.Migration.EntryExitProgressive
+import EuLawLean.Migration.EntryExitProgressiveTests
+import EuLawLean.Migration.TravelDocumentReturn
+import EuLawLean.Migration.TravelDocumentReturnTests
+import EuLawLean.Migration.ImmigrationLiaisonOfficers
+import EuLawLean.Migration.ImmigrationLiaisonOfficersTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure
@@ -1479,6 +1485,8 @@ import EuLawLean.Social.FamilyBenefits
 import EuLawLean.Social.FamilyBenefitsTests
 import EuLawLean.Social.OldFamilyBenefits
 import EuLawLean.Social.OldFamilyBenefitsTests
+import EuLawLean.Social.OldFinalProvisions
+import EuLawLean.Social.OldFinalProvisionsTests
 import EuLawLean.Social.OccupationalSafety
 import EuLawLean.Social.OccupationalSafetyTests
 import EuLawLean.Social.PPEUse
@@ -1995,3 +2003,7 @@ import EuLawLean.CriminalProcedure.LawEnforcementInfoExchange
 import EuLawLean.CriminalProcedure.LawEnforcementInfoExchangeTests
 import EuLawLean.Programmes.EDIRPA
 import EuLawLean.Programmes.EDIRPATests
+import EuLawLean.CriminalProcedure.TransferOfProceedings
+import EuLawLean.CriminalProcedure.TransferOfProceedingsTests
+import EuLawLean.CriminalProcedure.AssetRecovery
+import EuLawLean.CriminalProcedure.AssetRecoveryTests

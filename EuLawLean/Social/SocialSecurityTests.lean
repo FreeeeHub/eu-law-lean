@@ -178,6 +178,15 @@ def recruited : Posting := { posted with recruitedForPosting := true, priorMonth
 #guard applicableLegislation { postedWorker with posting := some recruited } == .PL
 #guard applicableLegislation { postedWorker with date := in2029, posting := some recruited }
   == .DE
+-- Art. 87b(4), third subparagraph: the same worker sent on 1 September 2028 stays under the old
+-- Art. 12 in 2029, so Polish legislation still applies; sent on 2 November 2028, the new one.
+#guard applicableLegislation { postedWorker with
+    date := in2029, posting := some { recruited with sentOn := some ⟨2028, 9, 1⟩ } } == .PL
+#guard applicableLegislation { postedWorker with
+    date := in2029, posting := some { recruited with sentOn := some ⟨2028, 11, 2⟩ } } == .DE
+-- A replacement sent on 1 September 2028 does not benefit from the new Art. 12(3) in 2029.
+#guard applicableLegislation { postedWorker with
+    date := in2029, posting := some { replacement with sentOn := some ⟨2028, 9, 1⟩ } } == .DE
 
 -- New Art. 14(1a) of 987/2009: after a 20-month posting, a new 6-month posting to Germany
 -- needs a two-month interruption.

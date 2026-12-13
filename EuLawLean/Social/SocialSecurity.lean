@@ -32,7 +32,8 @@ Sources, retrieved from CELLAR on 10 December 2026:
     2 November 2031, which Luxembourg may prolong until 2 November 2033.
   So on 10 December 2026 the posting and frontier-worker unemployment rules still in application
   are those resulting from Regulation (EU) No 465/2012; the model computes both versions and
-  selects one from the date of the situation for applicable legislation, and from the date of
+  selects one from the date of the situation for applicable legislation, except Art. 12, from
+  the date on which the person was sent (Art. 87b(4), third subparagraph), and from the date of
   the claim for unemployment benefits (Art. 87b(6)).
 
 ## Telework
@@ -75,6 +76,8 @@ Assumptions (also stated at each definition):
   is subject to the administration's State (Art. 11(3)(b), Art. 13(4)).
 * A posting that does not qualify under Art. 12 leaves the person subject to the host State
   (Art. 11(3)(a)): the person is assumed to work only there during the posting.
+* Art. 87b(4), third subparagraph, keeps the old Art. 12 for persons sent before 2 November
+  2028; the old Art. 14(1) to (3) of 987/2009, which implement it, are assumed to follow it.
 * The old Art. 14(1) of 987/2009 ("immediately before the start of his employment, ... already
   subject to the legislation") is read with the Practical Guide on applicable legislation as at
   least one month; the new text says three months.
@@ -176,6 +179,10 @@ structure Posting where
       run of postings, and the interruption since the end of that run, in months. -/
   previousRunMonths : Nat := 0
   gapMonths : Nat := 0
+  /-- Art. 87b(4), third subparagraph: the date on which the employed person was sent, or the
+      self-employed person went to pursue the activity, in the host State. It selects the version
+      of Art. 12 (`postingVersion`); `none` stands for the date of the situation. -/
+  sentOn : Option Date := none
   deriving DecidableEq, Repr
 
 /-- A person's situation at a given date. -/
@@ -301,6 +308,15 @@ def postingQualifies : Version → Posting → Bool
   | .current => postingQualifiesCurrent
   | .reformed => postingQualifiesReformed
 
+/-- Art. 87b(4), third subparagraph, and Art. 91, third paragraph, point (2)(e): the version of
+    Art. 12 for a posting assessed on `d`, selected by the date on which the person was sent
+    (`sentOn`, by default `d`): "Article 12, in the version in force before 1 November 2026, shall
+    continue to apply to employed persons who are sent to, or self-employed persons who pursue a
+    similar activity in, another Member State before 2 November 2028". Assumption: Art. 14(1) to
+    (3) of 987/2009, which implement Art. 12, follow the same version (987/2009 has no
+    transitional rule of its own for them). -/
+def postingVersion (d : Date) (p : Posting) : Version := versionOn (p.sentOn.getD d)
+
 /-- The State of the employer's seat if all employments share it. -/
 def commonSeat : List Employment → Option MemberState
   | [] => none
@@ -347,7 +363,8 @@ def applicableLegislation (s : Situation) : MemberState :=
   | .reformed, some u => u                               -- Art. 13(4a), from 2028
   | _, _ =>
   match s.posting with
-  | some p => if postingQualifies (versionOn s.date) p then p.sending else p.host  -- Art. 12
+  | some p =>                                            -- Art. 12, Art. 87b(4)
+    if postingQualifies (postingVersion s.date p) p then p.sending else p.host
   | none =>
   match teleworkAgreement s with
   | some seat => seat                                    -- Art. 16(1), Framework Agreement
@@ -371,12 +388,18 @@ theorem legislation_exists (s : Situation) : ∃ m, SubjectTo s m := ⟨_, rfl�
 theorem posting_keeps_sending (s : Situation) (p : Posting)
     (h16 : s.art16Agreement = none) (hc : s.civilServant = none) (hm : s.militaryService = none)
     (hu : s.unemploymentBenefitFrom = none) (hp : s.posting = some p)
-    (hq : postingQualifies (versionOn s.date) p = true) :
+    (hq : postingQualifies (postingVersion s.date p) p = true) :
     applicableLegislation s = p.sending := by
   unfold applicableLegislation
   rw [h16, hc, hm, hu, hp]
-  generalize versionOn s.date = v at hq ⊢
-  cases v <;> simp_all
+  cases hv : versionOn s.date <;> simp_all
+
+/-- Art. 87b(4), third subparagraph: a person sent before 2 November 2028 stays under the old
+    Art. 12 on every later date. -/
+theorem posting_sent_before_reform (d s : Date) (p : Posting) (hs : p.sentOn = some s)
+    (h : ¬ reformDate ≤ s) :
+    postingQualifies (postingVersion d p) p = postingQualifiesCurrent p := by
+  simp [postingVersion, versionOn, hs, h, postingQualifies]
 
 /-- Art. 12(1) and (2): an anticipated duration over 24 months never qualifies, in either
     version. -/

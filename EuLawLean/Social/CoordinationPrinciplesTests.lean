@@ -369,15 +369,18 @@ def t87_8 : Transition := transition87_8 [] may2010 .BE .LU none none
 #guard (transition87b .FR .BE none (some ⟨2028, 12, 1⟩)).legislationOn reformDate == .BE
 
 -- A posting from France to Germany that began on 1 September 2028, of an employee recruited for
--- it after two months under French legislation. On 1 March 2029 `applicableLegislation` applies
--- the new Art. 12 (three months required) and gives Germany; Art. 87b(4), third subparagraph,
--- keeps the old Art. 12 (one month, as read in `SocialSecurity`) and France.
+-- it after two months under French legislation. Art. 87b(4), third subparagraph, keeps the old
+-- Art. 12 (one month, as read in `SocialSecurity`) and France on 1 March 2029; without the date
+-- of sending, `applicableLegislation` takes the date of the situation, so the new Art. 12 (three
+-- months required) and Germany.
 def recruitedPosting : Posting :=
   { sending := .FR, host := .DE, anticipatedMonths := 12, recruitedForPosting := true,
     priorMonths := 2 }
 def postedIn2029 : Situation :=
   { date := in2029, residence := .FR, posting := some recruitedPosting }
 #guard applicableLegislation postedIn2029 == .DE
+#guard applicableLegislation
+  { postedIn2029 with posting := some { recruitedPosting with sentOn := some ⟨2028, 9, 1⟩ } } == .FR
 #guard postingKeepsSending ⟨2028, 9, 1⟩ recruitedPosting
 #guard !postingKeepsSending ⟨2028, 11, 2⟩ recruitedPosting
 

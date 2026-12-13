@@ -267,6 +267,8 @@ import EuLawLean.Consumer.TextileLabelling
 import EuLawLean.Consumer.TextileLabellingTests
 import EuLawLean.Social.SocialSecurity
 import EuLawLean.Social.SocialSecurityTests
+import EuLawLean.Social.OldApplicableLegislation
+import EuLawLean.Social.OldApplicableLegislationTests
 import EuLawLean.Social.PensionProcedure
 import EuLawLean.Social.PensionProcedureTests
 import EuLawLean.Social.PeriodConversion
@@ -410,6 +412,8 @@ import EuLawLean.Social.WorkersFreeMovement
 import EuLawLean.Social.WorkersFreeMovementTests
 import EuLawLean.Social.CoordinationPrinciples
 import EuLawLean.Social.CoordinationPrinciplesTests
+import EuLawLean.Social.OldCoordinationPrinciples
+import EuLawLean.Social.OldCoordinationPrinciplesTests
 import EuLawLean.Social.CoordinationCooperation
 import EuLawLean.Social.CoordinationCooperationTests
 import EuLawLean.Social.CoordinationDefinitions
@@ -596,6 +600,8 @@ import EuLawLean.Social.SelfEmployedExtension
 import EuLawLean.Social.SelfEmployedExtensionTests
 import EuLawLean.Social.SicknessBenefits
 import EuLawLean.Social.SicknessBenefitsTests
+import EuLawLean.Social.OldSicknessBenefits
+import EuLawLean.Social.OldSicknessBenefitsTests
 import EuLawLean.Social.PostingOfWorkers
 import EuLawLean.Social.PostingOfWorkersTests
 import EuLawLean.Social.ItalianReimbursements

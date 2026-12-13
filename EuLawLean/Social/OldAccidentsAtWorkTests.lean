@@ -47,14 +47,22 @@ def surgery : OldCase := { frontier with place := .BE, purpose := .treatment }
 #guard (oldBenefitsInKind { surgery with authorisedTreatment := true }).map (·.basis) ==
   some .art55c
 
--- A Portuguese worker living in Luxembourg, injured there, goes back to Portugal while receiving
--- benefits: he needs the authorisation of Art. 55(1)(b); with it, the Portuguese institution
--- provides the benefits, with the duration of Luxembourg legislation.
+-- A Portuguese worker living in Luxembourg, injured there, transfers his residence to Portugal
+-- while receiving benefits: he needs the authorisation of Art. 55(1)(b); with it, the Portuguese
+-- institution provides the benefits, with the duration of Luxembourg legislation.
 def goingHome : OldCase :=
   { competent := .LU, residence := .PT, place := .PT, movedAfterEntitlement := true }
 #guard (oldBenefitsInKind goingHome).isNone
 #guard (oldBenefitsInKind { goingHome with authorisedMove := true }).map
   (fun p => (p.basis, p.durationLegislation)) == some (.art55b, some .LU)
+
+-- The return limb: the Portuguese worker who kept his residence in Portugal, injured and treated
+-- in Luxembourg (Art. 54(1)), goes home during his benefits. Art. 55(1)(b) applies, so he needs
+-- the authorisation although his residence never changed; under Art. 36(2) of 883/2004 he does
+-- not (see below).
+def returning : OldCase := { weekly with place := .PT, movedAfterEntitlement := true }
+#guard (oldBenefitsInKind returning).isNone
+#guard (oldBenefitsInKind { returning with authorisedMove := true }).map (·.basis) == some .art55b
 
 -- Assume (as an input) no insurance against accidents at work in the State of residence: the
 -- sickness institution there provides the benefits (Art. 61(1)).
@@ -69,6 +77,8 @@ def goingHome : OldCase :=
 -- The Portuguese worker going home without authorisation: no right under 1408/71 in 2009, a
 -- right under 883/2004 in 2011 (Art. 17 with Art. 36(2)), between Member States.
 #guard (benefitsInKindOn .union ⟨2009, 6, 1⟩ goingHome).isNone
+#guard (benefitsInKindOn .union ⟨2009, 6, 1⟩ returning).isNone
+#guard (benefitsInKindOn .union ⟨2010, 5, 1⟩ returning).isSome
 #guard benefitsInKindOn .union ⟨2011, 6, 1⟩ goingHome ==
   some (.PT, .accidentsAtWork, .PT, .LU)
 -- The same with Switzerland competent: 1408/71 until 31 March 2012, 883/2004 from 1 April 2012.
@@ -203,9 +213,10 @@ def frontierProvision : OldProvision :=
 -- States agreed another method or a waiver (Art. 63).
 #guard art63Reimbursement true frontierProvision 2500 .none == 2500
 #guard art63Reimbursement true frontierProvision 2500 .waiver == 0
--- A foreign accident before is counted (Art. 61(5)); one after, compensated in the other State,
--- is not (Art. 61(6)).
-#guard art61EarlierCounted true
+-- A foreign accident before is counted (Art. 61(5)), which national law alone would not do; one
+-- after, compensated in the other State, is not (Art. 61(6)).
+#guard art61EarlierCounted true true
+#guard !nationalEarlierCounted true true
 #guard !art61LaterCounted true false true
 #guard art61LaterCounted true false false
 -- Several schemes: a miner claiming from the miners' institution gets the miners' scheme, others

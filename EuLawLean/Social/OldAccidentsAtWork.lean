@@ -14,10 +14,11 @@ Version used: the last consolidated text, `01971R1408-20080707`, retrieved from 
 12 December 2026 (`01971R1408-20100501` only records the repeal). The text of both Chapters is
 the one of Regulation (EC) No 118/97 (the base `B` of the consolidation), with Arts. 63a and 66a
 inserted by Regulation (EC) No 307/1999 (`M4`). The French text of the same consolidation was
-compared article by article. Two slips of the English text: Art. 55(1)(ii) says "place of say",
-read "place of stay" (French: "lieu de séjour"); Art. 61(6)(2) says "account having been taken of
-the provisions of paragraph 5", the French text "nonobstant les dispositions du paragraphe 5";
-both mean that condition (2) is judged with paragraph 5 applied, so it is an input either way.
+compared article by article. Art. 55(1)(ii) of the English text says "place of say", a slip for
+"place of stay" (French: "lieu de séjour"). The language versions of Art. 61(6)(2) differ: the
+English text says "account having been taken of the provisions of paragraph 5", the French text
+"nonobstant les dispositions du paragraphe 5"; both are read as meaning that condition (2) is
+judged with paragraph 5 applied, and the condition is an input.
 
 When Regulation 1408/71 still governs a relation (between Member States until 30 April 2010,
 Switzerland until 31 March 2012, third-country nationals and other agreements) is decided by
@@ -57,11 +58,14 @@ Switzerland until 31 March 2012, third-country nationals and other agreements) i
 
 ## Comparison with Arts. 36 to 43 of Regulation 883/2004
 
-Same result, proved: benefits in kind in every case except a move of residence after the
-contingency (`cores_agree`), cash benefits, Art. 38 for the designation of a single legislation,
-average earnings, transport, Art. 39 for points (a), (b) and (d) of Art. 60(1)
-(`art60_b_eq_art39`), Art. 40(3) for later accidents (`art61_6_eq_art40_3`), reimbursement
-(`art63_eq_art41`), death grants for persons other than pensioners (`art65_eq_art42`).
+Same result, proved: for benefits in kind, under the literal reading of Art. 36(2) of 883/2004,
+who provides them, under which legislation and at whose expense, in every case except a return or
+transfer of residence after entitlement without authorisation (`cores_agree`; the duration rule
+of Art. 55(1)(i) is a separate difference, below); cash benefits; Art. 38 for the designation of
+a single legislation; average earnings; transport; Art. 39 for points (a), (b) and (d) of
+Art. 60(1) (`art60_b_eq_art39`); Art. 40(3) for later accidents (`art61_6_eq_art40_3`);
+reimbursement (`art63_eq_art41`); death grants for persons other than pensioners
+(`art65_eq_art42`).
 
 Differences, proved or shown by counterexample:
 * Art. 55(1)(b): a person who returns to or transfers his residence to another Member State after
@@ -113,10 +117,12 @@ Operative parts read on CELLAR on 13 December 2026:
 
 ## Assumptions (also stated at each definition)
 
-* Arts. 52 and 55(1)(b): Art. 52 governs a person who resides outside the competent State when the
-  accident occurs or the disease is contracted; a person who returns to or transfers his
-  residence to another Member State after becoming entitled to benefits chargeable to the
-  competent institution falls under Art. 55(1)(b), the special rule, and needs the authorisation.
+* Arts. 52 and 55(1)(b): Art. 52 governs a person who resides outside the competent State and
+  receives the benefits there; Art. 55(1)(b) is applied as the special rule to a person who,
+  after becoming entitled to benefits chargeable to the competent institution (typically while
+  in the competent State), returns to the Member State where he resides or transfers his
+  residence to another Member State. Such a person needs the authorisation, even when his
+  residence never changed (the return limb), although Art. 52 read alone would also cover him.
 * Art. 55(2), second subparagraph: "cannot be given" means not at all, without the time element of
   Art. 22(2) or of Art. 36(2a) of 883/2004 (`Availability`).
 * Art. 57(1): "the last of those States whose conditions are satisfied" is read in the order of the
@@ -224,8 +230,9 @@ structure OldCase where
   purpose : OldPurpose := .stay
   /-- Art. 1(b): the person is a frontier worker. -/
   frontierWorker : Bool := false
-  /-- Art. 55(1)(b): the person returned to or transferred his residence to `residence` after
-      becoming entitled to benefits chargeable to the competent institution. -/
+  /-- Art. 55(1)(b): after becoming entitled to benefits chargeable to the competent
+      institution, the person returned to `residence`, where he resided, or transferred his
+      residence there. -/
   movedAfterEntitlement : Bool := false
   /-- Art. 55(1)(b): the competent institution authorised that return or transfer. -/
   authorisedMove : Bool := false
@@ -891,11 +898,27 @@ theorem art61_deemed (s u : Bool) (b : OldBasis) (h : b.onBehalf = true) :
     art61CostFree s u b = true ∧ art61Requested s u b = true := by
   simp [art61CostFree, art61Requested, h]
 
+/-- Without the Regulation: a legislation that takes earlier accidents at work or occupational
+    diseases into consideration counts only those under its own legislation (`foreign`: the
+    earlier accident occurred or was confirmed under the legislation of another Member State). -/
+def nationalEarlierCounted (nationalCountsEarlier foreign : Bool) : Bool :=
+  nationalCountsEarlier && !foreign
+
 /-- Art. 61(5): where a legislation takes into consideration accidents at work or occupational
     diseases which occurred or were confirmed previously, it also takes into consideration those
-    which occurred or were confirmed previously under the legislation of another Member State,
-    without further condition. -/
-def art61EarlierCounted (nationalCountsEarlier : Bool) : Bool := nationalCountsEarlier
+    which occurred or were confirmed previously under the legislation of another Member State, as
+    if they had occurred under its own, without further condition. -/
+def art61EarlierCounted (nationalCountsEarlier _foreign : Bool) : Bool := nationalCountsEarlier
+
+/-- Art. 61(5) only adds: every earlier accident counted without the Regulation is counted with
+    it, and a foreign one is counted where only a domestic one would have been. -/
+theorem art61_5_adds (n f : Bool) (h : nationalEarlierCounted n f = true) :
+    art61EarlierCounted n f = true := by
+  cases n <;> simp_all [nationalEarlierCounted, art61EarlierCounted]
+
+theorem art61_5_foreign :
+    nationalEarlierCounted true true = false ∧ art61EarlierCounted true true = true := by
+  decide
 
 /-- Art. 61(6): the same for accidents or diseases which occurred or were confirmed subsequently,
     only where (1) no compensation is due for the earlier one under the legislation concerned and
@@ -914,7 +937,7 @@ theorem art61_6_eq_art40_3 (a b : Bool) :
 /-- An earlier foreign accident is always counted (Art. 61(5)); a later one not if compensation is
     due for it in the other State (Art. 61(6)(2)). -/
 theorem earlier_later_differ :
-    art61EarlierCounted true = true ∧ art61LaterCounted true false true = false := by
+    art61EarlierCounted true true = true ∧ art61LaterCounted true false true = false := by
   decide
 
 /-! ## Several schemes and maximum period (Art. 62) -/

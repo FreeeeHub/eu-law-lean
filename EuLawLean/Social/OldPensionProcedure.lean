@@ -64,19 +64,19 @@ as in point (a)(vi).
     Scaletta).
 
 Differences from Regulation 987/2009 proved below or shown in the tests: the conversion table is
-that of the person's working week, not of the scheme, and weeks and months are converted through
-the person's own days, not the six-day scheme (`five_day_weeks_months_differ`,
+that of the person's working week, not of the scheme, and weeks and months are converted through the
+person's own days, not the six-day scheme (`five_day_weeks_months_differ`,
 `seven_day_weeks_months_differ`; equal for the six-day week, `six_day_weeks_months_agree`); a full
 year does not stay a full year (`full_year_not_kept`); hours are converted; both coinciding
 compulsory periods count under double affiliation (`double_affiliation_differs`); a claimant
 residing in a Member State whose legislation applied to him submits the claim there and has no
-choice of the last State (`no_choice_of_last_state`); the date of the claim has no derogation for undisclosed
-periods (`no_late_disclosure_derogation`); a single institution pays provisionally, and the
-payment is not open to appeal (`at_most_one_provisional_payer`); the degree of invalidity is
+choice of the last State (`no_choice_of_last_state`); the date of the claim has no derogation for
+undisclosed periods (`no_late_disclosure_derogation`); a single institution pays provisionally, and
+the payment is not open to appeal (`at_most_one_provisional_payer`); the degree of invalidity is
 decided by the investigating institution without the condition of Annex VII
 (`degree_without_annex`); the summarized statement is in the claimant's own language as of right;
-the insurance history is due one year before pensionable age, where 987/2009 gives no figure.
-Where the rules are the same, the module reuses the functions of `PensionProcedure` and proves the
+the insurance history is due one year before pensionable age, where 987/2009 gives no figure. Where
+the rules are the same, the module reuses the functions of `PensionProcedure` and proves the
 equality. For fractions of units other than months, 574/72 sets no rule where Art. 13(1)(e) of
 987/2009 always rounds up (`rounding_matters` shows what the choice changes).
 

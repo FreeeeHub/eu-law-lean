@@ -1455,6 +1455,8 @@ import EuLawLean.Finance.EuVECA
 import EuLawLean.Finance.EuVECATests
 import EuLawLean.Finance.IORP
 import EuLawLean.Finance.IORPTests
+import EuLawLean.Finance.IORPPrudentialReporting
+import EuLawLean.Finance.IORPPrudentialReportingTests
 import EuLawLean.Finance.GreenBonds
 import EuLawLean.Finance.GreenBondsTests
 import EuLawLean.Finance.InsuranceDistribution

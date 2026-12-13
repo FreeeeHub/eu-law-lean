@@ -359,6 +359,8 @@ import EuLawLean.Institutions.TranslationCentreTests
 import EuLawLean.Institutions.PowerIndices
 import EuLawLean.Institutions.StaffRegulations
 import EuLawLean.Institutions.StaffRegulationsTests
+import EuLawLean.Institutions.StaffPensions
+import EuLawLean.Institutions.StaffPensionsTests
 import EuLawLean.Institutions.StaffTax
 import EuLawLean.Institutions.StaffTaxTests
 import EuLawLean.Institutions.Tests

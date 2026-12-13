@@ -479,6 +479,8 @@ import EuLawLean.Environment.WEEETests
 import EuLawLean.Environment.Waste
 import EuLawLean.Environment.WasteTests
 import EuLawLean.Environment.WasteShipments
+import EuLawLean.Environment.WasteShipments2006
+import EuLawLean.Environment.WasteShipments2006Tests
 import EuLawLean.Environment.WasteShipmentsTests
 import EuLawLean.Environment.WaterFramework
 import EuLawLean.Environment.WaterFrameworkTests

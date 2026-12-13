@@ -238,6 +238,14 @@
       "effective": "1983-01-01",
       "reason": "spent: it settles only the claims by and on the abolished INAM for sickness and maternity benefits in kind provided up to 31 December 1980 (Art. 1); Art. 6(2): no request for reimbursement 'may be submitted after 30 April 1982'; Art. 5(3) third indent: the reimbursements due are made 'on 31 December 1982, the balance outstanding'; Annex II, point 1(d): German claims calculated by 30 September 1982 and settled by 31 December 1982; no repealing act and no consolidated version; CELLAR still flags it in force with end of validity 9999-12-31",
       "source": "http://publications.europa.eu/resource/celex/31982R0620"
+    },
+    {
+      "celex": "32006R1013",
+      "inForce": false,
+      "repealedBy": "32024R1157",
+      "effective": "2024-05-20",
+      "reason": "repealed by Art. 85(1) of Regulation (EU) 2024/1157 with effect from 20 May 2024; it continued to apply until 21 May 2026 (Art. 85(2)), its Art. 37 until 21 May 2027, and notifications acknowledged before 21 May 2026 stay under it (Art. 85(3)); CELLAR still flags it in force",
+      "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1157"
     }
   ]
 }

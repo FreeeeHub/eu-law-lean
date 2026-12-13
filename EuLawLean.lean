@@ -1903,3 +1903,7 @@ import EuLawLean.Social.CouncilEquality
 import EuLawLean.Social.CouncilEqualityTests
 import EuLawLean.Citizenship.DisabilityCards
 import EuLawLean.Citizenship.DisabilityCardsTests
+import EuLawLean.Transport.LicenceValidity
+import EuLawLean.Transport.LicenceValidityTests
+import EuLawLean.Transport.AccompaniedDriving
+import EuLawLean.Transport.AccompaniedDrivingTests

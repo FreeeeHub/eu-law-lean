@@ -1875,3 +1875,5 @@ import EuLawLean.Environment.WaterReuse
 import EuLawLean.Environment.WaterReuseTests
 import EuLawLean.Social.EGFIrregularities
 import EuLawLean.Social.EGFIrregularitiesTests
+import EuLawLean.InternalMarket.GoodsRecognition
+import EuLawLean.InternalMarket.GoodsRecognitionTests

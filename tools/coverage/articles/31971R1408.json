@@ -132,6 +132,19 @@
       "98"
     ],
     "covered": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "9a",
+      "10",
+      "10a",
+      "11",
+      "12",
       "44",
       "45",
       "46",
@@ -146,7 +159,9 @@
       "51a"
     ],
     "note": "Title III, Chapter 3 (pensions) only; act repealed by Art. 90 of Reg 883/2004, residual application modelled",
-    "partly": [],
+    "partly": [
+      "1"
+    ],
     "version": "01971R1408-20080707"
   }
 }

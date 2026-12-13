@@ -220,4 +220,287 @@ def reg1386Date : Date := ⟨2001, 9, 1⟩
     1 June 2004). -/
 def priorNoticeInForce (d : Date) : Bool := decide (d < reg631Date)
 
+/-! ## Certified statements and documents (Arts. 16, 17, 19a, 21, 22, 25 to 31) -/
+
+/-- The procedures of the Chapter that turn on a certified statement or document. -/
+inductive Formality where
+  /-- Art. 16: periods of insurance for the aggregation of Art. 18 of the Regulation. -/
+  | art16
+  /-- Art. 17: registration in the State of residence (Art. 19 of the Regulation). -/
+  | art17
+  /-- Art. 19a: members of the family staying in the competent State (Art. 21 of the
+      Regulation). -/
+  | art19a
+  /-- Art. 21: stay in another Member State (Art. 22(1)(a)(i) of the Regulation); Art. 23 for the
+      members of the family. -/
+  | art21
+  /-- Art. 22: return or transfer of residence (Art. 22(1)(b)(i)) and, by para. 3, treatment in
+      another Member State (Art. 22(1)(c)(i)); Art. 23 for the members of the family. -/
+  | art22
+  /-- Art. 25: members of the family counted for the cash benefits (Art. 23(3)). -/
+  | art25
+  /-- Art. 26(1): benefits in kind of an unemployed person seeking work (Art. 25(1)(a), (1a)). -/
+  | art26_1
+  /-- Art. 26(1a): cash benefits of that unemployed person (Art. 25(1)(b)). -/
+  | art26_1a
+  /-- Art. 27: members of the family of an unemployed person residing elsewhere (Art. 25(3)). -/
+  | art27
+  /-- Art. 28: pension claimants (Art. 26 of the Regulation). -/
+  | art28
+  /-- Art. 29: pensioners (Arts. 28 and 28a of the Regulation). -/
+  | art29
+  /-- Art. 30: members of the family of a pensioner residing in another Member State (Art. 29). -/
+  | art30
+  /-- Art. 31: pensioners and members of their families during a stay (Art. 31). -/
+  | art31
+  deriving DecidableEq, Repr
+
+/-- Who receives the statement or document. -/
+inductive Holder where
+  | institution (i : Institution)
+  /-- Since 1 June 2004 the stay document is presented directly to the care provider. -/
+  | careProvider
+  deriving DecidableEq, Repr
+
+/-- Arts. 16(1), 17(1), 19a(1), 21(1), 22(1), 25(1), 26(1) and (1a), 27, 28(1), 29(1), 30(1) and
+    31(1): the institution or provider to which the person presents the statement or document.
+    In Art. 19a the "institution at the place of stay" is in the competent State. -/
+def holder : Formality → Holder
+  | .art16 | .art25 => .institution .competent
+  | .art17 | .art22 | .art27 | .art28 | .art29 | .art30 => .institution .placeOfResidence
+  | .art19a | .art26_1a => .institution .placeOfStay
+  | .art21 | .art26_1 | .art31 => .careProvider
+
+/-- The institutions that issue statements. -/
+inductive Issuer where
+  | competent
+  /-- The institution of the place of residence of the person concerned (for members of the
+      family, of their own residence). -/
+  | residence
+  /-- Art. 16(2): the institution or institutions of the Member State to whose legislation the
+      person was last subject. -/
+  | lastLegislation
+  /-- Art. 28(1): the institution of the other Member State responsible for benefits in kind. -/
+  | otherStateInKind
+  /-- Arts. 29(2) and 30(1): an institution responsible for paying the pension or, where
+      appropriate, the institution empowered to determine entitlement to benefits in kind. -/
+  | pensionInstitution
+  deriving DecidableEq, Repr
+
+/-- The issuer of each statement or document. Art. 19a(1): the institution of the place of
+    residence of the members of the family; Art. 25(2): that of the members of the family; Art. 31(1):
+    that of the pensioner (of the members of the family if they reside elsewhere, para. 3); Art. 27
+    applies Art. 17 by analogy. For Arts. 21 and 22 applied to separate families by Art. 23,
+    second paragraph, see `familyIssuer`. -/
+def issuer : Formality → Issuer
+  | .art16 => .lastLegislation
+  | .art17 | .art21 | .art22 | .art26_1 | .art26_1a | .art27 => .competent
+  | .art19a | .art25 | .art31 => .residence
+  | .art28 => .otherStateInKind
+  | .art29 | .art30 => .pensionInstitution
+
+/-- What the text provides when the person does not present the statement or document. -/
+inductive Fallback where
+  /-- The institution that should receive it obtains it from the issuer. -/
+  | receiverObtains
+  /-- The person contacts the institution of the place of stay, which requests a certified
+      statement from the issuer. -/
+  | stayInstitutionRequests
+  /-- The text provides nothing. -/
+  | silent
+  deriving DecidableEq, Repr
+
+/-- The fallback of each procedure:
+    * the receiving institution obtains the statement: Arts. 16(2), 17(1), 19a(1) ("shall contact
+      the institution of the place of residence"), 26(1a), 27 (Art. 17 by analogy), 29(2) and
+      30(1);
+    * the institution of stay requests it: Arts. 21(1), 26(1) and 31(1);
+    * silent: Art. 22(1) (which only allows the statement to be issued after departure for force
+      majeure, `lateIssueAllowed`), Art. 25 (which allows civil status documents instead, para. 3)
+      and Art. 28. -/
+def fallback : Formality → Fallback
+  | .art16 | .art17 | .art19a | .art26_1a | .art27 | .art29 | .art30 => .receiverObtains
+  | .art21 | .art26_1 | .art31 => .stayInstitutionRequests
+  | .art22 | .art25 | .art28 => .silent
+
+/-- The institution that obtains the missing statement; `none` where the text is silent. -/
+def requester (f : Formality) : Option Institution :=
+  match fallback f, holder f with
+  | .receiverObtains, .institution i => some i
+  | .receiverObtains, .careProvider => none
+  | .stayInstitutionRequests, _ => some .placeOfStay
+  | .silent, _ => none
+
+/-- Art. 22(1), last sentence: the statement may, at the request of the person, be issued after
+    departure if, for reasons of force majeure, it cannot be drawn up beforehand. -/
+def lateIssueAllowed (f : Formality) (forceMajeure : Bool) : Bool := f == .art22 && forceMajeure
+
+/-- The absence of the statement is remedied by an institution in every procedure except those
+    of Arts. 22, 25 and 28. -/
+theorem no_requester_iff (f : Formality) :
+    requester f = none ↔ f = .art22 ∨ f = .art25 ∨ f = .art28 := by
+  cases f <;> decide
+
+/-- Since 1 June 2004 the stay documents (Arts. 21, 26(1) and 31) go to the care provider, and the
+    institution of stay steps in only when the person cannot present them. -/
+theorem stay_documents_to_provider (f : Formality) (h : holder f = .careProvider) :
+    requester f = some .placeOfStay := by
+  cases f <;> simp_all [holder, requester, fallback]
+
+/-- Art. 24(1) and (3) of Regulation 987/2009: the document certifying the right of a pension
+    claimant (Art. 22 of Regulation 883/2004) in the State of residence is issued upon request of
+    the person or of the institution of the place of residence. -/
+def claimantRequester987 : Option Institution := some .placeOfResidence
+
+/-- Art. 28 of 574/72 provides no fallback for a pension claimant; Art. 24(1) and (3) of
+    Regulation 987/2009 let the institution of residence request the document. -/
+theorem claimant_fallback_differs : requester .art28 = none ∧ claimantRequester987 ≠ none := by
+  decide
+
+/-- Art. 23, second paragraph, with Art. 22(3), second subparagraph, of the Regulation: for the
+    members of the family residing in a Member State other than that of the insured person, the
+    institution of their residence is the competent institution for Arts. 21 and 22; it issues
+    their documents. Otherwise the competent institution issues them. This is the institution of
+    Art. 22(3)(b) of the Regulation (`OldSicknessBenefits.authorisingInstitution`). -/
+def familyIssuer (c : OldSicknessBenefits.Case) : MemberState :=
+  OldSicknessBenefits.authorisingInstitution c
+
+/-- Arts. 21 and 23: the issuer of the stay document is the institution on whose behalf the
+    benefits of Art. 22 of the Regulation are provided (the one that bears their cost). -/
+theorem familyIssuer_onBehalf (c : OldSicknessBenefits.Case) (p : OldSicknessBenefits.Provision)
+    (h : OldSicknessBenefits.art22 c = some p) : p.onBehalf = familyIssuer c := by
+  unfold OldSicknessBenefits.art22 at h
+  unfold familyIssuer OldSicknessBenefits.authorisingInstitution
+  split at h
+  · split at h
+    · rename_i hs
+      simp only [Option.some.injEq] at h
+      subst h
+      simp [hs]
+    · rename_i hs
+      simp only [Option.some.injEq] at h
+      subst h
+      simp [hs]
+  · simp at h
+
+/-! ## Validity of the statements (Arts. 17(2) and (3), 25(2), 26(2), 27, 29(2) and 30(1)) -/
+
+/-- Arts. 17(2), second sentence, and 30(1): statements issued by a German, French, Italian or
+    Portuguese institution are valid only for one year following their issue and must be
+    renewed every year. -/
+def annualRenewal (s : MemberState) : Bool := s == .DE || s == .FR || s == .IT || s == .PT
+
+/-- A certified statement of entitlement for registration in the State of residence (Arts. 17
+    and 30). -/
+structure Statement where
+  /-- The Member State of the issuing institution. -/
+  issuer : MemberState
+  issued : Date
+  /-- The date on which the institution of the place of residence receives notification of its
+      cancellation. -/
+  cancellationNotified : Option Date := none
+  /-- Art. 17(3): for a seasonal worker, the last day of the expected duration of the seasonal
+      work. -/
+  seasonEnd : Option Date := none
+  deriving DecidableEq, Repr
+
+/-- The last day of a validity of one year (or 12 months) from `issued`: Art. 3(1) and (2)(c) of
+    Regulation 1182/71, without Art. 3(4) (assumption: a validity is not a time limit for an act). -/
+def yearEnd (issued : Date) : Nat := Reg1182_71.Period.lastDay issued (.months 12)
+
+/-- The statement has not been cancelled by the date. -/
+def notCancelled (s : Statement) (d : Date) : Bool :=
+  match s.cancellationNotified with
+  | none => true
+  | some c => decide (d < c)
+
+/-- Arts. 17(2) and (3) and 30(1): the statement is valid from its issue until the institution of
+    residence is notified of its cancellation; for a seasonal worker, for the expected duration of
+    the seasonal work (assumption: para. 3 governs also for the four States of para. 2); otherwise,
+    if issued by a German, French, Italian or Portuguese institution, for one year. -/
+def statementValid (s : Statement) (d : Date) : Bool :=
+  decide (s.issued ≤ d) && notCancelled s d &&
+    match s.seasonEnd with
+    | some e => decide (d ≤ e)
+    | none => !annualRenewal s.issuer || decide (d.toDays ≤ yearEnd s.issued)
+
+/-- The same document under Art. 24 of Regulation 987/2009. -/
+def Statement.to987 (s : Statement) : SicknessProcedure.ResidenceDocument :=
+  { issued := s.issued, cancellationNotified := s.cancellationNotified }
+
+/-- Every statement valid under 574/72 is valid as a document under Art. 24(2) of 987/2009, which
+    knows neither the annual renewal nor the seasonal limit. -/
+theorem valid_implies_987 (s : Statement) (d : Date) (h : statementValid s d = true) :
+    SicknessProcedure.documentValid s.to987 d = true := by
+  unfold statementValid notCancelled at h
+  unfold SicknessProcedure.documentValid Statement.to987
+  cases hc : s.cancellationNotified <;> simp_all
+
+/-- Outside the four States of Art. 17(2) and seasonal work, the two Regulations agree. -/
+theorem valid_same_987 (s : Statement) (d : Date) (h1 : annualRenewal s.issuer = false)
+    (h2 : s.seasonEnd = none) :
+    statementValid s d = SicknessProcedure.documentValid s.to987 d := by
+  unfold statementValid notCancelled SicknessProcedure.documentValid Statement.to987
+  cases hc : s.cancellationNotified <;> simp [h1, h2]
+
+/-- Art. 25(2): the statement on the members of the family is valid for the 12 months following
+    its issue; a renewal is valid from the date of renewal. `dates` lists the issue and the
+    renewals. -/
+def familyStatementValid (dates : List Date) (d : Date) : Bool :=
+  dates.any fun r => decide (r ≤ d) && decide (d.toDays ≤ yearEnd r)
+
+/-- Art. 25(2): a renewal never shortens the validity. -/
+theorem renewal_keeps (dates : List Date) (r d : Date) (h : familyStatementValid dates d = true) :
+    familyStatementValid (r :: dates) d = true := by
+  simp only [familyStatementValid, List.any_cons] at h ⊢
+  rw [h, Bool.or_true]
+
+/-- Arts. 26(2), second subparagraph, and 27: the statement of an unemployed person is valid for
+    the period of Art. 69(1)(c) of the Regulation (`art69End`, an input), for as long as the
+    conditions are fulfilled. -/
+def unemployedStatementValid (issued art69End : Date) (conditionsFulfilled : Bool) (d : Date) :
+    Bool :=
+  conditionsFulfilled && decide (issued ≤ d) && decide (d ≤ art69End)
+
+/-- Art. 29(2): how a pensioner is registered with the institution of residence. -/
+inductive Registration where
+  /-- On the certified statement. -/
+  | onStatement
+  /-- Provisionally, in the light of the documentary evidence accepted, while waiting for the
+      statement; `statementIssued` says whether the institution responsible for the benefits in
+      kind has since issued it. -/
+  | provisional (statementIssued : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 29(2), last sentence: a provisional registration binds the institution responsible for
+    the payment of benefits in kind only if that institution has issued the statement. -/
+def bindsPayer : Registration → Bool
+  | .onStatement => true
+  | .provisional issued => issued
+
+/-- Art. 29(2): a provisional registration without the statement never binds the payer. -/
+theorem provisional_not_binding : bindsPayer (.provisional false) = false := rfl
+
+/-! ## Members of the family counted for cash benefits (Art. 25) -/
+
+/-- Art. 25(1) and (3) with Art. 23(3) of the Regulation: the members of the family resident in
+    another Member State count as if resident in the competent State once the person has
+    submitted a valid statement, or the civil status documents the competent institution required
+    instead (`proved`); otherwise (assumption) only the members resident in the competent State
+    count. The list gives the State of residence of each member. -/
+def countedMembers (competent : MemberState) (members : List MemberState) (proved : Bool) : Nat :=
+  if proved then OldSicknessBenefits.familyCount23 members
+  else OldSicknessBenefits.residentCount competent members
+
+/-- Art. 25: once proved, the count is that of Art. 23(3) of the Regulation. -/
+theorem counted_proved (c : MemberState) (m : List MemberState) :
+    countedMembers c m true = OldSicknessBenefits.familyCount23 m := rfl
+
+/-- Art. 25: the proof never lowers the count. -/
+theorem counted_mono (c : MemberState) (m : List MemberState) (p : Bool) :
+    countedMembers c m p ≤ countedMembers c m true := by
+  cases p
+  · exact OldSicknessBenefits.familyCount23_ge c m
+  · exact Nat.le_refl _
+
 end EuLaw.Social.OldSicknessProcedure

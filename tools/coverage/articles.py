@@ -165,8 +165,9 @@ def clean(line):
 # Old HTML texts sometimes glue a heading to the end of the previous paragraph.
 GLUED_RE = re.compile(r"^(.*[.;:])\s+(Article\s+\d+\s*[a-z]{0,3})$")
 # Old consolidations follow a heading with footnote references: "Article 45 (11) (14)",
-# "Article 39 (11)(14)", "Article 82 (B)".
-NOTES_RE = re.compile(r"^(Article\s+\d+\s*[a-z]{0,3})(?:\s*\((?:\d+|[A-Za-z])\))+$", re.I)
+# "Article 39 (11)(14)", "Article 82 (B)", "Article 95 ( 3 )".
+NOTES_RE = re.compile(r"^(Article\s+\d+\s*[a-z]{0,3})(?:\s*\(\s*(?:\d+|[A-Za-z])\s*\))+$",
+                      re.I)
 
 
 def parse_articles(lines):

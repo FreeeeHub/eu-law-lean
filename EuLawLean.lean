@@ -412,6 +412,8 @@ import EuLawLean.Social.WorkersFreeMovement
 import EuLawLean.Social.WorkersFreeMovementTests
 import EuLawLean.Social.CoordinationPrinciples
 import EuLawLean.Social.CoordinationPrinciplesTests
+import EuLawLean.Social.OldCoordinationPrinciples
+import EuLawLean.Social.OldCoordinationPrinciplesTests
 import EuLawLean.Social.CoordinationCooperation
 import EuLawLean.Social.CoordinationCooperationTests
 import EuLawLean.Social.CoordinationDefinitions

@@ -501,8 +501,9 @@ def Payments76.total (p : Payments76) : Nat := p.residencePays + p.competentPays
     the amount it provides. Para. 2: if no application is made in the State of residence, the
     competent institution of the other State may (`useParagraph2`) apply para. 1 as if benefits
     were granted there. `none`: the right in the State of residence is not based on an occupation;
-    Art. 10(1)(a) of Regulation 574/72 then governs (not modelled). Case C-16/09 Schwemmer: no
-    rule lets the State of residence act as if the other State's benefits were granted. -/
+    Art. 10(1)(a) of Regulation 574/72 then governs (`OldImplementingProvisions`). Case C-16/09
+    Schwemmer: no rule lets the State of residence act as if the other State's benefits were
+    granted. -/
 def art76 (o : Overlap76) (useParagraph2 : Bool := true) : Option Payments76 :=
   if !o.byOccupation then none
   else if o.appliedThere then

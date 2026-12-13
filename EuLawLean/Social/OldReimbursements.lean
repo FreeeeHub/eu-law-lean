@@ -648,7 +648,8 @@ def lateStart (lump : Bool) (providedYear : Nat) (published : Date) : Date :=
 def mayDisregard (r : LateReading) (hol : List Date) (lump : Bool) (providedYear : Nat)
     (published submitted : Date) : Bool :=
   match r with
-  | .frenchText => periodEnd hol (lateStart lump providedYear published) (.years 3) < submitted.toDays
+  | .frenchText =>
+    periodEnd hol (lateStart lump providedYear published) (.years 3) < submitted.toDays
   | .englishText =>
     if lump then (Period.years 3).lastDay published ≤ submitted.toDays
     else providedYear + 3 ≤ submitted.year

@@ -52,8 +52,10 @@ def longConsent : OldPosting :=
 -- Case C-202/97 FTS: a temporary-employment agency without significant activities in France.
 #guard !keepsSending { tenMonths with normallyActive := false }
 
-/-- Case C-178/97 Banks: a performer normally self-employed in Ireland who goes to work in
-    Belgium for 4 months, in a capacity that the host State treats as employment. -/
+/-- Case C-178/97 Banks ("work" covers any work): a person normally self-employed in Ireland
+    who goes to Belgium for 4 months to do work of a different kind from his usual activity.
+    Art. 12(2) of 883/2004 requires a similar activity (judged on the actual nature of the work,
+    Art. 14(4) of 987/2009). -/
 def banks : OldPosting :=
   { sending := .IE, host := .BE, selfEmployed := true, similarActivity := false,
     anticipatedMonths := 4 }
@@ -152,6 +154,8 @@ def twoSeats : List Employment := [⟨.LU, .LU, 60, 60, false⟩, ⟨.FR, .BE, 4
 -- (point 5); not a farmer, Austria only.
 #guard determine (mixed ⟨2008, 6, 1⟩ .DE .AT .AT .DE true) == .double .AT .DE .farmersSchemes
 #guard determine (mixed ⟨2008, 6, 1⟩ .DE .AT .AT .DE false) == .single .AT
+-- Self-employed in Belgium and employed in Norway: the EEA adaptation is not encoded.
+#guard determine (mixed ⟨2008, 6, 1⟩ .NO .NO .NO .BE false) == .single .NO
 
 /-! ## Civil servants (Arts. 13(2)(d), 14e and 14f) -/
 
@@ -181,6 +185,11 @@ def twoSeats : List Employment := [⟨.LU, .LU, 60, 60, false⟩, ⟨.FR, .BE, 4
 -- 29 July 1991 (Ten Holder) Dutch legislation; from that date German (Art. 13(2)(f)).
 #guard determine { date := ⟨1986, 6, 12⟩, residence := .DE, lastSubject := some .NL } == .single .NL
 #guard determine { date := ⟨1992, 1, 1⟩, residence := .DE, lastSubject := some .NL } == .single .DE
+-- From 1991, if Dutch law says that its legislation ceases to apply only on 1 March 1992 (an
+-- illustrative date, Art. 10b of Regulation 574/72), Dutch legislation until then.
+#guard determine
+  { date := ⟨1992, 1, 1⟩, residence := .DE, lastSubject := some .NL,
+    lastSubjectCeasedOn := some ⟨1992, 3, 1⟩ } == .single .NL
 
 /-! ## Diplomatic missions and auxiliary staff (Art. 16) -/
 

@@ -142,7 +142,8 @@ codified by Regulation (EEC) No 2001/83 or by Regulation 118/97, in the wording 
 * Art. 13(2)(f): a person with no activity is subject to the legislation of the State of
   residence even if no legislation "ceased" to apply to him (Art. 11(3)(e) of 883/2004 says so
   expressly); before 29 July 1991 such a person stays under the legislation last applicable,
-  if any.
+  if any. From that date the legislation last applicable keeps applying until the date on which
+  it ceases to apply under its own terms (Art. 10b of Regulation 574/72), an input.
 * Art. 16(2): an option covers, from its date (no retroactive effect), the rest of the calendar
   year in which it is exercised and each later year for which it was renewed.
 * Art. 17a: "another Member State" is a State that pays none of the pensions.
@@ -159,8 +160,11 @@ codified by Regulation (EEC) No 2001/83 or by Regulation 118/97, in the wording 
 
 Title I (another module); Regulation (EEC) No 574/72 (E 101 procedure, criteria of the main
 activity, Annex 10), except the binding effect of the certificate as the Court read it;
-Art. 14d(2) (contribution rates of the self-employed under the legislation of the State of
-self-employment, a matter of national law); whether a national scheme is compulsory or
+the last sentence of Art. 13(2)(e) (the person called up retains the status of employed or
+self-employed person); the exclusion of family allowances from the option of Art. 16(3), which
+is stated but not applied to a branch; Art. 14d(2) (contribution rates of the self-employed
+under the legislation of the State of self-employment, a matter of national law); the date on
+which a legislation ceases to apply (Art. 10b of Regulation 574/72, an input); whether a national scheme is compulsory or
 voluntary, admits overlapping, offers a pension scheme to a self-employed person or exempts
 working pensioners (inputs); the history of the amendments of Title II before 2008, except
 Art. 13(2)(f); the content of the agreements under Art. 17.
@@ -231,17 +235,32 @@ def reg2195 : Date := ⟨1991, 7, 29⟩
     alone" (whether that legislation covers the person is national law). Before 29 July 1991,
     Case 302/84 Ten Holder: the worker remains subject to the legislation of the State in which
     he was last employed (`lastSubject`, an input); without one, the State of residence
-    (assumption). -/
-def residual (date : Date) (residence : MemberState) (lastSubject : Option MemberState) :
-    MemberState :=
-  if date < reg2195 then lastSubject.getD residence else residence
+    (assumption). From 29 July 1991, Art. 10b of Regulation 574/72 (inserted by Art. 2 of
+    Regulation 2195/91): "the date and conditions on which the legislation of a Member State
+    ceases to be applicable" are determined by that legislation; `ceasedOn` is that date (national
+    law, an input; `none` means that it has ceased). -/
+def residual (date : Date) (residence : MemberState) (lastSubject : Option MemberState)
+    (ceasedOn : Option Date := none) : MemberState :=
+  if date < reg2195 then lastSubject.getD residence
+  else
+    match lastSubject, ceasedOn with
+    | some m, some c => if date < c then m else residence
+    | _, _ => residence
 
 /-- Art. 13(2)(f): from 29 July 1991, the legislation last applicable no longer matters. -/
 theorem residual_residence (d : Date) (r : MemberState) (l : Option MemberState)
     (h : reg2195 ≤ d) : residual d r l = r := by
   have : ¬ d < reg2195 := fun h' => absurd (show reg2195.toDays ≤ d.toDays from h)
     (Nat.not_le.mpr h')
-  simp [residual, this]
+  cases l <;> simp [residual, this]
+
+/-- Art. 13(2)(f) with Art. 10b of Regulation 574/72: until the date on which the former
+    legislation ceases to apply under its own terms, it still applies. -/
+theorem residual_until_ceased (d c : Date) (r m : MemberState) (h : reg2195 ≤ d) (hc : d < c) :
+    residual d r (some m) (some c) = m := by
+  have : ¬ d < reg2195 := fun h' => absurd (show reg2195.toDays ≤ d.toDays from h)
+    (Nat.not_le.mpr h')
+  simp [residual, this, hc]
 
 /-- Case 302/84 Ten Holder and Art. 13(2)(f): for a former worker of one State living in
     another, the two rules designate different States. -/
@@ -650,10 +669,12 @@ def CivilService.asEmployment (c : CivilService) : Employment :=
 
 /-- Annex VII: the cases in which a person self-employed in `selfState` and employed in
     `employedState` is subject to both legislations, and for which branches. `farming`: the
-    self-employment is in farming (points 5 and 10). The list of the 2008 consolidation. -/
+    self-employment is in farming (points 5 and 10). The list of the 2008 consolidation, applied
+    whatever the date of the situation. "Any other Member State" is not applied to Iceland,
+    Liechtenstein, Norway and Switzerland, whose adaptations are not in the consolidated text. -/
 def annexVII (selfState employedState residence : MemberState) (farming : Bool) :
     Option AnnexVIIScope :=
-  if selfState = employedState then none
+  if selfState = employedState || [MemberState.IS, .LI, .NO, .CH].contains employedState then none
   else
     match selfState with
     | .BE | .BG | .CZ | .IT | .MT | .PT | .RO | .SK => some .all
@@ -710,6 +731,9 @@ structure OldSituation where
   mission : Option MissionEmployment := none
   /-- Art. 13(2)(f) and Ten Holder: the State whose legislation last applied. -/
   lastSubject : Option MemberState := none
+  /-- Art. 10b of Regulation 574/72: the date on which that legislation ceases to apply, under
+      its own terms (national law), if it has not ceased yet. -/
+  lastSubjectCeasedOn : Option Date := none
   /-- Art. 17: an exception agreed by the Member States designating this State. -/
   art17Agreement : Option MemberState := none
   deriving Repr
@@ -744,7 +768,7 @@ def activityRule (s : OldSituation) : Designation :=
   let employed := !(s.employments.isEmpty && s.transport.isNone && s.straddlingEmployer.isNone)
   let selfEmployed := !(s.selfEmployments.isEmpty && s.straddlingUndertaking.isNone)
   if !employed then
-    if !selfEmployed then .single (residual s.date s.residence s.lastSubject)
+    if !selfEmployed then .single (residual s.date s.residence s.lastSubject s.lastSubjectCeasedOn)
     else selfEmployedRule s
   else
     let e := employedRule s

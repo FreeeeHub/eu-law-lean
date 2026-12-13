@@ -122,8 +122,9 @@ Grounds, not operative parts: Case C-156/01 van der Duin, 3 July 2003 (CELEX 620
 para. 44, and Case C-345/09 van Delft, 14 October 2010 (CELEX 62009CJ0345), paras 73 and 78:
 the lump sum of Art. 95 is meant to cover all the benefits in kind of the persons concerned,
 including care received in a Member State other than that of residence, and a person not
-registered generates no refund. No judgment interpreting Arts. 94, 99, 100 or 102 to 106 was
-found in the CELLAR metadata.
+registered generates no refund. No judgment interpreting Arts. 94, 96, 97 and 99 to 106 was
+found in the CELLAR metadata (Art. 94 and Art. 96 are only cited, in Cases C-208/07 and
+182/78).
 
 ## Assumptions a reviewer should look at
 
@@ -143,9 +144,11 @@ found in the CELLAR metadata.
   three years running from the end of the calendar year in which the benefits were provided,
   counted under Regulation (EEC, Euratom) No 1182/71, which applies to Council acts (Art. 1):
   a claim submitted by 31 December of the third following year (extended under its Art. 3(4))
-  may not be disregarded. The English text ("three years or more previous") would allow the
-  claim submitted on that day to be disregarded (`LateReading.englishText`). Para. 2: the
-  period for lump sums runs from the publication of the average costs.
+  may not be disregarded. The English text ("a calendar year three years or more previous to
+  the date of submission"), read as comparing calendar years, would allow claims for 2005
+  submitted at any date in 2008 to be disregarded, a year earlier (`LateReading.englishText`,
+  `readings_year_apart`). Para. 2: the period for lump sums runs
+  from the publication of the average costs.
 * Art. 102(3): the half-year is that in which the benefits were provided. Art. 102(4): the
   advances for a year are paid on 1 January and 1 July of that year, and the balance after the
   lump sum is known is paid by whichever side owes it.
@@ -538,9 +541,19 @@ def art95LumpSum : Art95Text → PensionerData → Nat
     lumpSum (Reimbursements.annualAverageCost d.expenditure (d.pensioners + d.familyMembers))
       (d.listedPensionerMonths + d.listedFamilyMonths)
 
-/-- Arts. 94(2) and 95(2): the lump sum never exceeds 80 % of the unreduced amount. -/
-theorem lumpSum_le (cost months : Nat) :
-    lumpSum cost months ≤ cost * months * 8000 / 120000 := Nat.le_refl _
+/-- Arts. 94(2) and 95(2): with the reduction, the lump sum never exceeds the average cost for
+    the number to be taken into account, `cost * months / 12`, and stays below it once that
+    amount reaches 5 euros. -/
+theorem lumpSum_le_unreduced (cost months : Nat) : lumpSum cost months ≤ cost * months / 12 := by
+  unfold lumpSum reductionBp
+  generalize cost * months = a
+  omega
+
+theorem lumpSum_lt_unreduced (cost months : Nat) (h : 500 ≤ cost * months / 12) :
+    lumpSum cost months < cost * months / 12 := by
+  unfold lumpSum reductionBp at *
+  generalize cost * months = a at *
+  omega
 
 /-- A higher average cost or more months never lower the lump sum. -/
 theorem lumpSum_mono {c c' m m' : Nat} (hc : c ≤ c') (hm : m ≤ m') :
@@ -615,8 +628,10 @@ inductive LateReading where
       of the calendar year, counted under Art. 3 of Regulation 1182/71 (the reading of this
       module). -/
   | frenchText
-  /-- English text, "three years or more previous": the claim may be disregarded from the day
-      three years after the end of the calendar year. -/
+  /-- English text, "a calendar year three years or more previous to the date of submission":
+      the calendar year of provision is compared with that of the submission, so benefits of
+      2005 may be disregarded on any claim submitted in 2008; for lump sums (para. 2), from the
+      day three years after the publication. -/
   | englishText
   deriving DecidableEq, Repr
 
@@ -627,38 +642,53 @@ def lateStart (lump : Bool) (providedYear : Nat) (published : Date) : Date :=
   if lump then published else ⟨providedYear, 12, 31⟩
 
 /-- Art. 100: the debtor institution may disregard a claim submitted on `submitted` (to the
-    liaison body or to the institution responsible for payment). -/
-def mayDisregard (r : LateReading) (hol : List Date) (start submitted : Date) : Bool :=
+    liaison body or to the institution responsible for payment) for benefits provided in
+    `providedYear`, or for lump sums (`lump`) whose average costs were published on
+    `published`. -/
+def mayDisregard (r : LateReading) (hol : List Date) (lump : Bool) (providedYear : Nat)
+    (published submitted : Date) : Bool :=
   match r with
-  | .frenchText => periodEnd hol start (.years 3) < submitted.toDays
-  | .englishText => (Period.years 3).lastDay start ≤ submitted.toDays
+  | .frenchText => periodEnd hol (lateStart lump providedYear published) (.years 3) < submitted.toDays
+  | .englishText =>
+    if lump then (Period.years 3).lastDay published ≤ submitted.toDays
+    else providedYear + 3 ≤ submitted.year
 
 /-- Art. 100: "may be disregarded": the claim is settled unless the debtor institution invokes
     the time limit (`invokes`). -/
-def settled (r : LateReading) (hol : List Date) (start submitted : Date) (invokes : Bool) :
-    Bool :=
-  !(mayDisregard r hol start submitted && invokes)
+def settled (r : LateReading) (hol : List Date) (lump : Bool) (providedYear : Nat)
+    (published submitted : Date) (invokes : Bool) : Bool :=
+  !(mayDisregard r hol lump providedYear published submitted && invokes)
 
 /-- Art. 100: a late claim is still settled where the debtor institution does not invoke the time
     limit; under Art. 67(4) of 987/2009 it "shall not be considered". -/
-theorem late_settled_if_not_invoked (r : LateReading) (hol : List Date) (s d : Date) :
-    settled r hol s d false = true := by
+theorem late_settled_if_not_invoked (r : LateReading) (hol : List Date) (l : Bool) (y : Nat)
+    (p d : Date) : settled r hol l y p d false = true := by
   simp [settled]
 
 /-- Under the French reading no claim submitted within three years of the start (extended under
     Art. 3(4) of Regulation 1182/71) may be disregarded. -/
-theorem in_time_not_disregarded (hol : List Date) (s d : Date)
-    (h : d.toDays ≤ (Period.years 3).lastDay s) : mayDisregard .frenchText hol s d = false := by
-  have := lastDay_le_periodEnd hol s (.years 3)
+theorem in_time_not_disregarded (hol : List Date) (l : Bool) (y : Nat) (p d : Date)
+    (h : d.toDays ≤ (Period.years 3).lastDay (lateStart l y p)) :
+    mayDisregard .frenchText hol l y p d = false := by
+  have := lastDay_le_periodEnd hol (lateStart l y p) (.years 3)
   simp only [mayDisregard, decide_eq_false_iff_not, Nat.not_lt]
   omega
 
-/-- The English reading never protects more claims than the French one. -/
-theorem english_le_french (hol : List Date) (s d : Date)
-    (h : mayDisregard .frenchText hol s d = true) : mayDisregard .englishText hol s d = true := by
-  have := lastDay_le_periodEnd hol s (.years 3)
-  simp only [mayDisregard, decide_eq_true_eq] at *
+/-- For lump sums the English reading never protects more claims than the French one. -/
+theorem english_le_french_lump (hol : List Date) (y : Nat) (p d : Date)
+    (h : mayDisregard .frenchText hol true y p d = true) :
+    mayDisregard .englishText hol true y p d = true := by
+  have := lastDay_le_periodEnd hol p (.years 3)
+  simp only [mayDisregard, lateStart, ite_true, decide_eq_true_eq] at *
   omega
+
+/-- Para. 1: for benefits provided in 2005 and a claim submitted on 3 March 2008, the English
+    reading lets the claim be disregarded, the French one does not: the readings are a year
+    apart. -/
+theorem readings_year_apart :
+    mayDisregard .englishText [] false 2005 ⟨2000, 1, 1⟩ ⟨2008, 3, 3⟩ = true ∧
+      mayDisregard .frenchText [] false 2005 ⟨2000, 1, 1⟩ ⟨2008, 3, 3⟩ = false := by
+  decide
 
 /-! ## Statement of claims and refund procedure (Arts. 101 and 102) -/
 

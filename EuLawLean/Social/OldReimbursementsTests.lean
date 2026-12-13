@@ -146,31 +146,34 @@ def pensionerData : PensionerData := ⟨1000000000, 2000, 500, 120, 120⟩
 /-! ## Art. 100: late claims -/
 
 -- Benefits provided in 2005: the three years end on Wednesday 31 December 2008.
-#guard !mayDisregard .frenchText [] (lateStart false 2005 ⟨2000, 1, 1⟩) ⟨2008, 12, 31⟩
--- The English text lets the claim submitted on that day be disregarded.
-#guard mayDisregard .englishText [] (lateStart false 2005 ⟨2000, 1, 1⟩) ⟨2008, 12, 31⟩
+#guard !mayDisregard .frenchText [] false 2005 ⟨2000, 1, 1⟩ ⟨2008, 12, 31⟩
+-- The English text, comparing calendar years, lets any claim submitted in 2008 be disregarded,
+-- for example on 2 June 2008; not one submitted in 2007.
+#guard mayDisregard .englishText [] false 2005 ⟨2000, 1, 1⟩ ⟨2008, 6, 2⟩
+#guard !mayDisregard .frenchText [] false 2005 ⟨2000, 1, 1⟩ ⟨2008, 6, 2⟩
+#guard !mayDisregard .englishText [] false 2005 ⟨2000, 1, 1⟩ ⟨2007, 12, 31⟩
 -- From 1 January 2009 both readings let it be disregarded.
-#guard mayDisregard .frenchText [] (lateStart false 2005 ⟨2000, 1, 1⟩) ⟨2009, 1, 1⟩
+#guard mayDisregard .frenchText [] false 2005 ⟨2000, 1, 1⟩ ⟨2009, 1, 1⟩
 -- Benefits provided in 2008: 31 December 2011 is a Saturday; under Art. 3(4) of Regulation
 -- 1182/71 the period ends on Monday 2 January 2012.
-#guard !mayDisregard .frenchText [] (lateStart false 2008 ⟨2000, 1, 1⟩) ⟨2012, 1, 2⟩
+#guard !mayDisregard .frenchText [] false 2008 ⟨2000, 1, 1⟩ ⟨2012, 1, 2⟩
 -- Para. 2: lump sums whose average costs were published on 15 March 2007: the three years end
 -- on Monday 15 March 2010.
-#guard !mayDisregard .frenchText [] (lateStart true 2004 ⟨2007, 3, 15⟩) ⟨2010, 3, 15⟩
-#guard mayDisregard .frenchText [] (lateStart true 2004 ⟨2007, 3, 15⟩) ⟨2010, 3, 16⟩
+#guard !mayDisregard .frenchText [] true 2004 ⟨2007, 3, 15⟩ ⟨2010, 3, 15⟩
+#guard mayDisregard .frenchText [] true 2004 ⟨2007, 3, 15⟩ ⟨2010, 3, 16⟩
 -- "May be disregarded": settled if the debtor institution does not invoke the limit.
-#guard settled .frenchText [] (lateStart false 2005 ⟨2000, 1, 1⟩) ⟨2010, 1, 4⟩ false
-#guard !settled .frenchText [] (lateStart false 2005 ⟨2000, 1, 1⟩) ⟨2010, 1, 4⟩ true
+#guard settled .frenchText [] false 2005 ⟨2000, 1, 1⟩ ⟨2010, 1, 4⟩ false
+#guard !settled .frenchText [] false 2005 ⟨2000, 1, 1⟩ ⟨2010, 1, 4⟩ true
 
 -- Against Art. 67 of 987/2009. Benefits provided in March 2005, recorded in the accounts in
 -- September 2009, claimed on 15 June 2010: in time under Art. 67(1) (12 months from the end of
 -- the half-year of recording), late under Art. 100 (counted from the year of provision).
 #guard Reimbursements.considered [] ⟨2010, 6, 15⟩ (Reimbursements.actualClaimEnd ⟨2009, 9, 1⟩ none)
-#guard mayDisregard .frenchText [] (lateStart false 2005 ⟨2000, 1, 1⟩) ⟨2010, 6, 15⟩
+#guard mayDisregard .frenchText [] false 2005 ⟨2000, 1, 1⟩ ⟨2010, 6, 15⟩
 -- Provided and recorded in March 2005, claimed on 1 June 2007: lapsed under Art. 67(4), in time
 -- under Art. 100.
 #guard !Reimbursements.considered [] ⟨2007, 6, 1⟩ (Reimbursements.actualClaimEnd ⟨2005, 3, 1⟩ none)
-#guard !mayDisregard .frenchText [] (lateStart false 2005 ⟨2000, 1, 1⟩) ⟨2007, 6, 1⟩
+#guard !mayDisregard .frenchText [] false 2005 ⟨2000, 1, 1⟩ ⟨2007, 6, 1⟩
 
 /-! ## Arts. 101 and 102: statement of claims and refund procedure -/
 

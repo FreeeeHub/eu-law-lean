@@ -268,13 +268,13 @@ def austria : PensionClaim :=
   { state := .AT, periods := 8, independent := none, theoretical := 1300 }
 
 -- Austria is relieved (para. 1). Its 8 months count for the theoretical amounts but not in the
--- ratio (para. 2): Italy and Spain still pay 800 and 514. Keeping them in the ratio, as
--- `SocialSecurity.awards` does for Art. 57(3) of 883/2004, gives 785 and 504.
+-- ratio (para. 2): Italy and Spain still pay 800 and 514. Keeping them in the ratio (all the
+-- aggregated periods) would give 785 and 504.
 #guard relieved austria
 #guard ratioPeriods [italy, spain, austria] == 420
 #guard aggregated [italy, spain, austria] == 428
 #guard awards1408 [italy, spain, austria] == [(.IT, 800), (.ES, 514), (.AT, 0)]
-#guard awards [italy, spain, austria] == [(.IT, 785), (.ES, 504), (.AT, 0)]
+#guard [italy, spain].map (award · (aggregated [italy, spain, austria])) == [785, 504]
 -- Without short periods the two readings agree.
 #guard awards1408 [italy, spain] == awards [italy, spain]
 -- Para. 3: 8 months in Austria and 10 months in Germany, no right in either: the last State

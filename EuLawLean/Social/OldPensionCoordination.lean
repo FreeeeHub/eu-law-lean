@@ -142,8 +142,8 @@ Operative parts read on CELLAR on 12 December 2026:
 * Art. 48(2): the periods of less than one year are taken into account for Art. 46(2)(a) (the
   theoretical amount) but not for Art. 46(2)(b) (the ratio): the ratio of the other institutions
   rests on the periods of the institutions not relieved, so that they take the short periods
-  over (`ratioPeriods`). `SocialSecurity.awards`, for the parallel Art. 57(3) of 883/2004,
-  keeps the short periods in the ratio; `award_ratioPeriods_ge` shows the difference.
+  over (`ratioPeriods`). Keeping the short periods in the ratio would give each institution
+  less; `award_ratioPeriods_ge` shows the difference. Art. 57(2) of 883/2004 is the parallel rule.
 * Art. 45(5): the procedures of Annex VI are an input that defaults to satisfied.
 * Arts. 45(1) and 46: whether the conditions of a legislation are satisfied, the theoretical
   amount, the independent benefit and the minimum benefit are inputs (national law).
@@ -829,8 +829,8 @@ theorem proRata_anti (t own a b : Nat) (h : a ≤ b) (ha : 0 < a) :
   Nat.div_le_div_left h ha
 
 /-- Art. 48(2): the institutions not relieved take over the periods of less than one year: each
-    receives at least what the reading of `SocialSecurity.awards` (short periods kept in the
-    ratio of Art. 57(3) of 883/2004) would give. -/
+    receives at least what it would with the short periods kept in the ratio (all the
+    aggregated periods). -/
 theorem award_ratioPeriods_ge (c : PensionClaim) (cs : List PensionClaim)
     (h : 0 < ratioPeriods cs) : award c (aggregated cs) ≤ award c (ratioPeriods cs) := by
   unfold award

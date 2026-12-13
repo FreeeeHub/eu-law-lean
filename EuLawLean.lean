@@ -355,8 +355,12 @@ import EuLawLean.Institutions.StaffSocialSecurity
 import EuLawLean.Institutions.StaffSocialSecurityTests
 import EuLawLean.Institutions.StaffRegulations
 import EuLawLean.Institutions.StaffRegulationsTests
+import EuLawLean.Institutions.StaffPensions
+import EuLawLean.Institutions.StaffPensionsTests
 import EuLawLean.Institutions.StaffTax
 import EuLawLean.Institutions.StaffTaxTests
+import EuLawLean.Institutions.StaffInvaliditySurvivors
+import EuLawLean.Institutions.StaffInvaliditySurvivorsTests
 import EuLawLean.Institutions.Tests
 import EuLawLean.Digital.NIS2
 import EuLawLean.Digital.DORA

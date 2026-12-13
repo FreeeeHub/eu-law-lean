@@ -222,7 +222,8 @@ def teleworkSignatories : List (MemberState × Date) :=
 def teleworkSignatory (s : MemberState) (d : Date) : Bool :=
   teleworkSignatories.any fun (t, start) => t == s && decide (start ≤ d)
 
-/-- Remove duplicates, keeping first occurrences. -/
+/-- Remove duplicates, keeping the last occurrence of each Member State
+    (`dedup [.FR, .DE, .FR] = [.DE, .FR]`). -/
 def dedup : List MemberState → List MemberState
   | [] => []
   | s :: l => if s ∈ dedup l then dedup l else s :: dedup l

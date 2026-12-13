@@ -21,6 +21,9 @@ def in2029 : Date := ⟨2029, 3, 1⟩
 #guard versionOn ⟨2028, 11, 1⟩ == .current
 #guard versionOn ⟨2028, 11, 2⟩ == .reformed
 
+-- `dedup` keeps the last occurrence of each Member State (`AccidentsProcedure` relies on it).
+#guard dedup [.FR, .DE, .FR] == [.DE, .FR]
+
 /-! ## Art. 13(1): French resident, 30 % in France and 70 % in Germany, German employer -/
 
 def frenchResident : Situation :=

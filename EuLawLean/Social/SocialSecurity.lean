@@ -642,10 +642,12 @@ theorem letterbox_not_seat (v : Version) (box real : MemberState) (a : Option Me
     employed flight crew or cabin crew member normally pursuing air passenger or freight
     services in two or more Member States is subject, for Art. 13(1) of the basic Regulation, to
     the legislation of the Member State of the home base (Annex III to Regulation (EEC)
-    No 3922/91). The new Art. 14(5a) drops the rule: from 1 November 2026 Art. 11(5) of the basic
-    Regulation (not modelled here) deems such an activity to be pursued in the State of the home
-    base (Annex III, Subpart FTL, to Regulation (EU) No 965/2012), so during the overlap both
-    texts designate that State. Returns `none` where the paragraph does not apply. -/
+    No 3922/91). The new Art. 14(5a) drops the rule. Art. 11(5) of the basic Regulation (not
+    modelled here) has since Regulation (EU) No 465/2012 deemed such an activity to be pursued in
+    the State of the home base; only its reference changed on 1 November 2026 (Annex III, Subpart
+    FTL, to Regulation (EU) No 965/2012, instead of Regulation 3922/91). The two rules coexist
+    until 1 November 2028 and designate the same State. Returns `none` where the paragraph does
+    not apply. -/
 def flightCrewHomeBase (v : Version) (multiState : Bool) (homeBase : MemberState) :
     Option MemberState :=
   match v with

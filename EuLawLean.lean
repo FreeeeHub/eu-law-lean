@@ -1947,3 +1947,5 @@ import EuLawLean.Transport.UkrainianDriverDocuments
 import EuLawLean.Transport.UkrainianDriverDocumentsTests
 import EuLawLean.Digital.MediaFreedomAct
 import EuLawLean.Digital.MediaFreedomActTests
+import EuLawLean.Migration.QualificationDirective2004
+import EuLawLean.Migration.QualificationDirective2004Tests

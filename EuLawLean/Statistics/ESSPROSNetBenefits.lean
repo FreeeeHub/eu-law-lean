@@ -66,6 +66,9 @@ Regulation 263/2011 itself is not modelled here.
   function whose fiscal benefits the rates already reflect makes the transmission
   non-conforming, because it would be counted twice. Where they are not reflected, an absent
   figure counts as zero (the Member State has none).
+* Annex I point 1.2 asks that each residual fiscal benefit be split by function. The model
+  holds one figure per function, the sum of the shares of all residual fiscal benefits in that
+  function; the detail by fiscal benefit is not represented.
 * Residual fiscal benefits are given by function, net benefits by detailed benefit and scheme;
   the act does not say how the former reach the latter. They are added here at function level,
   across all schemes (`netByFunction`); no allocation to schemes or benefits is made.

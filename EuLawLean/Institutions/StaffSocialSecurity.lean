@@ -64,7 +64,10 @@ Percentages of amounts are rounded down to the cent unless stated otherwise.
   Arts. 72(1) and 75) apply to such a partner. Condition (iv), no access to legal marriage, is
   an input meaning practical and effective access (Civil Service Tribunal, F-86/09 W v
   Commission, 14 October 2010, paras. 44 and 45: a formal reading could make the right
-  "theoretical and illusory"; the refusal of the household allowance was annulled).
+  "theoretical and illusory"; the refusal of the household allowance was annulled). W was a
+  member of the contract staff, to whom Annex VII applies through the CEOS; the judgment
+  interpreted point (iv) as inserted by Regulation (EC, Euratom) No 723/2004 (M112), unchanged
+  since.
 * Art. 72(1), second subparagraph, requires only the first three conditions: a couple with
   access to marriage has sickness cover but no household allowance under point (c)
   (`partner_sickness_without_household`).
@@ -72,18 +75,25 @@ Percentages of amounts are rounded down to the cent unless stated otherwise.
   weighted by the coefficient of the country where the spouse works (an input).
 * Annex VII Art. 1(4): with equal basic salaries the allowance goes to the first spouse given.
 * Annex VII Art. 2(3): "between eighteen and twenty-six" covers ages 18 to 25. The age limits
-  apply to every child within Art. 2(2), including a child in guardianship; persons treated as
-  dependent children under Art. 2(4) are not subject to them.
+  apply to every child within Art. 2(2), including a child in guardianship (T-283/17 SH did not
+  decide that point); persons treated as dependent children under Art. 2(4) are not subject to
+  them, and the doubling of Art. 67(3), which speaks of "the child concerned", is not applied to
+  them.
 * Annex VII Art. 2(2), third subparagraph: only a judicial decision based on the law of a
   Member State counts (General Court, T-283/17 SH v Commission, 12 December 2018: guardianship
-  under the law of a third country does not, action dismissed).
+  under the law of a third country does not, action dismissed; the subparagraph was inserted by
+  Regulation No 723/2004, M112, and has not changed since).
 * Arts. 67(2) and 68: an allowance of like nature (same purpose: F-83/10 Giannakouris v
   Commission, 5 June 2012, para. 29) is deducted from the corresponding allowance only, floored
   at zero, with no spill-over to the others (para. 34: a national study grant deducted from the
   education allowance). `perKind_ge_pooled` proves that a pooled deduction would never pay
-  more.
+  more. Art. 67(2) has read the same since Regulation (Euratom, ECSC, EEC) No 1473/72 (M23), so
+  Giannakouris and T-312/02 Gussetti interpreted the present text.
 * Art. 67(3): the three conditions are cumulative (General Court, T-671/24 GY v Commission,
-  17 December 2025, para. 48).
+  17 December 2025, para. 48, on the text of Regulation (EU, Euratom) No 1023/2013, M131, now in
+  force).
+* Annex IVa Art. 4, second paragraph: "the amount exceeding 50 % of the basic salary" is what
+  was received above 50 % of the full-time basic salary over the period.
 * Art. 70: the month of death is paid in full and three more monthly amounts follow.
 * Art. 72(1): the total contribution rate is fixed by the joint rules (an input). For pensioners
   (paras. 2 to 2b) the official's share follows para. 1 with the contribution base in place of
@@ -103,16 +113,20 @@ Percentages of amounts are rounded down to the cent unless stated otherwise.
   of the lump sum if more, rounded up to the cent; the rest goes to the children.
 * Art. 73(3): the rules cover the expenditure only up to what Art. 72 left unpaid.
 * Art. 74(2): "not less than seven months" is counted in completed months of pregnancy.
+* Art. 75: "who lived as part of the official's household" qualifies only "any other dependent
+  person", not the spouse or a dependent child.
 
 ## Not modelled
 
 The joint sickness insurance rules (reimbursement ceilings, recognition of serious illnesses:
 see F-76/15 FY v Council, 28 April 2016, which annulled the refusal of the settlement office
-to extend that recognition), the rules on accident cover (excluded risks, the invalidity scale,
+to extend that recognition, on Art. 72(1) in the version of Regulation (EEC, Euratom, ECSC)
+No 2074/83, M56), the rules on accident cover (excluded risks, the invalidity scale,
 the annuity that may replace the lump sums), the general implementing provisions on family
 allowances (including the conditions of a special decision under Annex VII Art. 1(2)(d),
 applied in T-146/24 CV v Commission, 4 June 2025, where the General Court held that maintenance
-paid to a former spouse is not a family responsibility and dismissed the action), and the
+paid to a former spouse is not a family responsibility and dismissed the action; point (d)
+dates from Regulation No 558/73, M25, relettered by Regulation No 723/2004), and the
 amount of the special reimbursement of Art. 72(3): all inputs. Also not modelled: the currency
 of payment of Art. 67(4), the acquisition of pension rights during part-time work (Annex IVa
 Art. 3, second paragraph, which concerns Arts. 77 and 83), Annex IVa Arts. 1 and 2 except the
@@ -395,6 +409,12 @@ structure AssimilatedPerson where
 def AssimilatedPerson.treated (p : AssimilatedPerson) : Bool :=
   p.legalResponsibility && p.heavyExpenditure && p.specialDecision
 
+/-- Annex VII Art. 2(1) and (4): the allowance for a person treated as a dependent child, with no
+    age limit (Art. 2(3) speaks of children) and without the doubling of Art. 67(3) (assumption:
+    it speaks of "the child concerned"). -/
+def AssimilatedPerson.allowance (p : AssimilatedPerson) : Nat :=
+  if p.treated then childAllowanceAmount else 0
+
 /-- Annex VII Art. 2(6): not more than one allowance for any one child, even where both parents
     are in the service of the Union. The list gives the children claimed by both parents (by an
     identifier); each is paid once. -/
@@ -429,22 +449,27 @@ structure Schooling where
   /-- Annex VII Art. 3(1), third subparagraph: one of its three indents applies (50 km from a
       European school or a school in the official's language, or the higher education case). -/
   distance : Bool := false
+  /-- The child has finished its education (no longer attends, and is not before school). -/
+  leftSchool : Bool := false
   deriving DecidableEq, Repr
 
 /-- Annex VII Art. 3(1): the ceiling, twice the maximum in the cases of the third
     subparagraph. -/
 def educationCeiling (distance : Bool) : Nat := if distance then 2 * educationMax else educationMax
 
-/-- Annex VII Art. 3(1) and (2): the monthly education allowance. Below five years or before
-    regular full-time attendance at school, the flat amount of Art. 3(2); otherwise the actual
-    costs up to the ceiling, where the fees of a primary or secondary school count only if it
-    charges fees, except in the cases of the third subparagraph, and school transport always
-    counts. -/
+/-- Annex VII Art. 3(1) and (2): the monthly education allowance. Below five years or not yet
+    in regular full-time attendance at school, the flat amount of Art. 3(2); nothing once the
+    child has left school; otherwise the actual costs up to the ceiling, where the fees of a
+    primary or secondary school count only if it charges fees, except in the cases of the third
+    subparagraph, and school transport always counts. Nothing from age 26 (Art. 3(1), second
+    subparagraph; the age in years stands for the month, which `educationPeriod` gives
+    exactly). -/
 def educationAllowance (s : Schooling) : Nat :=
   match s.attends with
-  | none => preschoolAllowance
+  | none => if s.leftSchool then 0 else preschoolAllowance
   | some e =>
     if s.age < 5 then preschoolAllowance
+    else if 26 ≤ s.age then 0
     else
       let fees := if e = .higherEducation || s.feeCharging || s.distance then s.fees else 0
       min (fees + s.transport) (educationCeiling s.distance)
@@ -453,10 +478,12 @@ def educationAllowance (s : Schooling) : Nat :=
 theorem educationAllowance_le (s : Schooling) : educationAllowance s ≤ 2 * educationMax := by
   unfold educationAllowance educationCeiling
   split
-  · decide
+  · split <;> decide
   · split
     · decide
-    · exact Nat.le_trans (Nat.min_le_right _ _) (by split <;> omega)
+    · split
+      · omega
+      · exact Nat.le_trans (Nat.min_le_right _ _) (by split <;> omega)
 
 /-- Annex VII Art. 3(1): at school age the allowance never exceeds the actual costs. -/
 theorem educationAllowance_le_costs (s : Schooling) (e : Establishment)
@@ -464,7 +491,9 @@ theorem educationAllowance_le_costs (s : Schooling) (e : Establishment)
     educationAllowance s ≤ s.fees + s.transport := by
   unfold educationAllowance
   simp only [ha, show ¬ s.age < 5 by omega, ↓reduceIte]
-  exact Nat.le_trans (Nat.min_le_left _ _) (by split <;> omega)
+  split
+  · omega
+  · exact Nat.le_trans (Nat.min_le_left _ _) (by split <;> omega)
 
 /-- Annex VII Art. 3(1), second subparagraph: the allowance is due from the first day of the
     month in which the child begins primary school until the end of the month in which the child
@@ -982,9 +1011,11 @@ theorem birthGrantPaid_le (e : BirthEvent) (n o : Nat) : birthGrantPaid e n o �
   unfold birthGrantPaid
   split <;> omega
 
-/-- Art. 74(3): two parents in the service of the Union receive one grant, as one parent does. -/
-theorem birthGrant_once (e : BirthEvent) (o : Nat) :
-    birthGrantPaid e 2 o = birthGrantPaid e 1 o := rfl
+/-- Art. 74(3): however many parents are officials, one grant is paid, as for one parent. -/
+theorem birthGrant_once (e : BirthEvent) (n o : Nat) (h : 1 ≤ n) :
+    birthGrantPaid e n o = birthGrantPaid e 1 o := by
+  have hn : decide (0 < n) = true := by simp; omega
+  simp [birthGrantPaid, hn]
 
 /-- The deceased for Art. 75. -/
 inductive Deceased where

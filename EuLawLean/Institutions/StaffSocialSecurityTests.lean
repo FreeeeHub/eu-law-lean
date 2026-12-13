@@ -109,6 +109,8 @@ def disabledChild : Child :=
   : AssimilatedPerson).treated
 #guard !({ legalResponsibility := true, heavyExpenditure := true, specialDecision := false }
   : AssimilatedPerson).treated
+#guard ({ legalResponsibility := true, heavyExpenditure := true, specialDecision := true }
+  : AssimilatedPerson).allowance == 52706
 -- Art. 2(6): both parents, in two institutions, claim child 1: one allowance.
 #guard childAllowancesPaid [1, 1] == 52706
 #guard childAllowancesPaid [1, 2, 1, 2] == 105412
@@ -133,6 +135,10 @@ def disabledChild : Child :=
 -- Art. 3(2): a child of three, and a child of six not yet at school.
 #guard educationAllowance { age := 3, attends := none } == 12876
 #guard educationAllowance { age := 6, attends := none } == 12876
+-- A young person of 19 who has left school: nothing, not the flat amount.
+#guard educationAllowance { age := 19, attends := none, leftSchool := true } == 0
+-- A student of 27: the allowance ended at 26.
+#guard educationAllowance { age := 27, attends := some .higherEducation, fees := 20000 } == 0
 -- Art. 3(1), second subparagraph: primary school from September 2020, education finished in
 -- June 2033, born in March 2014.
 #guard educationPeriod ⟨2020, 9, 1⟩ ⟨2033, 6, 30⟩ ⟨2014, 3, 10⟩ ⟨2020, 9, 15⟩

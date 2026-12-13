@@ -57,7 +57,8 @@ the answer of Art. 77 of 1408/71 or the priority rule of Art. 68(1) of 883/2004.
    Art. 77 kept for the orphans of a pensioner (Art. 78(2), last subparagraph).
 7. Art. 78a: orphans' pensions treated as benefits of Art. 78 when the deceased was covered by a
    scheme of Annex VIII (an input); Art. 79a: orphans' pensions of special schemes for civil
-   servants under Chapter 3; with Art. 44(3), which chapter governs each benefit.
+   servants under Chapter 3, and the benefits of a general scheme under Chapter 8 with the periods
+   of the special scheme (Art. 79a(2)); with Art. 44(3), which chapter governs each benefit.
 8. Art. 79: provision at the expense of the designated institution as if the person had been
    subject only to its legislation, aggregation including residence periods (para. 1(a)), the
    theoretical amount of Art. 46(2) as basis (para. 1(b)), ties broken by the legislation to which
@@ -803,6 +804,19 @@ def chapterOf (b : BenefitCase) : Chapter1408 :=
 theorem civilServants_chapter3 (b : BenefitCase) (hb : b.benefit = .orphansPension)
     (ha : b.accidentScheme = false) (hc : b.civilServants = true) : chapterOf b = .chapter3 := by
   simp [chapterOf, hb, ha, hc]
+
+/-- Art. 79a(2), second sentence: for the acquisition, retention or recovery of the right to the
+    benefits of a general scheme, paid under Chapter 8 (first sentence, unless Art. 44(3) provides
+    otherwise), the periods of insurance, employment or self-employment completed under a special
+    scheme for civil servants, or treated as equivalent by the legislation of that Member State,
+    are taken into account where appropriate, with the periods of the general scheme. -/
+def generalSchemePeriods79a (general civilServants : Nat) : Nat := general + civilServants
+
+/-- Art. 79a(2): the periods of the special scheme never reduce those of the general scheme, and a
+    condition met with the general scheme alone stays met. -/
+theorem generalSchemePeriods79a_ge (general civilServants minimum : Nat)
+    (h : minimum ≤ general) : minimum ≤ generalSchemePeriods79a general civilServants := by
+  unfold generalSchemePeriods79a; omega
 
 /-- Art. 78a against Art. 69(2) of 883/2004: an orphan's pension of a deceased covered by an
     Annex VIII scheme is a benefit of Chapter 8 under 1408/71; under 883/2004 a benefit paid in the

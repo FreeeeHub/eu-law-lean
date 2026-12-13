@@ -214,10 +214,10 @@ Operative parts read on CELLAR on 13 December 2026:
 National conditions of entitlement and amounts; the content of Annexes VI and VIII (inputs);
 Art. 10 of Regulation 574/72 (overlap with rights not based on an occupation, rights under
 Arts. 77 and 78 against an activity in the State of residence, cost sharing of Art. 10(3)) and the
-procedures of that Regulation; Art. 94(9) (transitional rule for France); the agreements under
-Art. 8 themselves; the determination of the theoretical amount (Art. 46(2), an input reused from
-`SocialSecurity.PensionClaim`); a supplement where the State designated is not the State of
-residence, which the judgments read do not address.
+procedures of that Regulation; Art. 94(9) (transitional rule for France, in `OldFinalProvisions`);
+the agreements under Art. 8 themselves; the determination of the theoretical amount (Art. 46(2),
+an input reused from `SocialSecurity.PensionClaim`); a supplement where the State designated is
+not the State of residence, which the judgments read do not address.
 -/
 
 namespace EuLaw.Social.OldFamilyBenefits

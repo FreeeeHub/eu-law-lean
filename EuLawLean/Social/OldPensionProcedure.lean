@@ -940,4 +940,238 @@ theorem recalculation_single_payer (g : Recalculation49) (i : Position45) (os : 
     (a : Option Nat) : (provisionalDuringRecalculation g i os a).payers.length ≤ 1 :=
   at_most_one_provisional_payer i os a
 
+/-! ## Voluntary or optional continued insurance (Arts. 46 and 47) -/
+
+/-- Art. 46: the theoretical and actual amounts under Art. 46(2) of 1408/71 rest on the periods
+    counted under Art. 15(1)(b) to (d) (first paragraph; Case C-45/92 Lepore). The actual amount is
+    increased by the amount corresponding to the periods of voluntary or optional continued
+    insurance left out under Art. 15(1)(b), calculated under the legislation under which they were
+    completed (second paragraph, `PensionProcedure.proRataWithVoluntary`, the rule of Art. 43(2) of
+    987/2009). The comparison of Art. 46(3) of 1408/71 is made with that increase (third
+    paragraph): the person receives the higher of the independent benefit and the increased pro
+    rata benefit. -/
+def award46 (independent : Option Nat) (theoretical own totalPeriods voluntaryAmount : Nat) : Nat :=
+  max (independent.getD 0)
+    (PensionProcedure.proRataWithVoluntary theoretical own totalPeriods voluntaryAmount)
+
+/-- Art. 46: the voluntary periods left out of the aggregation are never lost. -/
+theorem voluntary_kept (i : Option Nat) (t own tot v : Nat) : v ≤ award46 i t own tot v :=
+  Nat.le_trans (PensionProcedure.voluntary_le_withVoluntary t own tot v) (Nat.le_max_right _ _)
+
+/-- Art. 46, third paragraph: the increase can decide the comparison. With an independent benefit
+    of 500, a pro rata benefit of 450 and an increase of 80, the person receives 530, not 500. The
+    1972 wording left the voluntary amounts out of the comparison (Case 176/78 Schaap), which would
+    have given 500 plus nothing. -/
+theorem increase_in_comparison : award46 (some 500) 900 1 2 80 = 530 := by decide
+
+/-- Art. 47 and Art. 46a(3)(c) of 1408/71: the institution of each Member State calculates the part
+    of its benefit that corresponds to periods of voluntary or optional continued insurance, which
+    the rules against overlapping of another Member State leave out. The amount of a foreign
+    benefit taken into account by those rules is the rest (`voluntaryPart`, the part calculated by
+    the foreign institution). Art. 46a(3)(c) as modelled in `OldPensionCoordination.taken46a`
+    leaves out a benefit that is wholly voluntary; Art. 47 applies it to the part of a benefit. -/
+def taken47 (r : PensionCoordination.OverlapRule) (gross voluntaryPart : Nat) : Nat :=
+  OldPensionCoordination.taken46a r
+    { gross := gross - voluntaryPart, net := gross - voluntaryPart }
+
+/-- Art. 47: a benefit without voluntary periods is taken into account as under Art. 46a(3). -/
+theorem taken47_no_voluntary (r : PensionCoordination.OverlapRule) (g n : Nat) :
+    taken47 r g 0 = OldPensionCoordination.taken46a r { gross := g, net := n } := by
+  simp [taken47, OldPensionCoordination.taken46a]
+
+/-- Art. 47: a benefit resting only on voluntary periods is not taken into account at all, as under
+    Art. 46a(3)(c). -/
+theorem taken47_all_voluntary (r : PensionCoordination.OverlapRule) (g n : Nat) :
+    taken47 r g g = OldPensionCoordination.taken46a r { gross := g, net := n, voluntary := true } :=
+  by simp [taken47, OldPensionCoordination.taken46a]
+
+/-- Art. 47: the voluntary part never increases what is taken into account. -/
+theorem taken47_le (r : PensionCoordination.OverlapRule) (g v : Nat) :
+    taken47 r g v ≤ taken47 r g 0 := by
+  unfold taken47 OldPensionCoordination.taken46a
+  cases r.countsForeign <;> simp <;> omega
+
+/-! ## Decisions, summarized statement and appeals (Arts. 48 and 49(2)) -/
+
+open EuLaw.Institutions.Languages (Lang)
+
+/-- Art. 48(1): the investigating institution communicates the decisions to the claimant, appended
+    to a summarized statement, once it has received the final decision of every institution
+    concerned (the condition of `PensionProcedure.summaryDue`, reused). -/
+def statementDue48 (concerned : List MemberState) (ds : List PensionProcedure.Decision) : Bool :=
+  PensionProcedure.summaryDue concerned ds
+
+/-- Art. 48(1): the summarized statement is in the claimant's own language. Art. 48(1) of
+    987/2009: in the language of the institution or, at the claimant's request, in an official
+    language of his or her choice (`summaryLanguage987`). `Lang` holds the official languages of
+    the Union only; a claimant whose own language is not one of them is outside the model. -/
+def summaryLanguage574 (own : Lang) : Lang := own
+
+/-- Art. 48(1) of 987/2009: the language of the summary. -/
+def summaryLanguage987 (institution : Lang) (requested : Option Lang) : Lang :=
+  requested.getD institution
+
+/-- Art. 48(1) against Art. 48(1) of 987/2009: without a request, a claimant whose language is not
+    that of the institution receives the summary in his own language only under 574/72. -/
+theorem own_language_as_of_right (own institution : Lang) (h : own ≠ institution) :
+    summaryLanguage574 own = own ∧ summaryLanguage987 institution none ≠ own :=
+  ⟨rfl, fun e => h e.symm⟩
+
+/-- Art. 48(1), last sentence: the periods for appeal against each decision commence only on the
+    date of receipt of the summarized statement by the claimant, whatever the date of the decision.
+    Under Art. 48 of 987/2009 each institution notifies its decision to the claimant directly and
+    only the review of Art. 48(2) runs from the receipt of the summary. `limitDays` is the national
+    period for appeal, counted in days (`PensionProcedure.reviewInTime`). -/
+def appealInTime48 (_decisionDate statementReceived appeal : Date) (limitDays : Nat) : Bool :=
+  PensionProcedure.reviewInTime statementReceived appeal limitDays
+
+/-- Art. 48(1): an appeal on the day the statement is received is in time, however old the
+    decision. -/
+theorem appeal_on_receipt (d r : Date) (n : Nat) : appealInTime48 d r r n = true :=
+  PensionProcedure.review_on_receipt r n
+
+/-- Art. 49(2): after a recalculation, withdrawal or suspension, the institution that decided
+    informs the person concerned and each institution on which the person has a claim; the period
+    for appeal runs from the receipt of the decision. The institutions to inform are those of
+    Art. 51(2) of 987/2009 (`PensionProcedure.institutionsToInform`), and so is the rule. -/
+def toInform49 (deciding : MemberState) (entitledIn : List MemberState)
+    (d : PensionProcedure.LaterDecision) : List MemberState :=
+  PensionProcedure.institutionsToInform deciding entitledIn d
+
+/-! ## Measures to accelerate the award (Art. 50) -/
+
+/-- Art. 50(1)(a)(i) and (iv): when a national of one Member State becomes subject to the
+    legislation of another, the pensions institution of the latter forwards the identification
+    information at registration. Stateless persons and refugees count as nationals of the Member
+    State to whose legislation they were first subject. -/
+def registrationInfoDue (nationality : Option MemberState) (statelessOrRefugee : Bool)
+    (firstSubject newState : MemberState) : Bool :=
+  let n := if statelessOrRefugee then some firstSubject else nationality
+  match n with
+  | some s => s != newState
+  | none => false
+
+/-- Art. 50(1)(b): at the request of the person or of the institution with which the person is
+    insured, the institutions draw up the insurance history, starting not later than one year
+    before the person reaches pensionable age. Ages in months. -/
+def historyDue50 (requested : Bool) (ageMonths pensionableAgeMonths : Nat) : Bool :=
+  requested && decide (pensionableAgeMonths ≤ ageMonths + 12)
+
+/-- Art. 50(1)(b) against Art. 52(1)(b) of 987/2009: 574/72 fixes the lead time at one year where
+    987/2009 says "sufficiently in advance" (`PensionProcedure.advanceInformationDue`, lead time an
+    input): on request, the two coincide with a lead of 12 months. -/
+theorem history_one_year (a m : Nat) :
+    historyDue50 true a m = PensionProcedure.advanceInformationDue a m 12 := by
+  simp [historyDue50, PensionProcedure.advanceInformationDue]
+
+/-- Art. 50(1)(b): at eleven months from pensionable age a requested history is due; it need not
+    be drawn up at thirteen months. -/
+theorem history_window : historyDue50 true 769 780 = true ∧ historyDue50 true 767 780 = false := by
+  decide
+
+/-! ## Administrative checks and medical examinations (Arts. 51 and 52) -/
+
+/-- Art. 51(1): the institution that carries out administrative checks and medical examinations of
+    a recipient (in particular of the benefits of points (a) to (f)) staying or residing in a
+    Member State other than that of the institution responsible for payment: the institution of the
+    place of stay or residence, at the request of the paying institution, under its own
+    procedures. -/
+def checkingInstitution51 (payer placeOfStay : MemberState) : MemberState :=
+  if placeOfStay == payer then payer else placeOfStay
+
+/-- Art. 51(1), Case C-279/97 Voeten and Beckers: the paying institution carries out its own checks
+    of a recipient residing elsewhere only after asking the institution of residence, unless the
+    recipient freely and unambiguously waives that examination. It keeps the right to an
+    examination by a doctor of its choice. -/
+def ownCheckAllowed51 (residenceInstitutionAsked waived : Bool) : Bool :=
+  residenceInstitutionAsked || waived
+
+/-- Art. 51(1), Case C-344/89 Martínez Vidal: the recipient may be required to travel to the Member
+    State of the paying institution for that examination if the institution bears the travel and
+    accommodation costs and the recipient is fit to travel. -/
+def travelMayBeRequired51 (costsBorne fitToTravel : Bool) : Bool := costsBorne && fitToTravel
+
+/-- Art. 51(2): the institution of the place of stay or residence reports to the paying
+    institution if the recipient is employed or self-employed, or has means above the prescribed
+    limit, with the earnings or means of the last complete quarter. -/
+def reportDue51 (working meansAboveLimit : Bool) : Bool := working || meansAboveLimit
+
+/-- Art. 52: when a person recovers the right to benefits after a suspension while residing in a
+    Member State other than the competent State, the institutions exchange the information for
+    the resumption. -/
+def exchangeDue52 (rightRecovered : Bool) (residence competent : MemberState) : Bool :=
+  rightRecovered && residence != competent
+
+/-- Art. 51(1): a recipient living in the State of the paying institution is checked by it; one
+    living elsewhere by the institution of the place of stay or residence. -/
+theorem checking_by_place (p q : MemberState) : checkingInstitution51 p q = q := by
+  unfold checkingInstitution51
+  split <;> simp_all
+
+/-! ## Payment of benefits (Arts. 53 to 59) -/
+
+/-- Art. 53(1): how an institution pays a person residing in another Member State: directly, or
+    through the liaison body of that State or the institution of the place of residence (the paying
+    body) under Arts. 54 to 58. The procedure of each institution is in Annex 6 (an input). -/
+inductive Method53 where
+  | direct
+  | throughPayingBody
+  deriving DecidableEq, Repr
+
+/-- Art. 53(1): an institution that pays directly notifies the institution of the place of
+    residence. -/
+def notifyResidence53 : Method53 → Bool
+  | .direct => true
+  | .throughPayingBody => false
+
+/-- Art. 54: the detailed schedule of payments reaches the paying body not later than 20 days
+    before the date on which the benefits become due. Assumption: calendar days counted backwards
+    from the due date. -/
+def scheduleInTime54 (due received : Date) : Bool := decide (received.toDays + 20 ≤ due.toDays)
+
+/-- Art. 55(1): the institution responsible for payment pays the sum ten days before the due date,
+    into an account in favour of the paying body; the payment discharges all liability. -/
+def fundsDate55 (due : Date) : Date := Date.ofDays (due.toDays - 10)
+
+/-- Arts. 54 and 55: a schedule received in time arrives at least ten days before the funds. -/
+theorem schedule_before_funds (due received : Date) (h : scheduleInTime54 due received = true) :
+    received.toDays + 10 ≤ (fundsDate55 due).toDays := by
+  simp only [scheduleInTime54, decide_eq_true_eq] at h
+  simp only [fundsDate55, Date.toDays_ofDays]
+  omega
+
+/-- Art. 56(2): the paying body discontinues all payment as soon as it learns of a circumstance
+    justifying suspension or withdrawal, or of a transfer of residence to another State. -/
+def continuePayment56 (groundForSuspension transferredResidence : Bool) : Bool :=
+  !(groundForSuspension || transferredResidence)
+
+/-- Art. 57(4): at the settlement of accounts, the difference between the sums paid by the
+    institution responsible for payment and the payments accounted for by the paying body is
+    entered against the sums the institution pays subsequently under the same heading. -/
+def nextTransfer57 (nextSchedule paidIn accountedFor : Nat) : Nat :=
+  nextSchedule - (paidIn - accountedFor)
+
+/-- Art. 57(4): what was paid in and not paid out is never paid twice: the next transfer and the
+    unpaid balance add up to the next schedule (when the balance does not exceed it). -/
+theorem settlement57 (next paidIn accounted : Nat) (h : paidIn - accounted ≤ next) :
+    nextTransfer57 next paidIn accounted + (paidIn - accounted) = next := by
+  unfold nextTransfer57
+  omega
+
+/-- Art. 58: the expenses of payment, in particular postal and bank charges, may be recovered from
+    the recipient by the paying body under the conditions of its legislation
+    (`allowedByLaw`). -/
+def paidToRecipient58 (amount expenses : Nat) (allowedByLaw : Bool) : Nat :=
+  if allowedByLaw then amount - expenses else amount
+
+/-- Art. 59, Case 261/84 Scaletta: the notification of a transfer of residence may be made in any
+    form and at any time; a missing or late notification does not cost the months between the
+    transfer and the date the institution learns of it, if the conditions were fulfilled. Each
+    entry of `conditionsFulfilled` is one month of that interval. -/
+def monthsDue59 (conditionsFulfilled : List Bool) (_notifiedLate : Bool) : Nat :=
+  (conditionsFulfilled.filter id).length
+
+/-- Art. 59, Scaletta: a late notification loses nothing. -/
+theorem late_notice_no_loss (l : List Bool) : monthsDue59 l true = monthsDue59 l false := rfl
+
 end EuLaw.Social.OldPensionProcedure

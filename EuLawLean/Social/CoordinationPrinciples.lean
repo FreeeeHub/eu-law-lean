@@ -146,13 +146,14 @@ Annex III by 31 October 2014, spent) and Art. 87(11) (information); the rules of
 ## Two points on the existing model of this act
 
 * Art. 87b(4), third subparagraph: Art. 12 in its version before 1 November 2026 continues to
-  apply to postings begun before 2 November 2028. `SocialSecurity.applicableLegislation` chooses
-  the version of Art. 12 by the date of the situation; `postingKeepsSending` chooses it by the
-  date on which the posting began, and the tests show a case where the results differ.
+  apply to postings begun before 2 November 2028. `postingKeepsSending` chooses the version of
+  Art. 12 by the date on which the posting began; `SocialSecurity.applicableLegislation` does the
+  same through `Posting.sentOn` (`SocialSecurity.postingVersion`), and by default, when that date
+  is not given, uses the date of the situation.
 * Art. 87b(6): the old version of Chapter 6 continues to apply to unemployment benefits claimed
-  before the relevant date. `SocialSecurity.art65Version` chooses the version by the date of the
-  situation; `unemploymentVersion` chooses it by the date of the claim. They agree when the two
-  dates coincide (`unemploymentVersion_eq_art65Version`).
+  before the relevant date. `unemploymentVersion` chooses the version by the date of the claim,
+  as `SocialSecurity.art65Version` does with `UnemployedPerson.claimDate`; for Arts. 65 and 65a
+  they agree (`unemploymentVersion_eq_art65Version`).
 -/
 
 namespace EuLaw.Social.CoordinationPrinciples

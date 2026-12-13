@@ -475,7 +475,7 @@ def isPostedWorker (s : SocialSecurity.Situation) : Bool :=
 theorem posted_of_qualifying (s : SocialSecurity.Situation) (p : SocialSecurity.Posting)
     (h16 : s.art16Agreement = none) (hc : s.civilServant = none) (hm : s.militaryService = none)
     (hu : s.unemploymentBenefitFrom = none) (hp : s.posting = some p)
-    (hq : SocialSecurity.postingQualifies (SocialSecurity.versionOn s.date) p = true)
+    (hq : SocialSecurity.postingQualifies (SocialSecurity.postingVersion s.date p) p = true)
     (hd : p.sending ≠ p.host) : isPostedWorker s = true := by
   have ha := SocialSecurity.posting_keeps_sending s p h16 hc hm hu hp hq
   simp [isPostedWorker, hp, ha, hd]
@@ -486,12 +486,11 @@ theorem not_posted_over_24 (s : SocialSecurity.Situation) (p : SocialSecurity.Po
     (h16 : s.art16Agreement = none) (hc : s.civilServant = none) (hm : s.militaryService = none)
     (hu : s.unemploymentBenefitFrom = none) (hp : s.posting = some p)
     (h24 : 24 < p.anticipatedMonths) (hd : p.sending ≠ p.host) : isPostedWorker s = false := by
-  have hq := SocialSecurity.posting_over_24 (SocialSecurity.versionOn s.date) p h24
+  have hq := SocialSecurity.posting_over_24 (SocialSecurity.postingVersion s.date p) p h24
   have ha : SocialSecurity.applicableLegislation s = p.host := by
     unfold SocialSecurity.applicableLegislation
     rw [h16, hc, hm, hu, hp]
-    generalize SocialSecurity.versionOn s.date = v at hq ⊢
-    cases v <;> simp_all
+    cases SocialSecurity.versionOn s.date <;> simp_all
   simp [isPostedWorker, hp, ha, Ne.symm hd]
 
 /-- Art. 6: a posting case. -/

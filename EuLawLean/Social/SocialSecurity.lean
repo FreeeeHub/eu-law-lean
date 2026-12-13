@@ -18,21 +18,22 @@ Sources, retrieved from CELLAR on 10 December 2026:
   1 November 2026 (Art. 3: first day of the month following publication), but most of its
   substantive changes apply later, under the new Art. 91 of 883/2004 and Art. 97 of 987/2009:
   - from 1 November 2026: Art. 11(5) (flight crew, home base), Art. 50(2), Art. 72(ea),
-    Arts. 75a, 86 to 88c, most Annexes; in 987/2009 e.g. Art. 1(2) (definition of fraud),
-    Art. 65, Art. 87a;
+    Arts. 75a and 86, Art. 87a(2) (deleted), Arts. 87b to 88c, most Annexes; in 987/2009 e.g.
+    Art. 1(2) (definition of fraud), Art. 65, Art. 87a;
   - from 1 January 2027: Art. 64 of 987/2009 (monthly fixed amounts for the reimbursement of
     benefits in kind; Art. 97, second paragraph, point (3), of 987/2009);
   - from 2 November 2028: Art. 11(2), Art. 12 (posting), Art. 13(4a) and (5), Arts. 60a to 63,
     64(1)(c) and (3) (export of unemployment benefits: six months instead of three), 64a, 65
     (unemployed persons who resided in another Member State) and the deletion of Art. 65a; in
     987/2009 Art. 14(1), (1a), (3), (5a), (10), (12), Art. 15 (prior notification of postings)
-    and Art. 16;
+    and Art. 16(1), (2), (3) and (5);
   - Luxembourg: for persons for whom Luxembourg was the competent Member State during their last
     activity, Arts. 65, 65a and 86 in the version in force before 1 November 2026 apply until
     2 November 2031, which Luxembourg may prolong until 2 November 2033.
   So on 10 December 2026 the posting and frontier-worker unemployment rules still in application
   are those resulting from Regulation (EU) No 465/2012; the model computes both versions and
-  selects one from the date of the situation for applicable legislation, and from the date of
+  selects one from the date of the situation for applicable legislation, except Art. 12, from
+  the date on which the person was sent (Art. 87b(4), third subparagraph), and from the date of
   the claim for unemployment benefits (Art. 87b(6)).
 
 ## Telework
@@ -58,8 +59,8 @@ telework in the State of residence, or an activity in a third State, or who are 
    telework Framework Agreement.
 2. Old-age pensions: Art. 6 aggregation, Art. 52 independent and pro rata benefit, Art. 57
    periods of less than one year.
-3. Unemployment: Art. 64(1)(c) export period, Art. 65 (both versions) and the reimbursement under
-   the current Art. 65(6) and (7).
+3. Unemployment: Art. 64(1)(c) export period, Art. 65 (both versions), Art. 65a(1) and (2) of the
+   previous text and the reimbursement under the current Art. 65(6) and (7).
 
 Arithmetic: shares are whole percentages of working time or remuneration; periods are whole
 months; amounts are natural numbers (for example cents). The pro rata benefit is
@@ -75,6 +76,13 @@ Assumptions (also stated at each definition):
   is subject to the administration's State (Art. 11(3)(b), Art. 13(4)).
 * A posting that does not qualify under Art. 12 leaves the person subject to the host State
   (Art. 11(3)(a)): the person is assumed to work only there during the posting.
+* Art. 57(2) makes the other institutions take the short periods of a relieved institution
+  into account "for the purposes of Article 52(1)(b)(i)" (the theoretical amount); read a
+  contrario, as Art. 48(2) of Regulation (EEC) No 1408/71 said expressly, they are left out of
+  the ratio of Art. 52(1)(b)(ii) (`ratioTotal`), although that point speaks of the periods
+  completed under the legislations of "all the Member States concerned".
+* Art. 87b(4), third subparagraph, keeps the old Art. 12 for persons sent before 2 November
+  2028; the old Art. 14(1) to (3) of 987/2009, which implement it, are assumed to follow it.
 * The old Art. 14(1) of 987/2009 ("immediately before the start of his employment, ... already
   subject to the legislation") is read with the Practical Guide on applicable legislation as at
   least one month; the new text says three months.
@@ -84,12 +92,27 @@ Assumptions (also stated at each definition):
 
 Not modelled: Art. 11(2), (4) and (5) (cash benefits, vessels, flight crew), Art. 14(5a), (10)
 to (12) of 987/2009 (registered office, 24-month reassessment, non-EU residence and employers),
-procedures (A1 attestations, Arts. 15 to 21 of 987/2009), Art. 16(2), Art. 65a and the specific
-Danish, Luxembourg and other national rules in the Annexes. The rest of the pensions chapter
-(Arts. 50, 52(2), (4) and (5), 53 to 56, 57(4), 58 and 59) is in
-`EuLawLean/Social/PensionCoordination.lean`; Arts. 60a to 64a (aggregation, competence,
-reference salary, residence rules and the rest of Art. 64) are in
-`EuLawLean/Social/UnemploymentBenefits.lean`.
+Art. 16(2), Art. 65a(3) of the previous text (export with extension up to the end of
+entitlement) and the specific Danish, Luxembourg and other national rules in the Annexes. The
+transitional period of Art. 87b(4), first and second subparagraphs, is in
+`EuLawLean/Social/CoordinationPrinciples.lean` (see `applicableLegislation`).
+
+Other parts of the two Regulations are modelled in other modules of `EuLawLean/Social/`:
+* Regulation 883/2004: Art. 1 and Art. 15 in `CoordinationDefinitions`; Arts. 2 to 5, 7 to 10,
+  14, 66 and 87 to 87b in `CoordinationPrinciples`; sickness benefits in `SicknessBenefits`
+  (Arts. 17 to 21 and 31 to 35) and `PensionersSickness` (Arts. 22 to 30); invalidity in
+  `Invalidity`; accidents at work and death grants in `AccidentsAtWork`; the rest of the
+  pensions chapter (Arts. 50, 52(2), (4) and (5), 53 to 56, 57(4), 58 and 59) in
+  `PensionCoordination` and `PensionSpecialSchemes`; Arts. 60a to 64a (aggregation, competence,
+  reference salary, residence rules and the rest of Art. 64) in `UnemploymentBenefits`; family
+  benefits and special non-contributory cash benefits in `FamilyBenefits`; Title IV and
+  Arts. 88 to 91 in `AdministrativeCommission`; Title V in `CoordinationCooperation`.
+* Regulation 987/2009: Title I in `ImplementingGeneralProvisions` (Art. 12(3) to (6) in
+  `PensionProcedure`, Art. 13 in `PeriodConversion`); Title II (Arts. 15 to 21,
+  procedures and A1 attestations) in `ApplicableLegislationProcedure`; Title III in
+  `SicknessProcedure`, `AccidentsProcedure`, `PensionProcedure` and
+  `UnemploymentFamilyProcedure`; Title IV in `Reimbursements`, `RecoveryAndOffsetting` and
+  `CrossBorderRecovery`; Title V in `ImplementingFinalProvisions`.
 -/
 
 namespace EuLaw.Social.SocialSecurity
@@ -176,6 +199,10 @@ structure Posting where
       run of postings, and the interruption since the end of that run, in months. -/
   previousRunMonths : Nat := 0
   gapMonths : Nat := 0
+  /-- Art. 87b(4), third subparagraph: the date on which the employed person was sent, or the
+      self-employed person went to pursue the activity, in the host State. It selects the version
+      of Art. 12 (`postingVersion`); `none` stands for the date of the situation. -/
+  sentOn : Option Date := none
   deriving DecidableEq, Repr
 
 /-- A person's situation at a given date. -/
@@ -214,7 +241,8 @@ def teleworkSignatories : List (MemberState × Date) :=
 def teleworkSignatory (s : MemberState) (d : Date) : Bool :=
   teleworkSignatories.any fun (t, start) => t == s && decide (start ≤ d)
 
-/-- Remove duplicates, keeping first occurrences. -/
+/-- Remove duplicates, keeping the last occurrence of each Member State
+    (`dedup [.FR, .DE, .FR] = [.DE, .FR]`). -/
 def dedup : List MemberState → List MemberState
   | [] => []
   | s :: l => if s ∈ dedup l then dedup l else s :: dedup l
@@ -301,6 +329,15 @@ def postingQualifies : Version → Posting → Bool
   | .current => postingQualifiesCurrent
   | .reformed => postingQualifiesReformed
 
+/-- Art. 87b(4), third subparagraph, and Art. 91, third paragraph, point (2)(e): the version of
+    Art. 12 for a posting assessed on `d`, selected by the date on which the person was sent
+    (`sentOn`, by default `d`): "Article 12, in the version in force before 1 November 2026, shall
+    continue to apply to employed persons who are sent to, or self-employed persons who pursue a
+    similar activity in, another Member State before 2 November 2028". Assumption: Art. 14(1) to
+    (3) of 987/2009, which implement Art. 12, follow the same version (987/2009 has no
+    transitional rule of its own for them). -/
+def postingVersion (d : Date) (p : Posting) : Version := versionOn (p.sentOn.getD d)
+
 /-- The State of the employer's seat if all employments share it. -/
 def commonSeat : List Employment → Option MemberState
   | [] => none
@@ -332,7 +369,17 @@ def activityRule (s : Situation) : MemberState :=
   | [st] => st                                           -- Art. 11(3)(a), Art. 13(3)
   | _ => art13_1 s.residence s.employments               -- Art. 13(1), Art. 13(3)
 
-/-- Title II: the Member State whose legislation applies (Art. 11(1): a single one). -/
+/-- Title II: the Member State whose legislation applies (Art. 11(1): a single one), under the
+    rules of Title II in application on the date of the situation (for Art. 12, on the date of
+    sending, `postingVersion`). Not applied here: the transitional period of Art. 87b(4), first and
+    second subparagraphs, under which, where the rules applicable from 2 November 2028 designate
+    another legislation, "the legislation applicable before that date shall continue to apply for
+    a transitional period lasting for as long as the situation remains unchanged", ending "in any
+    event" on 2 November 2036, unless the person requests otherwise. It needs the legislation
+    applicable before that date, the date of any change and the request, and is modelled by
+    `CoordinationPrinciples.transition87b`, whose `current` is the result of this function; that
+    module imports this one, not the reverse. The period does not apply to Art. 12 (third
+    subparagraph), which `postingVersion` handles. -/
 def applicableLegislation (s : Situation) : MemberState :=
   match s.art16Agreement with
   | some m => m                                          -- Art. 16(1)
@@ -347,7 +394,8 @@ def applicableLegislation (s : Situation) : MemberState :=
   | .reformed, some u => u                               -- Art. 13(4a), from 2028
   | _, _ =>
   match s.posting with
-  | some p => if postingQualifies (versionOn s.date) p then p.sending else p.host  -- Art. 12
+  | some p =>                                            -- Art. 12, Art. 87b(4)
+    if postingQualifies (postingVersion s.date p) p then p.sending else p.host
   | none =>
   match teleworkAgreement s with
   | some seat => seat                                    -- Art. 16(1), Framework Agreement
@@ -371,12 +419,18 @@ theorem legislation_exists (s : Situation) : ∃ m, SubjectTo s m := ⟨_, rfl�
 theorem posting_keeps_sending (s : Situation) (p : Posting)
     (h16 : s.art16Agreement = none) (hc : s.civilServant = none) (hm : s.militaryService = none)
     (hu : s.unemploymentBenefitFrom = none) (hp : s.posting = some p)
-    (hq : postingQualifies (versionOn s.date) p = true) :
+    (hq : postingQualifies (postingVersion s.date p) p = true) :
     applicableLegislation s = p.sending := by
   unfold applicableLegislation
   rw [h16, hc, hm, hu, hp]
-  generalize versionOn s.date = v at hq ⊢
-  cases v <;> simp_all
+  cases hv : versionOn s.date <;> simp_all
+
+/-- Art. 87b(4), third subparagraph: a person sent before 2 November 2028 stays under the old
+    Art. 12 on every later date. -/
+theorem posting_sent_before_reform (d s : Date) (p : Posting) (hs : p.sentOn = some s)
+    (h : ¬ reformDate ≤ s) :
+    postingQualifies (postingVersion d p) p = postingQualifiesCurrent p := by
+  simp [postingVersion, versionOn, hs, h, postingQualifies]
 
 /-- Art. 12(1) and (2): an anticipated duration over 24 months never qualifies, in either
     version. -/
@@ -505,8 +559,10 @@ def total : List Nat → Nat
   | [] => 0
   | x :: l => x + total l
 
-/-- Art. 6: the periods taken into account, those of all Member States (Art. 57(2): short
-    periods included). -/
+/-- Art. 6: the periods taken into account, those of all Member States, short periods included
+    (Art. 57(2): "The competent institution of each of the Member States concerned shall take
+    into account the periods referred to in paragraph 1, for the purposes of Article
+    52(1)(b)(i)", that is for the theoretical amount, an input here). -/
 def aggregated (cs : List PensionClaim) : Nat := total (cs.map (·.periods))
 
 /-- Art. 6: a condition of a minimum period is satisfied with aggregation. -/
@@ -524,18 +580,30 @@ def oneYear : Nat := 12
 def relieved (c : PensionClaim) : Bool :=
   decide (c.periods < oneYear) && c.independent.isNone
 
+/-- Art. 52(1)(b)(ii) with Art. 57(2): the total duration of the periods in the ratio of the
+    pro rata benefit. Art. 57(2) makes the other institutions take the periods of less than one
+    year of a relieved institution into account "for the purposes of Article 52(1)(b)(i)" only,
+    that is for the theoretical amount; read a contrario (as Art. 48(2) of Regulation (EEC)
+    No 1408/71 said expressly: "for the purposes of applying Article 46(2) excepting
+    subparagraph (b)"), they are left out of the ratio, so the other States bear them. -/
+def ratioTotal (cs : List PensionClaim) : Nat :=
+  total ((cs.filter fun c => !relieved c).map (·.periods))
+
 /-- Arts. 52(1) and (3) and 57(1): the amount due from one institution, the higher of the
-    independent and the pro rata benefit, given the aggregated periods. -/
+    independent and the pro rata benefit, given the total duration of the periods in the ratio
+    (`ratioTotal` in `awards`: Art. 57(2) leaves the periods of a relieved institution out of the
+    ratio). -/
 def award (c : PensionClaim) (totalPeriods : Nat) : Nat :=
   if relieved c then 0
   else max (c.independent.getD 0) (proRata c.theoretical c.periods totalPeriods)
 
-/-- Arts. 52 and 57(3): the amount due from each Member State. If every institution is relieved
+/-- Arts. 52 and 57: the amount due from each Member State, the ratio resting on the periods of
+    the institutions not relieved (`ratioTotal`, Art. 57(2)). If every institution is relieved
     under Art. 57(1), the last of them (the last claim in the list, assumed to be the last State
     whose conditions are satisfied) provides the benefit as if all periods had been completed
-    under its legislation, that is its theoretical amount. -/
+    under its legislation, that is its theoretical amount (Art. 57(3)). -/
 def awards (cs : List PensionClaim) : List (MemberState × Nat) :=
-  let t := aggregated cs
+  let t := ratioTotal cs
   if cs.all relieved then
     match cs.getLast? with
     | none => []
@@ -620,6 +688,38 @@ theorem award_short (c : PensionClaim) (t : Nat) (h : c.periods < 12)
   have : relieved c = true := by simp [relieved, oneYear, h, hi]
   simp [award, this]
 
+/-- Art. 57(2): the ratio never rests on more periods than those aggregated under Art. 6. -/
+theorem ratioTotal_le (cs : List PensionClaim) : ratioTotal cs ≤ aggregated cs := by
+  unfold ratioTotal aggregated
+  induction cs with
+  | nil => simp [total]
+  | cons c cs ih =>
+    by_cases h : relieved c = true
+    · simp only [List.filter_cons, h, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
+        List.map_cons, total]
+      omega
+    · simp only [List.filter_cons, h, Bool.not_false, ↓reduceIte, List.map_cons, total]
+      omega
+
+/-- Without a relieved institution, the ratio rests on all the aggregated periods, as before. -/
+theorem ratioTotal_eq (cs : List PensionClaim) (h : ∀ c ∈ cs, relieved c = false) :
+    ratioTotal cs = aggregated cs := by
+  unfold ratioTotal aggregated
+  rw [List.filter_eq_self.mpr]
+  intro c hc
+  simp [h c hc]
+
+/-- Art. 57(2): leaving the short periods out of the ratio never lowers what an institution
+    pays. -/
+theorem award_ratioTotal_ge (c : PensionClaim) (cs : List PensionClaim) (h : 0 < ratioTotal cs) :
+    award c (aggregated cs) ≤ award c (ratioTotal cs) := by
+  unfold award
+  split
+  · exact Nat.le_refl _
+  · refine Nat.max_le.mpr ⟨Nat.le_max_left _ _, Nat.le_trans ?_ (Nat.le_max_right _ _)⟩
+    unfold proRata
+    exact Nat.div_le_div_left (ratioTotal_le cs) h
+
 /-- Art. 6: aggregation never makes a minimum-period condition harder to satisfy than the
     periods of one State alone. -/
 theorem aggregation_monotone (minimum : Nat) (c : PensionClaim) (cs : List PensionClaim)
@@ -676,8 +776,8 @@ structure UnemployedPerson where
   /-- Art. 65(2), third subparagraph, new: entitled under the competent legislation alone and
       chooses to register there. -/
   choosesCompetent : Bool := false
-  /-- Art. 65(3), new: last activity self-employed and the State of residence notified that no
-      self-employed are covered by its unemployment scheme. -/
+  /-- Art. 65(3), new, and previous Art. 65a(1): last activity self-employed and the State of
+      residence notified that no self-employed are covered by its unemployment scheme. -/
   selfEmployedNoScheme : Bool := false
   /-- Art. 65(7), current: periods of activity in the competent State in the preceding 24
       months, in months. -/
@@ -700,16 +800,25 @@ def art65Version (u : UnemployedPerson) : Version :=
 /-- Art. 65(2)(c), new: 22 weeks. -/
 def frontierWeeks : Nat := 22
 
-/-- Art. 65: the Member State whose institution provides the unemployment benefits. -/
+/-- Art. 65 and, in the previous text, Art. 65a(2): the Member State whose institution provides
+    the unemployment benefits. Previous Art. 65a(1) and (2): "a wholly unemployed person who, as
+    a frontier worker, has most recently completed periods of insurance as a self-employed person
+    ... in a Member State other than his/her Member State of residence and whose Member State of
+    residence has submitted notification that there is no possibility for any category of
+    self-employed persons to be covered by an unemployment benefits system" receives benefits
+    from "the Member State to whose legislation he/she was last subject". -/
 def unemploymentState (u : UnemployedPerson) : MemberState :=
   match u.kind with
   | .partially => u.competent                                   -- Art. 65(1), both versions
   | .wholly =>
     match art65Version u with
     | .current =>
-      -- Art. 65(2) and (5)(a): residence; non-frontier workers who do not return: the State of
-      -- last activity (Art. 65(2), third sentence, read with Art. 64).
-      if u.frontierWorker || u.inResidence then u.residence else u.competent
+      -- Art. 65a(1) and (2): self-employed frontier workers without a scheme in the State of
+      -- residence: the State of last activity. Art. 65(2) and (5)(a): residence; non-frontier
+      -- workers who do not return: the State of last activity (Art. 65(2), third sentence,
+      -- read with Art. 64).
+      if u.frontierWorker && u.selfEmployedNoScheme then u.competent
+      else if u.frontierWorker || u.inResidence then u.residence else u.competent
     | .reformed =>
       if u.inResidence && decide (u.uninterruptedWeeks < frontierWeeks) &&
           !u.selfEmployedNoScheme && !u.choosesCompetent

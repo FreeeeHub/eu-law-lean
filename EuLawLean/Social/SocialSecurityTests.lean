@@ -21,6 +21,9 @@ def in2029 : Date := ⟨2029, 3, 1⟩
 #guard versionOn ⟨2028, 11, 1⟩ == .current
 #guard versionOn ⟨2028, 11, 2⟩ == .reformed
 
+-- `dedup` keeps the last occurrence of each Member State (`AccidentsProcedure` relies on it).
+#guard dedup [.FR, .DE, .FR] == [.DE, .FR]
+
 /-! ## Art. 13(1): French resident, 30 % in France and 70 % in Germany, German employer -/
 
 def frenchResident : Situation :=
@@ -178,6 +181,15 @@ def recruited : Posting := { posted with recruitedForPosting := true, priorMonth
 #guard applicableLegislation { postedWorker with posting := some recruited } == .PL
 #guard applicableLegislation { postedWorker with date := in2029, posting := some recruited }
   == .DE
+-- Art. 87b(4), third subparagraph: the same worker sent on 1 September 2028 stays under the old
+-- Art. 12 in 2029, so Polish legislation still applies; sent on 2 November 2028, the new one.
+#guard applicableLegislation { postedWorker with
+    date := in2029, posting := some { recruited with sentOn := some ⟨2028, 9, 1⟩ } } == .PL
+#guard applicableLegislation { postedWorker with
+    date := in2029, posting := some { recruited with sentOn := some ⟨2028, 11, 2⟩ } } == .DE
+-- A replacement sent on 1 September 2028 does not benefit from the new Art. 12(3) in 2029.
+#guard applicableLegislation { postedWorker with
+    date := in2029, posting := some { replacement with sentOn := some ⟨2028, 9, 1⟩ } } == .DE
 
 -- New Art. 14(1a) of 987/2009: after a 20-month posting, a new 6-month posting to Germany
 -- needs a two-month interruption.
@@ -227,12 +239,16 @@ def spain : PensionClaim :=
 -- Same theoretical amount 1000: shares 571 + 428 = 999, one euro of rounding lost.
 #guard proRata 1000 240 420 + proRata 1000 180 420 == 999
 
--- Art. 57: 8 months in Austria give no Austrian benefit but count for the others (Art. 57(2)):
--- Italy 1400 * 240 / 428 = 785, Spain 1200 * 180 / 428 = 504 (still above 500).
+-- Art. 57: 8 months in Austria give no Austrian benefit (para. 1). The other institutions take
+-- them into account for the theoretical amount only (para. 2: "for the purposes of Article
+-- 52(1)(b)(i)"; the theoretical amounts here are inputs), not in the ratio of Art. 52(1)(b)(ii):
+-- Italy 1400 * 240 / 420 = 800, Spain 1200 * 180 / 420 = 514, as without Austria; with the 8
+-- months in the ratio they would get 785 and 504.
 def austria : PensionClaim :=
   { state := .AT, periods := 8, independent := none, theoretical := 1300 }
 #guard aggregated [italy, spain, austria] == 428
-#guard awards [italy, spain, austria] == [(.IT, 785), (.ES, 504), (.AT, 0)]
+#guard ratioTotal [italy, spain, austria] == 420
+#guard awards [italy, spain, austria] == [(.IT, 800), (.ES, 514), (.AT, 0)]
 -- Art. 57(3): only short periods everywhere: the last State pays its theoretical amount.
 #guard awards [{ state := .FR, periods := 6, independent := none, theoretical := 90 },
                { state := .BE, periods := 10, independent := none, theoretical := 120 }]
@@ -269,6 +285,16 @@ def frontier : UnemployedPerson :=
 #guard reimbursementMonths { frontier with monthsInLast24 := 8 } == 3
 -- Partial unemployment: the competent State.
 #guard unemploymentState { frontier with kind := .partially } == .NL
+-- Previous Art. 65a(1) and (2): a self-employed frontier worker whose State of residence
+-- notified that no self-employed person can be covered by its unemployment scheme is paid by the
+-- State of last activity, which reimburses nothing (Art. 65(6) concerns benefits paid by the
+-- State of residence).
+#guard unemploymentState { frontier with selfEmployedNoScheme := true } == .NL
+#guard reimbursementMonths { frontier with selfEmployedNoScheme := true } == 0
+-- Art. 65a applies to frontier workers only; another worker who returns to the State of
+-- residence is still paid there (Art. 65(2) and (5)(a)).
+#guard unemploymentState { frontier with selfEmployedNoScheme := true, frontierWorker := false }
+  == .BE
 -- Claimed from 2 November 2028: 30 uninterrupted weeks in the Netherlands, so the Netherlands
 -- pays, and no reimbursement.
 def frontier2029 : UnemployedPerson := { frontier with date := in2029, claimDate := in2029 }

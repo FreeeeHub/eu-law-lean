@@ -139,7 +139,7 @@ theorem insured_only_competent (s : Situation) (m : MemberState)
 theorem insured_posted (s : Situation) (p : Posting)
     (h16 : s.art16Agreement = none) (hc : s.civilServant = none) (hm : s.militaryService = none)
     (hu : s.unemploymentBenefitFrom = none) (hp : s.posting = some p)
-    (hq : postingQualifies (versionOn s.date) p = true) :
+    (hq : postingQualifies (postingVersion s.date p) p = true) :
     insuredPerson s (fun x => x == p.sending) = true := by
   simp [insuredPerson, posting_keeps_sending s p h16 hc hm hu hp hq]
 

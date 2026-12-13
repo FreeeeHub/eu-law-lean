@@ -30,6 +30,7 @@
       "3",
       "4",
       "5",
+      "6",
       "7",
       "8",
       "9",
@@ -47,10 +48,7 @@
       "21",
       "22"
     ],
-    "note": "Portal mandate, definitions, content and design, waste-transfer thresholds and non-exceedance, national submissions and Portal incorporation, public disclosure and participation, guidance, delegated powers, enforcement, review, application and Annex III correlations. Operator data methods, totals, records and transitional duties are covered. Article 6(1) now includes the ordinary annual reporting trigger, operator report data and the Commission implementing-act safeguards. All nine Annex I activity rows and their capacity conditions are represented, using the applicable IED findings for the cross-references. All 94 Annex II pollutant rows supply medium-specific thresholds, including the BTEX sum rule. The implementing decision’s raw-material, energy and water fields are checked in their prescribed units and reporting years. Production-volume metrics and operating hours are checked by activity. Measurements on the statutory basis and the staggered application to newly covered pig and poultry installations remain external inputs.",
-    "partly": [
-      "6"
-    ],
+    "note": "Portal mandate, definitions, content and design, waste-transfer thresholds and non-exceedance, national submissions and Portal incorporation, public disclosure and participation, guidance, delegated powers, enforcement, review, application and Annex III correlations. Operator data methods, totals, records and transitional duties are covered. Article 6(1) now includes the ordinary annual reporting trigger, operator report data and the Commission implementing-act safeguards. All nine Annex I activity rows and their capacity conditions are represented, using the applicable IED findings for the cross-references. All 94 Annex II pollutant rows supply medium-specific thresholds, including the BTEX sum rule. The implementing decision’s raw-material, energy and water fields are checked in their prescribed units and reporting years. Production-volume metrics and operating hours are checked by activity. The first reporting years include the staggered schedule for newly covered pig and poultry installations. Measurements on the statutory basis and historical IED scope findings are case inputs.",
     "version": "32024R1244"
   }
 }

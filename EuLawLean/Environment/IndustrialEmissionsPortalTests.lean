@@ -317,6 +317,47 @@ private def operatorContext : AnnualOperatorContext where
 #guard memberStateStatusReportRequired .above 2027 2027 .annually none == some false
 #guard memberStateStatusReportRequired .unknown 2027 2027 .annually none == none
 
+-- Decision (EU) 2026/2267, Art. 4: distinguish exact capacity boundaries,
+-- the historical IED exception, unknown facts and scope exclusions.
+#guard PortalInstallationScope.otherInScope.reportingStart == .firstYear 2027
+#guard PortalInstallationScope.outside.reportingStart == .outside
+#guard (PortalInstallationScope.pigOrPoultryInScope (some true) none).reportingStart ==
+  .firstYear 2027
+#guard (PortalInstallationScope.pigOrPoultryInScope (some false) (some 600_000)).reportingStart ==
+  .firstYear 2030
+#guard (PortalInstallationScope.pigOrPoultryInScope (some false) (some 599_999)).reportingStart ==
+  .firstYear 2031
+#guard (PortalInstallationScope.pigOrPoultryInScope (some false) (some 400_000)).reportingStart ==
+  .firstYear 2031
+#guard (PortalInstallationScope.pigOrPoultryInScope (some false) (some 399_999)).reportingStart ==
+  .firstYear 2032
+#guard (PortalInstallationScope.pigOrPoultryInScope (some false) none).reportingStart ==
+  .unresolved
+#guard (PortalInstallationScope.pigOrPoultryInScope none (some 600_000)).reportingStart ==
+  .unresolved
+
+private def capacityAt600 : IndustrialEmissions.Herd :=
+  ⟨0, 0, 0, 2_000, 0, 0, 0, 0, 0, 0, 0, false⟩
+private def newlyCoveredAt600 : PortalInstallationScope :=
+  PortalInstallationScope.forHerd capacityAt600 (some false)
+
+#guard newlyCoveredAt600.reportingStart == .firstYear 2030
+#guard newlyCoveredAt600.reportingStart.reportRequired 2029 == some false
+#guard newlyCoveredAt600.reportingStart.reportRequired 2030 == some true
+#guard PortalReportingStart.outside.reportRequired 2033 == some false
+#guard PortalReportingStart.unresolved.reportRequired 2033 == none
+#guard rawMaterialsFirstReportingYear == 2028
+#guard scheduledMemberStateStatusReportRequired newlyCoveredAt600 .equal 2029
+  .annually none == some false
+#guard scheduledMemberStateStatusReportRequired newlyCoveredAt600 .equal 2030
+  .firstObservationOrReturn (some .below) == some true
+#guard scheduledMemberStateStatusReportRequired newlyCoveredAt600 .equal 2031
+  .firstObservationOrReturn (some .below) == some false
+#guard scheduledMemberStateStatusReportRequired .outside .below 2031 .annually none ==
+  some false
+#guard scheduledMemberStateStatusReportRequired (.pigOrPoultryInScope none none)
+  .below 2030 .annually none == none
+
 -- Art. 7(1), Decision (EU) 2026/2267, Arts. 1-2: reuse administrative
 -- information already reported under the IED and keep the two dates separate.
 #guard !administrativeItemRequired true true

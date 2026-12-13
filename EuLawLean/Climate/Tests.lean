@@ -99,6 +99,23 @@ private def outermostCall : Compliance.Ship :=
 #guard FreeAllocation.allocation 500000 2030 true {} == 257500
 #guard FreeAllocation.allocation 500000 2033 true {} == 70000
 #guard FreeAllocation.allocation 500000 2034 true {} == 0
+-- Art. 16(9) of Delegated Regulation 2019/331. Test either side of the midpoint
+-- and document the tie convention. Check the effect on withheld allowances too.
+#guard FreeAllocation.nearestAllowance 12_499 == 12
+#guard FreeAllocation.nearestAllowance 12_500 == 13
+#guard FreeAllocation.nearestAllowance 12_501 == 13
+#guard FreeAllocation.allocation 100_001 2026 true {} == 97_501
+#guard FreeAllocation.withheld 100_001 2026 {} == 2_500
+#guard FreeAllocation.allocation 100_001 2026 false {} == 100_001
+#guard FreeAllocation.allocation 100_021 2026 true {} == 97_520
+#guard FreeAllocation.allocation 100_020 2026 true {} == 97_520
+-- Arts. 16(4a), (6), (8) and 22a. Round 97,506.825 to 97,507 before the
+-- reduction. Rounding the combined 78,005.46 just once would give 78,005.
+#guard FreeAllocation.afterCBAM 100_007 2026 true == 97_507
+#guard FreeAllocation.allocation 100_007 2026 true { auditNotImplemented := true } == 78_006
+#guard FreeAllocation.allocation 100_007 2026 true
+  { auditNotImplemented := true, climatePlanMissing := true } == 78_006
+#guard FreeAllocation.allocation 100_001 2034 true {} == 0
 -- Energy audit recommendations not implemented: 80 % of the reduced amount.
 #guard FreeAllocation.allocation 500000 2026 true { auditNotImplemented := true } == 390000
 -- Both conditions: still 80 %, not 60 %.

@@ -35,13 +35,18 @@ Climate Fund under Art. 10a(8b), applied also in 2026 by Art. 2 of Regulation (E
 
 ## Model and arithmetic
 
-Factors are in per mille. The allocation of an installation for a product is
-`preliminary x CSCF x CBAM factor x conditionality`, each a per-mille factor, with one division
-by 10^9 at the end, rounded down (Delegated Regulation 2019/331 computes preliminary allocations
-as benchmark x historical activity level x carbon leakage exposure factor; the preliminary
-amount is an input here). The two 20 % reductions are read as one reduction to 80 % (the
-Directive says that both lead to "the reduction by 20 %" and caps at 80 %; they are not
-cumulated). Whether the installation produces CBAM goods is an input.
+For [Directive 2003/87/EC, Art. 10a](https://eur-lex.europa.eu/eli/dir/2003/87/2024-03-01/eng)
+read [Delegated Regulation 2019/331](https://eur-lex.europa.eu/eli/reg_del/2019/331/2024-01-01/eng),
+consolidation 02019R0331-20240101, Arts. 16(4a), (6), (8), (9) and 22a to 22c. Checked
+13 December 2026. Factors are per mille. The input is a whole benchmark-based amount
+after the exposure factor but before CBAM. Assume a single sub-installation with no
+further deductions and the modelled CSCF. Apply CBAM to the sub-installation before
+taking the installation total, then apply the CSCF. Art. 16(9) requires the nearest
+integer for the numbers at both levels. Arts. 22a to 22c apply a single reduction to
+the final annual amount. We also express the reduced award in whole allowances using
+the same rounding convention. For exact halves assume rounding upwards. The rule does
+not specify a tie-break. Calculation of a fractional benchmark amount upstream, and
+aggregation of heterogeneous sub-installations, are outside this helper.
 
 Pending, not modelled: COM(2026) 616 would slow the CBAM factor phase-out (press reports describe
 an extension to 2038), and COM(2026) 619 would raise heat and fuel benchmark allocations for 2026
@@ -90,11 +95,34 @@ structure Conditionality where
 def Conditionality.factor (c : Conditionality) : Nat :=
   if c.auditNotImplemented || c.climatePlanMissing then 800 else 1000
 
-/-- Free allocation for one product of an installation in year `y`: the preliminary amount
-    (benchmark x activity level x exposure factor) adjusted by the CSCF, the CBAM factor if the
-    product is a CBAM good, and conditionality. Rounded down. -/
+/-- Art. 16(9) of Delegated Regulation 2019/331. Express a non-negative number of
+    thousandths of an allowance as a whole number, with half units rounded up. -/
+def nearestAllowance (thousandths : Nat) : Nat := (thousandths + 500) / 1000
+
+/-- Art. 16(9). The error never exceeds half an allowance. At exact halves the
+    upper neighbour is selected, so the error on the lower side is strictly smaller. -/
+theorem nearestAllowance_error (n : Nat) :
+    1000 * nearestAllowance n ≤ n + 500 ∧ n < 1000 * nearestAllowance n + 500 := by
+  unfold nearestAllowance
+  omega
+
+/-- Art. 16(9). Rounding cannot reverse the order of two allocations. -/
+theorem nearestAllowance_mono {a b : Nat} (h : a ≤ b) :
+    nearestAllowance a ≤ nearestAllowance b := by
+  unfold nearestAllowance
+  omega
+
+/-- Art. 16(4a), (6) and (9) of Delegated Regulation 2019/331. Single-product
+    preliminary installation total, with the CBAM factor applied where appropriate. -/
+def afterCBAM (preliminary y : Nat) (cbamGood : Bool) : Nat :=
+  nearestAllowance (preliminary * (if cbamGood then cbamFactor y else 1000))
+
+/-- Art. 16(8) and (9) and Arts. 22a to 22c of Delegated Regulation 2019/331.
+    Apply the CSCF to the preliminary installation total, then conditionality to
+    the resulting final amount. The latter reduction can be triggered only once. -/
 def allocation (preliminary y : Nat) (cbamGood : Bool) (c : Conditionality) : Nat :=
-  preliminary * cscf y * (if cbamGood then cbamFactor y else 1000) * c.factor / 1000000000
+  let finalAmount := nearestAllowance (afterCBAM preliminary y cbamGood * cscf y)
+  nearestAllowance (finalAmount * c.factor)
 
 /-- Art. 10a(1a), third subparagraph: the allowances withheld from CBAM goods (for the
     Innovation Fund). -/
@@ -150,30 +178,34 @@ theorem factor_le (c : Conditionality) : c.factor ≤ 1000 := by
 /-- A CBAM good never receives more free allocation than the same product outside CBAM. -/
 theorem cbam_le_nonCbam (p y : Nat) (c : Conditionality) :
     allocation p y true c ≤ allocation p y false c := by
-  simp only [allocation]
-  apply Nat.div_le_div_right
+  unfold allocation afterCBAM
+  apply nearestAllowance_mono
   apply Nat.mul_le_mul_right
-  exact Nat.mul_le_mul_left _ (cbamFactor_le y)
+  apply nearestAllowance_mono
+  apply Nat.mul_le_mul_right
+  exact nearestAllowance_mono (Nat.mul_le_mul_left _ (cbamFactor_le y))
 
 /-- Free allocation for a CBAM good never increases from one year to a later one (the CSCF being
     100 % throughout 2026 to 2030). -/
 theorem cbam_allocation_antitone (p : Nat) (c : Conditionality) {a b : Nat} (h : a ≤ b) :
     allocation p b true c ≤ allocation p a true c := by
-  simp only [allocation, cscf_full]
-  apply Nat.div_le_div_right
+  simp only [allocation, afterCBAM, cscf_full, ite_true]
+  apply nearestAllowance_mono
   apply Nat.mul_le_mul_right
-  exact Nat.mul_le_mul_left _ (cbamFactor_antitone h)
+  apply nearestAllowance_mono
+  apply Nat.mul_le_mul_right
+  exact nearestAllowance_mono (Nat.mul_le_mul_left _ (cbamFactor_antitone h))
 
 /-- From 2034 a CBAM good receives no free allocation at all. -/
 theorem cbam_allocation_zero (p y : Nat) (c : Conditionality) (h : 2034 ≤ y) :
     allocation p y true c = 0 := by
-  simp [allocation, cbamFactor_zero y h]
+  simp [allocation, afterCBAM, nearestAllowance, cbamFactor_zero y h]
 
 /-- Conditionality never raises allocation. -/
 theorem conditionality_le (p y : Nat) (g : Bool) (c : Conditionality) :
     allocation p y g c ≤ allocation p y g {} := by
   simp only [allocation]
-  apply Nat.div_le_div_right
+  apply nearestAllowance_mono
   apply Nat.mul_le_mul_left
   have : ({} : Conditionality).factor = 1000 := rfl
   rw [this]; exact factor_le c

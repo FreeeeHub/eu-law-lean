@@ -5,7 +5,110 @@ import EuLawLean.Social.ImplementingFinalProvisions
 /-!
 # Miscellaneous, transitional and final provisions of Regulation (EEC) No 574/72
 
-DOCSTRING-PLACEHOLDER
+Source: Regulation (EEC) No 574/72 of the Council of 21 March 1972 laying down the procedure for
+implementing Regulation (EEC) No 1408/71, OJ L 74, 27.3.1972, p. 1, CELEX 31972R0574, Title VI
+"Miscellaneous provisions" (Arts. 108 to 116), Title VIa "Provisions governing electronic data
+processing" (Arts. 117 to 117c) and Title VII "Transitional and final provisions" (Arts. 118 to
+122). Version used: the last consolidated text, `01972R0574-20090302`, retrieved from CELLAR on
+13 December 2026, compared with the French text of the same consolidation. The provisions are those
+of the consolidated version of Regulation (EC) No 118/97 (the base `B`), with Title VIa inserted by
+Regulation (EC) No 1290/97 (`M1`) and Art. 117(1) as amended by Regulation (EC) No 631/2004
+(`M10`), Art. 120 as replaced by Regulation (EC) No 307/1999 (`M4`) and Art. 122 as replaced by
+Regulation (EC) No 1399/1999 (`M5`). "The Regulation" means Regulation (EEC) No 1408/71. Titles I
+to III are in `EuLawLean/Social/OldImplementingProvisions.lean`.
+
+Regulation 574/72 applies when Regulation 1408/71 does (`OldPensionCoordination.governing`); its
+repeal and residual application are modelled in `ImplementingFinalProvisions` (Art. 96 of
+Regulation 987/2009, `reg574Applies`). The successor rules are Arts. 6, 8, 9, 21(2), 71 to 85, 87,
+92 and 94 of Regulation 987/2009, modelled in `ImplementingGeneralProvisions`,
+`ApplicableLegislationProcedure`, `RecoveryAndOffsetting`, `CrossBorderRecovery`,
+`ImplementingFinalProvisions` and `PensionProcedure`.
+
+## What is modelled
+
+1. Art. 108: proof of the status of seasonal worker, with the definition of Art. 1(c) of 1408/71
+   (`OldCoordinationPrinciples.SeasonalFacts`).
+2. Art. 109: payment of contributions by the employed person for an employer with no place of
+   business in the State of employment.
+3. Arts. 110 to 112: the good offices of the institution of residence, the deduction of
+   overpayments from pension arrears and from other payments, the deduction of assistance, and the
+   overpayments that remain finally chargeable (Case 199/88 Cabras).
+4. Art. 113: refunds and debits for benefits in kind provided to persons employed in international
+   transport.
+5. Art. 114: provisional benefits in a dispute on the applicable legislation or the institution.
+6. Art. 115: the procedure of a medical examination carried out for another Member State.
+7. Arts. 116 and 121: agreements recorded in Annex 5 and agreements in force on 30 September 1972.
+8. Arts. 117 to 117c: who does what in electronic data processing, and the prior opinion of the
+   Technical Commission.
+9. Arts. 118 to 119a: double award and reassessment for contingencies before 1 October 1972,
+   1 July 1982 and 1 January 1987, and the revision of pensions awarded before 1 January 1987.
+10. Art. 120: application to students, except Arts. 10 and 10a.
+11. Art. 122: amendment of the Annexes.
+
+## Differences from Regulation 987/2009, proved below or shown in the tests
+
+* Art. 109 looks at the State of employment, Art. 21(2) of 987/2009 at the competent State: a
+  posted worker can take over the payment of contributions under 574/72 only, a worker employed in
+  a non-competent State by an employer established there under 987/2009 only (`art109_differs`;
+  the same where the person works in the competent State, `art109_agrees`).
+* Art. 111(1) recovers a pension overpayment from arrears without a time limit and passes the
+  remainder to the general deduction of para. 2; Art. 72(2) of 987/2009 uses arrears only and only
+  if the creditor answers within two months (`art111_ge_art72_2`, `art111Pension_eq`). Arts.
+  111(2) and (3) are Arts. 72(1) and (3) (the same functions).
+* Art. 114 gives provisional benefits under the legislation of the place of residence even in a
+  dispute on the applicable legislation, where Art. 6(1) of 987/2009 makes the person subject
+  provisionally to a legislation by an order of priority (`art114_vs_art6_1`); in a dispute on the
+  institution the rule is that of Art. 6(2) (`art114_eq_art6_2`).
+* Art. 119a(2) has no guarantee against a reduction on reassessment, unlike Arts. 118(2) and
+  119(2) and Art. 94(2) of 987/2009 (`reassessment_119a_may_reduce`); Art. 119a(4) gives one year
+  where Art. 87(6) of 883/2004 gives two (`one_year_not_two`).
+* Art. 112 (irrecoverable overpayments finally chargeable to the institution) has no counterpart
+  in the text of Regulation 987/2009.
+* Same result: the double award of Arts. 118(1) and 119(1) is that of Art. 94(1) of 987/2009
+  (`transitional`, reusing `PensionProcedure`); the agreements of Art. 121(2) continue under
+  Art. 9(3) of 987/2009 if listed in its Annex 1 (`agreement_chain`); the examining institution of
+  Art. 115 is that of Art. 87(1) of 987/2009 (`examining_state`).
+
+Arithmetic: amounts in natural numbers (for example cents).
+
+## Case law
+
+Operative part read on CELLAR on 13 December 2026: Case 199/88 Cabras, 21 March 1990 (Art. 112 as
+codified by Regulation (EEC) No 2001/83), point 2: where a recalculation under Art. 51(2) of 1408/71
+reduces the benefit of one institution and the other institution holds no arrears, Art. 112 does not
+oblige the first institution to bear the overpayment; grounds, paras. 41 to 43: Art. 111 is only an
+option, the institution may recover directly from the recipient, and the lack of arrears does not
+make recovery impossible. No other judgment in the CELLAR metadata of 31972R0574 interprets
+Arts. 108 to 122; Case C-250/13 Wagener interprets Art. 107(6), outside this module.
+
+## Assumptions (also stated at each definition)
+
+* Art. 108: a certificate replaces the stamped contract only where no seasonal contract was
+  concluded in the State of work.
+* Art. 111(1): what cannot be deducted from the arrears is deducted under para. 2 only if the
+  legislation of the creditor allows the request; the limits of the legislation of the paying
+  institution are an input (`RecoveryAndOffsetting.Means`).
+* Art. 112: recovery is impossible only if neither deduction nor direct recovery is possible
+  (Cabras); the route of the payment (directly or through another institution) does not matter.
+* Arts. 116 and 121: an agreement not entered in Annex 5 has no effect under the implementing
+  Regulation; an agreement of Art. 121(2) must have been in force on 30 September 1972.
+* Arts. 118 and 119: the date of implementation in a Member State, if later than 1 October 1972 or
+  1 July 1982, is an input.
+* Art. 119a(2): the reassessment gives the amount under the Regulation, even if lower; the
+  reservation "without prejudice to the provisions of Article 3" (the same in the French text) is
+  not modelled.
+* Art. 119a(4): the year runs under Regulation (EEC, Euratom) No 1182/71, as for the two years of
+  Art. 87(6) of 883/2004 in `OldPensionCoordination`; the date of entitlement after 1 January 1987
+  is an input.
+
+## Not modelled
+
+The content of Annex 5 (agreements), Annex 10 (designated bodies) and the Audit Board's statement
+(Art. 113(3)); the presumptions of Arts. 20(1) (deleted) and 62(1) to which Art. 113 refers (Art. 62,
+accidents at work, belongs to another package on Title IV, Chapter 4); the procedures of
+Art. 87 of Regulation 1408/71; the data protection rules of Art. 117b(1); the content of the
+architecture rules and of the decisions of the Administrative Commission; Regulation (EEC)
+No 3811/86 itself, whose effect on Art. 15(1)(a) is in `OldPensionProcedure`.
 -/
 
 namespace EuLaw.Social.OldImplementingFinalProvisions

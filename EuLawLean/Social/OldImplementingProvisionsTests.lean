@@ -177,6 +177,10 @@ def beDe : Change10a := ⟨⟨.BE, none, 300, 30⟩, ⟨.DE, none, 250, 30⟩, 1
 -- Art. 12a(4): residing in France, working in Belgium and Germany for a Luxembourg employer,
 -- subject to Luxembourg legislation (Art. 14(2)(b)(ii)): copies to Belgium, Germany and France.
 #guard copiesTo ⟨.FR, [.BE, .DE], [.LU], .LU⟩ == [.BE, .DE, .FR]
+-- Arts. 12a(8) and 12b: employed in Germany and self-employed in Austria, subject to both
+-- legislations: the German and Austrian institutions inform each other.
+#guard (informEachOther (.double .DE .AT .all)).length == 2
+#guard informEachOther (.single .DE) == []
 -- Art. 12a(5)(b): notified on 15 January 2005, the common agreement is due by 15 July 2005, a
 -- Friday (day number of that date); under Art. 16(3) of 987/2009 a provisional determination
 -- informed on the same day would become definitive after 15 March 2005.

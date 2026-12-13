@@ -7,7 +7,187 @@ import EuLawLean.Social.RecoveryAndOffsetting
 /-!
 # General provisions and applicable legislation under Regulation (EEC) No 574/72
 
-DOCSTRING-PLACEHOLDER
+Source: Regulation (EEC) No 574/72 of the Council of 21 March 1972 laying down the procedure for
+implementing Regulation (EEC) No 1408/71, OJ L 74, 27.3.1972, p. 1, CELEX 31972R0574, Title I
+"General provisions" (Arts. 1 to 4), Title II "Implementation of the general provisions of the
+Regulation" (Arts. 5 to 10a) and Title III "Implementation of the provisions of the Regulation for
+determining the legislation applicable" (Arts. 10b to 14). Version used: the last consolidated
+text, `01972R0574-20090302` (last amendment: Commission Regulation (EC) No 120/2009), retrieved
+from CELLAR on 13 December 2026, compared with the French text of the same consolidation. The
+provisions are those of the consolidated version of Regulation (EC) No 118/97 (the base `B`), with
+Art. 2(1) as amended by Regulation (EC) No 631/2004 (`M10`), Arts. 8(3) and 9(3) inserted by
+Regulation (EC) No 1606/98 (`M3`), and Art. 10c, the first sentence and point 1(a) of Art. 12a
+inserted by Regulation (EC) No 647/2005 (`M12`). "The Regulation" means Regulation (EEC)
+No 1408/71, as in the text. The miscellaneous, transitional and final provisions (Titles VI to VII)
+are in `EuLawLean/Social/OldImplementingFinalProvisions.lean`.
+
+Regulation 574/72 was repealed by Art. 96 of Regulation (EC) No 987/2009 from 1 May 2010 and stays
+in force for the same residual cases as Regulation 1408/71 (`OldPensionCoordination.governing`).
+The successor rules are Arts. 2 to 10 and 15 to 21 of Regulation 987/2009, modelled in
+`EuLawLean/Social/ImplementingGeneralProvisions.lean` and
+`EuLawLean/Social/ApplicableLegislationProcedure.lean`, and Arts. 58 and 59 for family benefits.
+
+Reading of the text. Typing errors of the English plain text read as the French text: the heading
+of Art. 11 refers to "Articles 14 (1) and 14b 81)", read as Art. 14b(1); Art. 12a(8) refers to
+"Article 14 14c (b)", read as Art. 14c(b) ("article 14 quater point b)"); Art. 10(1)(b)(i) says
+"theses Articles". Art. 4(10)(b) lists "13 (3) and (3)" where the French text has "article 13
+paragraphes 2 et 3"; the list is not modelled. Art. 12a(5)(e) "The institution concerned" is read
+as the institutions concerned.
+
+## What is modelled
+
+1. Arts. 2 and 3: the tasks of the Administrative Commission, the channels of exchange between
+   institutions (telematic exchange only by agreement), direct applications and liaison bodies,
+   direct service by registered letter.
+2. Art. 5: replacement of the arrangements implementing conventions, compared with Art. 8(1) of
+   987/2009 (`art5_eq_art8_1`, the same rule).
+3. Art. 6: the scheme joined for voluntary insurance among several schemes of one Member State,
+   and the certified statement of foreign periods.
+4. Art. 7: the division of the amounts not paid under strict application of the rules against
+   overlapping (`art7_eq_art10`, the wording of Art. 10 of 987/2009; `art7_eq_art46c`, the
+   division of Art. 46c of 1408/71) and the exchange of information.
+5. Arts. 8 to 9a: maternity benefits (State of confinement, else the legislation last applicable;
+   Case 143/79 Walsh), sickness benefits between Ireland and the United Kingdom, benefits in kind
+   under the double affiliation of Arts. 14c(b) and 14f, the Greek rules of Arts. 8a and 9a, death
+   grants (place of death, legislation last applicable, double affiliation).
+6. Art. 10: suspension of a right not subject to conditions of insurance or employment (point
+   (a)), priority of the State of residence where an activity is pursued there (points (b)(i) and
+   (b)(ii)), the Greek rule of para. 2 and the sharing of the cost of para. 3, with the case law.
+7. Art. 10a and Annex 8: the split of family benefits when the legislation changes between two
+   payment dates, pro rata or, between the pairs of Annex 8, borne by the first institution.
+8. Art. 10b: the institution asked for the date on which a legislation ceases to apply.
+9. Arts. 10c to 12b, 13(3) and 14(2): who issues and who requests the certificate on the applicable
+   legislation, who receives a copy, the institutions that inform each other under double
+   affiliation (Arts. 12a(8) and 12b), the six-month time limit for a common agreement and the
+   principal activity of a self-employed person (Art. 12a(5)), the binding effect of the E 101
+   certificate with the case law.
+10. Arts. 12, 13(4) and 14(4): the place at which German legislation applies.
+11. Arts. 13 and 14: the time limit and the effect of the option of mission staff, the option of
+    auxiliary staff at the conclusion of the contract.
+
+## Differences from Regulation 987/2009, proved below or shown in the tests
+
+* The scheme specified by the national legislation prevails over the person's choice for
+  voluntary insurance, unlike Art. 14(2) of 883/2004 (`legislation_prevails_over_choice`; same
+  result otherwise, `choice_agrees`).
+* Family benefits: outside Annex 8 the benefits are split pro rata on a change of legislation,
+  where Art. 59 of 987/2009 leaves the month to the institution that paid at its beginning
+  (`pro_rata_differs_from_art59`); with a monthly pair of Annex 8, the same result
+  (`annex8_month_eq_art59`). Art. 10(1) gives the family the higher amount, as Art. 68(2) of
+  883/2004 does (`art10_a_eq_art68`), except under the literal reading of point (b)(ii)
+  (`art10_b_ii_full_less`).
+* Multi-State activity: no provisional determination; the State whose legislation applies issues
+  the certificate and the State of residence receives a copy (`residence_gets_copy`); for a
+  self-employed person with no activity in the State of residence, the legislation is fixed by
+  common agreement within six months (`agreement_six_months`); the principal activity is first
+  the place of the fixed premises (`premises_decide`), where Art. 14(9) of 987/2009 weighs it among
+  all aspects.
+* The option of mission staff (no counterpart in 883/2004) takes effect on the date of entry into
+  employment if exercised within three months (`mission_option_retroactive`).
+* Same result: the arrangements of Art. 5 (`art5_eq_art8_1`), the division of Art. 7(1)
+  (`art7_eq_art10`), the certificate requested by the worker or the employer for a posting
+  (`posting_requesters`), its binding effect in social security (`e101_as_a1`), the option of
+  auxiliary or contract staff (`art14_eq_art17`), the cost sharing of Art. 10(3) and the second
+  sentence of Art. 58 of 987/2009 (same wording).
+
+Arithmetic: amounts in natural numbers (for example cents), divisions rounded down.
+
+## Case law
+
+Operative parts read on CELLAR on 13 December 2026; the judgments were found through the CELLAR
+metadata of judgments interpreting 31972R0574, and the version each interpreted is given:
+* Case 143/79 Walsh, 22 May 1980 (original wording of Art. 8): "the legislations of two or more
+  Member States" includes the provisions of the Community Regulations (point 2); Art. 8 applies only
+  to the extent that a claim may in fact be satisfied under two or more legislations, and only for
+  the period for which benefits can be claimed under the legislation it specifies (point 4).
+* Art. 10, in the wording of Regulation (EEC) No 878/73: Case 9/79 Koschniske, 12 July 1979 (the
+  spouse in point (b) includes a husband); Case 104/80 Beeck, 19 February 1981 (point 2: the
+  suspension of point (a) only up to the amount received in the State of residence); Case 149/82
+  Robards, 3 February 1983 (point 1: suspension whenever the other institution has in fact granted
+  benefits under Art. 73, without examining whether its conditions were met); Case 104/84 Kromhout,
+  4 July 1985 (point 2: the amount suspended is limited to the overlap; point 3: also for a right
+  conditional on residence alone).
+* Case 377/85 Burchell, 9 July 1987: the first sentence of Art. 10(1)(a) then applied only to
+  benefits due under Art. 73 or 74 (grounds, para. 14), not to benefits due under national law
+  alone (point 2). The consolidated text expressly covers benefits due "only in pursuance of the
+  national legislation of another Member State"; the model follows it and point 2 is not applied.
+* Case C-119/91 McMenamin, 9 December 1992, and Case C-153/03 Weide, 7 July 2005 (wording of
+  Regulation 118/97): an activity in the State of residence by the person having the care of the
+  children suspends the right under Art. 73 up to the amount of the benefits of the State of
+  residence, whoever that State designates as directly entitled.
+* Case C-543/03 Dodl and Oberhollenzer, 7 June 2005 (wording of Regulation (EC) No 410/2002):
+  the State of employment pays in principle (Art. 10(1)(a)); the State of residence pays where the
+  person having the care of the children works there, the State of employment being suspended up
+  to its amount (Art. 10(1)(b)(i)).
+* Case C-16/09 Schwemmer, 14 October 2010 (wording of Regulation 647/2005): a right in the State of
+  residence not subject to conditions of insurance is not suspended, even partially, where the
+  other parent would be entitled in the State of employment but has not applied. Grounds, para. 58:
+  a provision for preventing overlap such as Art. 10 cannot lead to the grant of an amount lower
+  than either benefit taken individually (cited as grounds, not as the operative part).
+* Case C-347/12 Wiering, 8 May 2014 (Art. 10(1)(b)(i), wording of Regulation 118/97): only
+  benefits of the same kind are taken into account; the amounts here are those of the same kind.
+* Case C-247/09 Xhymshiti, 18 November 2010: Art. 10(1)(a) is irrelevant for a third-country
+  national whose situation is governed by the legislation of the Member State of residence alone;
+  Case C-250/13 Wagener, 30 April 2014: the currency conversion for the differential supplement of
+  Art. 10(1)(a) follows Art. 107(6) (cited only).
+* E 101 certificate (Arts. 11, 11a and 12a): Case C-202/97 Fitzwilliam, 10 February 2000 (point 3:
+  binding on the institutions of the other Member States, which may ask the issuer to re-examine
+  and withdraw it); Case C-178/97 Banks, 30 March 2000 (points 2 and 3: binding as long as not
+  withdrawn or declared invalid; may have retroactive effect); Case C-2/05 Herbosch Kiere,
+  26 January 2006 (binds the courts of the host State); Case C-72/14 X, 9 September 2015 (point 1:
+  not binding for a worker within the Rhine boatmen Agreement); Case C-620/15 A-Rosa, 27 April 2017
+  (Art. 12a(1a): binding even when the conditions clearly are not met); Case C-359/16 Altun,
+  6 February 2018, and Joined Cases C-370/17 and C-37/18 Vueling, 2 April 2020 (point 1: fraud
+  only after a prompt request for review left unanswered); Case C-17/19 Bouygues, 14 May 2020
+  (binding only in the area of social security, for E 101 and A1 certificates alike).
+
+Judgments on Art. 10 of 574/72 read only for the comparison with Arts. 77 and 79 of 1408/71: Cases
+733/79 Laterza, 1/88 Baldi, 115/77 Laumann and 100/78 Rossi (see `OldFamilyBenefits`). They
+interpret the Regulation, not Art. 10, and no judgment read decides whether Laumann and Rossi apply
+to Art. 10(1)(b)(ii). Case C-72/14 X also interprets Arts. 10c, 11a and 12b. No judgment in the
+CELLAR metadata interprets Arts. 1 to 7, 8a, 9, 9a, 10a, 10b, 12, 13 or 14.
+
+## Assumptions (also stated at each definition)
+
+* Art. 6(1): where the person was compulsorily insured in one of the schemes by the last activity,
+  Art. 6(1) does not apply and national law decides.
+* Art. 8(1): Art. 8 does not apply when the legislation it designates cannot satisfy the claim
+  (Walsh, point 4).
+* Art. 8(3): point (a) concerns benefits provided in one of the two Member States, point (b) those
+  provided elsewhere; benefits in kind in one of the two States, neither legislation reimbursing,
+  are not settled by Art. 8(3).
+* Art. 9(2): read literally, every right lapses when none was acquired under the legislation last
+  applicable (`all_lapse_literal`).
+* Art. 10(1): the "first Member State" is the Member State of residence of the family member, the
+  case of every judgment read. Point (b)(ii) "shall be suspended" is modelled in both readings of
+  Art. 79(3) (`OldFamilyBenefits.Suspension79`); the theorems on the amount received use the
+  suspension up to the amount paid, the reading the Court gave Art. 79(3) (Laumann, Rossi) and the
+  one consistent with Schwemmer, para. 58, and `art10_b_ii_full_less` shows the literal reading.
+  Where the right of the State of residence is based on an occupation, Art. 76 of 1408/71 governs
+  (`OldFamilyBenefits.art76`), with the same payments as point (b)(i) (`art10_b_i_eq_art76`).
+* Art. 10(3): half of the higher amount is rounded down; with equal amounts the first State given
+  pays.
+* Art. 10a: under Annex 8 the first institution bears the amount of its legislation for the whole
+  period; Art. 59 of 987/2009 is compared for a payment period of one calendar month only.
+* Arts. 12a(5)(b) and 13(1): the periods are computed under Regulation (EEC, Euratom) No 1182/71,
+  which the implementing Regulation does not mention; public holidays are an input.
+* Art. 12a(5)(d): fixed premises in two or more States, or in none, count as "failing this".
+* Art. 13(1): the date of engagement is the date of entry into employment; a first option out of
+  time is not valid, and renewals presuppose a valid first option.
+* Art. 14(1): "at the time when the contract of employment is concluded" means on that day, as
+  `ApplicableLegislationProcedure.validOption` reads Art. 17 of 987/2009.
+
+## Not modelled
+
+Art. 1 (definitions by reference) and Art. 4 (the list of the Annexes); the content of Annexes 1 to
+5, 9 and 10 (authorities, institutions, agreements, designated bodies); the forms and their content;
+the information and copies exchanged under Arts. 7(2), 12a(2)(b), 12a(5)(e) and 12a(6)(b) beyond
+who receives them; the notification and common agreement of Art. 12a(6) (Art. 14a(4)) and the
+points of Art. 12a applied to each activity under Art. 12a(8), first subparagraph, the legislation
+designated under Arts. 14a(4), 14c(b), 14e and 14f being in `OldApplicableLegislation`; the conversion of Art. 10a(c) (Art. 15(3), in `OldPensionProcedure`);
+the 13 pairs of Annex 8 with the United Kingdom, which has no `MemberState` counterpart, and the
+EEA and Swiss adaptations, which are not in the consolidated text; national conditions of
+entitlement and amounts.
 -/
 
 namespace EuLaw.Social.OldImplementingProvisions
@@ -772,6 +952,21 @@ theorem residence_gets_copy :
     copiesTo ⟨.FR, [.BE, .LU], [.LU], .LU⟩ = [.BE, .FR] := by
   decide
 
+/-- Art. 12a(8), second subparagraph, and Art. 12b, second sentence: where several legislations
+    apply at once (Art. 14c(b), employed in one Member State and self-employed in another, or
+    Art. 14f, civil servant in several Member States), the designated institutions of the Member
+    States whose legislation applies inform each other. The States concerned; none for a single
+    legislation. Art. 12b, first sentence, applies points 1 to 4 of Art. 12a by analogy to
+    Arts. 14e and 14f (`copiesTo`). -/
+def informEachOther : OldApplicableLegislation.Designation → List MemberState
+  | .double e s _ => dedup [e, s]
+  | .each l => dedup l
+  | _ => []
+
+/-- Arts. 12a(8) and 12b: a single legislation calls for no mutual information. -/
+theorem single_no_mutual_information (m : MemberState) :
+    informEachOther (.single m) = [] := rfl
+
 /-- Art. 12a(5)(b): the common agreement on the legislation of a self-employed person who pursues
     no activity in the State of residence (Art. 14a(2), second sentence) is reached within a period
     of not more than six months from the day the situation was notified to one of the
@@ -908,6 +1103,12 @@ def mission574Covers (o : MissionOption) (d : Date) : Bool :=
 /-- Art. 16(1) and (2) of Regulation 1408/71 with Art. 13(1): the legislation that applies. -/
 def mission574 (o : MissionOption) (d : Date) : MemberState :=
   if mission574Covers o d then o.employment.sendingState else o.employment.employedIn
+
+/-- Art. 13(2): the person who opts informs the designated institution of the Member State whose
+    legislation he chose, notifying the employer at the same time; that institution forwards the
+    information, where necessary, to the other institutions of its State. The Member State whose
+    institution is informed. Art. 13(3): the same institution issues the certificate (`issuer`). -/
+def optionInformed (o : MissionOption) : MemberState := o.employment.sendingState
 
 /-- Art. 13(1) against the reading of Art. 16(2) in `OldApplicableLegislation.missionRule`, which
     gives the option no retroactive effect: an option exercised on 1 March 2005 by a person engaged

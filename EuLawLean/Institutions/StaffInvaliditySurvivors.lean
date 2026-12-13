@@ -584,7 +584,8 @@ def treatedAsChildCap (dca share : Nat) : Nat := min share (2 * dca)
 /-- Art. 80, first and fifth paragraphs, with Annex VIII Art. 34, second paragraph: a child is
     entitled if dependent within the meaning of Annex VII Art. 2 at the time of death, or born
     less than 300 days after it, unless the deceased is a natural parent replaced by an adoptive
-    parent. -/
+    parent. The rule does not depend on the status of the deceased: Art. 80, sixth paragraph,
+    extends it to former officials on an Art. 50 allowance or with a deferred pension. -/
 def orphanEntitled (death : Date) (dependentAtDeath : Bool) (birth : Date)
     (replacedByAdoption : Bool) : Bool :=
   (dependentAtDeath || (death < birth && birth.toDays < death.toDays + 300)) && !replacedByAdoption

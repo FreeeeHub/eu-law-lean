@@ -57,8 +57,8 @@ self-employed persons on 1 July 1982 is the one of `SelfEmployedExtension`, whos
 7. Art. 9: residence clauses and periods for admission to voluntary insurance.
 8. Art. 9a: prolongation of a reference period by periods of benefits or child-rearing in
    another Member State.
-9. Art. 10: waiving of residence clauses (para. 1) and reimbursement of contributions
-   (para. 2).
+9. Art. 10: waiving of residence clauses (para. 1), with the members of the family under
+   Arts. 47(3) and 58(3), and reimbursement of contributions (para. 2).
 10. Art. 10a: special non-contributory cash benefits provided only by the State of residence
     (para. 1), aggregation of periods (para. 2), supplements (para. 3), first diagnosis
     (para. 4).
@@ -75,23 +75,30 @@ self-employed persons on 1 July 1982 is the one of `SelfEmployedExtension`, whos
   (`covered_implies_883`), and a national who was never an employed or self-employed person nor
   a student is covered only by 883/2004 (`inactive_only_883`), with the members of the family.
 * Art. 4: the exclusion of benefit schemes for victims of war is narrower than Art. 3(5)(b) of
-  883/2004 (`crime_victims_differ`); pre-retirement benefits and, before their classification
-  as sickness benefits, long-term care benefits are not branches of Art. 4(1)
-  (`preRetirement_differs`); the three conditions of Art. 4(2a) are those of Art. 70(2) of
+  883/2004: a scheme for victims of crime, if it falls within a branch of Art. 4(1) (an input),
+  is covered by 1408/71 only (`crime_victims_differ`); pre-retirement benefits and, before
+  their classification as sickness benefits, long-term care benefits are not branches of
+  Art. 4(1) (`preRetirement_differs`); the three conditions of Art. 4(2a) are those of Art. 70(2) of
   883/2004 with Annex IIa for Annex X (`sncb_iff_883`).
 * Assimilation: 1408/71 has no general rule like Art. 5 of 883/2004 in its Title I. Art. 9a
   assimilates only the listed periods (`otherBenefit_not_extending`), Art. 9 does not touch a
   condition of previous activity (`previousActivity_differs`), while Arts. 10a(4) and 12(3)
   give the same result as Art. 5(b) (`diagnosis_as_883`, `activity_as_883`).
 * Art. 10 against Art. 7: Art. 10 lists invalidity, old-age and survivors' cash benefits,
-  accident and occupational disease pensions and death grants, and protects the residence of
-  the recipient, not of the members of the family (`family_residence_kept`). Every case of
-  Art. 10 is a case of Art. 7 (`art10_implies_art7`), not the reverse. This compares Art. 10
-  with Art. 7 only: Title III of 1408/71 provides for sickness, unemployment and family
-  benefits abroad under its own rules (for example Art. 19(1)(b)), not modelled here.
+  accident and occupational disease pensions and death grants, and speaks of the residence of
+  the recipient only (`art10_recipient_only`). Every case of Art. 10 is a case of Art. 7
+  (`art10_implies_art7`), not the reverse. Title III of 1408/71 completes Art. 10: Art. 47(3)
+  (old-age and survivors' pensions, members of the family other than children) and Art. 58(3)
+  (cash benefits for accidents at work) count the members of the family residing in another
+  Member State as if they resided in the competent State; with them, an old-age pension gives
+  the same result as Art. 7 (`pension_family_as_883`). Sickness, unemployment and family
+  benefits abroad have their own rules in Title III (for example Art. 19(1)(b)), not modelled
+  here.
 * Art. 12(1): pensions awarded by the institutions of two Member States under the listed
-  articles are exempt, where Art. 10 of 883/2004 as modelled in `CoordinationPrinciples` flags
-  coinciding periods (`pensions_exempt_1408`).
+  articles are exempt expressly. Art. 10 of 883/2004 applies "unless otherwise specified", and
+  `CoordinationPrinciples` flags coinciding periods while leaving open whether the pensions
+  chapter is such a provision: the difference is with that flag (`pensions_exempt_1408`), not a
+  proven difference between the Regulations.
 * Art. 1: a frontier worker keeps the status for four months of posting
   (`posted_frontier_differs`); industrial agreements made compulsory by the authorities are not
   thereby "legislation", and those administered by the same institution can be declared
@@ -153,6 +160,10 @@ self-employed persons on 1 July 1982 is the one of `SelfEmployedExtension`, whos
   `benefitsExtend` holds.
 * Art. 10(1): "Save as otherwise provided in this Regulation": only Art. 10a(1) is modelled;
   the supplement of Art. 50 is paid by the State of residence (`OldPensionCoordination`).
+* Arts. 47(3) and 58(3), in `familyRuleApplies`: the national amount is taken to depend on the
+  residence of the members of the family only through their being taken into account; benefits
+  for children fall under Arts. 77 and 78, not modelled. Invalidity benefits, for which
+  Arts. 39 and 40 send to Chapter 3 only in some cases, are left to Art. 10 alone.
 * Art. 12(1): the exemption needs both benefits to be awarded under the listed articles by the
   institutions of two different Member States (an input on the articles).
 * Art. 12(2): the Regulation allows a national rule to be invoked against a benefit acquired or
@@ -775,12 +786,13 @@ theorem scheme_type_irrelevant (b : Benefit) (c s e : Bool) :
     materiallyCovered ⟨{ b.base with contributory := c, specialScheme := s, employerScheme := e },
       b.listedInAnnexIIa, b.partOfTerritory, b.warVictims⟩ = materiallyCovered b := rfl
 
-/-- Art. 4(4) against Art. 3(5)(b) of 883/2004: a scheme compensating victims of crime, in a
-    listed branch, is covered by 1408/71, which excludes only victims of war, and not by
-    883/2004. -/
+/-- Art. 4(4) against Art. 3(5)(b) of 883/2004: a scheme compensating victims of crime is not
+    excluded by 1408/71, which excludes only victims of war, and is excluded by 883/2004. Whether
+    such a scheme falls within a branch of Art. 4(1) is an input: here an invalidity pension
+    (hypothetical). -/
 theorem crime_victims_differ (d : Date) (b : Benefit) (hl : b.base.stateLiability = true)
     (hw : b.warVictims = false) (ha : b.base.assistance = false) (ht : b.partOfTerritory = false)
-    (hbr : b.base.branch = some .accidentsAtWork) (hs : b.base.isSNCB = false) :
+    (hbr : b.base.branch = some .invalidity) (hs : b.base.isSNCB = false) :
     materiallyCovered b = true ∧ CoordinationPrinciples.materiallyCovered d b.base = false := by
   simp [materiallyCovered, branchListed, CoordinationPrinciples.materiallyCovered, hl, hw, ha,
     ht, hbr, hs]
@@ -1147,9 +1159,10 @@ theorem recipient_move (c : ExportCase) (national : Residences → Nat) (r : Res
       amountPayable c national { r with beneficiary := .memberState t } := by
   simp [amountPayable, h, CoordinationPrinciples.Place.waived]
 
-/-- Art. 10(1) against Art. 7 of 883/2004: the residence of the members of the family is left to
-    national law under Art. 10. -/
-theorem family_residence_kept (c : ExportCase) (national : Residences → Nat) (r : Residences)
+/-- Art. 10(1) against Art. 7 of 883/2004: Art. 10 itself waives only the residence of the
+    recipient; for pensions and accident benefits Arts. 47(3) and 58(3) deal with the members of
+    the family (`amountWithFamilyRule`). -/
+theorem art10_recipient_only (c : ExportCase) (national : Residences → Nat) (r : Residences)
     (h : art10Applies c = true) :
     amountPayable c national r =
       national ⟨r.beneficiary.waived c.institution, r.family⟩ := by
@@ -1188,13 +1201,39 @@ theorem art10_implies_art7 (c : ExportCase) (d : Date) (h : art10Applies c = tru
         CoordinationPrinciples.materiallyCovered,
         CoordinationPrinciples.branchListed, CoordinationPrinciples.listedBranch]
 
+/-- Arts. 47(3) and 58(3): the members of the family residing in another Member State are taken
+    into account as if they resided in the competent State, for old-age and survivors' pensions
+    (Art. 47(3), Chapter 3 of Title III) and cash benefits for accidents at work and occupational
+    diseases (Art. 58(3)). -/
+def familyRuleApplies (c : ExportCase) : Bool :=
+  match c.benefit.base.branch with
+  | some .oldAge | some .survivors | some .accidentsAtWork => true
+  | _ => false
+
+/-- Art. 10(1) completed by Arts. 47(3) and 58(3) (assumption: the national amount depends on
+    the residence of the members of the family only through their being taken into account). -/
+def amountWithFamilyRule (c : ExportCase) (national : Residences → Nat) (r : Residences) : Nat :=
+  if art10Applies c && familyRuleApplies c then national (r.waived c.institution)
+  else amountPayable c national r
+
+/-- Arts. 10(1) and 47(3) of 1408/71 and Art. 7 of 883/2004: for an old-age pension exported
+    under both, the members of the family residing in another Member State change nothing under
+    either Regulation. -/
+theorem pension_family_as_883 (c : ExportCase) (d : Date) (national : Residences → Nat)
+    (r : Residences) (h : art10Applies c = true) (hb : c.benefit.base.branch = some .oldAge)
+    (h7 : CoordinationPrinciples.art7Applies d (c.as883 d) = true) :
+    amountWithFamilyRule c national r =
+      CoordinationPrinciples.amountPayable d (c.as883 d) national r := by
+  simp only [CoordinationPrinciples.amountPayable, h7, ite_true]
+  simp [amountWithFamilyRule, familyRuleApplies, h, hb, ExportCase.as883]
+
 /-- Arts. 90 and 91 of 883/2004: the amount payable under the Regulation that governs the
-    relation on date `d` (`OldPensionCoordination.governing`): Art. 10 of 1408/71 or Art. 7 of
-    883/2004, the national rule where neither governs. -/
+    relation on date `d` (`OldPensionCoordination.governing`): Art. 10 of 1408/71 with
+    Arts. 47(3) and 58(3), or Art. 7 of 883/2004, the national rule where neither governs. -/
 def amountUnder (f : OldPensionCoordination.Framework) (d : Date) (c : ExportCase)
     (national : Residences → Nat) (r : Residences) : Nat :=
   match OldPensionCoordination.governing f d with
-  | .reg1408 => amountPayable c national r
+  | .reg1408 => amountWithFamilyRule c national r
   | .reg883 => CoordinationPrinciples.amountPayable d (c.as883 d) national r
   | .none => national r
 
@@ -1306,8 +1345,9 @@ theorem barred_le_883 (a b : CoordinationPrinciples.Right) (u : Bool)
   exact h.1
 
 /-- Art. 12(1), second sentence: two old-age pensions awarded under Art. 46 by France and
-    Germany on the same months of compulsory insurance are not barred, where Art. 10 of 883/2004
-    as modelled flags them. -/
+    Germany on the same months of compulsory insurance are not barred; Art. 10 of 883/2004 as
+    modelled in `CoordinationPrinciples` flags them, leaving open whether the pensions chapter
+    is "otherwise specified" for them. -/
 theorem pensions_exempt_1408 :
     let a : CoordinationPrinciples.Right := ⟨.FR, .oldAge, 1, 0, 12, true, true⟩
     let b : CoordinationPrinciples.Right := ⟨.DE, .oldAge, 1, 0, 12, true, true⟩

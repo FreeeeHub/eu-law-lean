@@ -190,12 +190,14 @@ def frenchOnly : CoordinationPrinciples.Provision := CoordinationPrinciples.ownN
 
 /-! ## Art. 4: matters covered -/
 
+def benefitOf (b : CoordinationPrinciples.SecurityBranch) : Benefit := { base := { branch := b } }
 def oldAgePension : Benefit := { base := { branch := some .oldAge } }
 def socialAssistance : Benefit := { base := { branch := none, assistance := true } }
 def warPension : Benefit :=
   { base := { branch := some .invalidity, stateLiability := true }, warVictims := true }
+-- A hypothetical invalidity pension for victims of crime (its classification is an input).
 def crimeVictimsPension : Benefit :=
-  { base := { branch := some .accidentsAtWork, stateLiability := true } }
+  { base := { branch := some .invalidity, stateLiability := true } }
 def preRetirement : Benefit := { base := { branch := some .preRetirement } }
 def minimumIncomeSNCB : Benefit :=
   { base := { branch := some .oldAge, contributory := false, sncbPurpose := true,
@@ -299,21 +301,27 @@ def frenchRule (res : Residences) : Nat :=
 -- Residence in a third country is outside Art. 10.
 #guard amountPayable frenchPension frenchRule ⟨.thirdCountry, []⟩ == 800
 
--- A family supplement of 200 paid only while the spouse lives in France (illustrative): under
--- Art. 10 a spouse living in Spain loses it; under Art. 7 of 883/2004 not.
+-- A spouse's supplement of 200 paid only while the spouse lives in France (illustrative).
+-- Art. 10 alone waives only the pensioner's residence; Art. 47(3) counts the spouse living in
+-- Spain as living in France, so 1408/71 and Art. 7 of 883/2004 both give 1200.
 def familyRule (res : Residences) : Nat :=
   if res.family.all (· == .memberState .FR) then 1200 else 1000
 def spainFamily : Residences := ⟨.memberState .ES, [.memberState .ES]⟩
 #guard amountPayable frenchPension familyRule spainFamily == 1000
+#guard amountWithFamilyRule frenchPension familyRule spainFamily == 1200
 #guard CoordinationPrinciples.amountPayable in2005 (frenchPension.as883 in2005) familyRule
   spainFamily == 1200
--- Between France and Spain, 1408/71 governs on 30 April 2010, 883/2004 on 1 May 2010.
-#guard amountUnder .union ⟨2010, 4, 30⟩ frenchPension familyRule spainFamily == 1000
+-- Between France and Spain, 1408/71 governs on 30 April 2010, 883/2004 on 1 May 2010: same
+-- amount. A spouse in Morocco is outside both.
+#guard amountUnder .union ⟨2010, 4, 30⟩ frenchPension familyRule spainFamily == 1200
 #guard amountUnder .union ⟨2010, 5, 1⟩ frenchPension familyRule spainFamily == 1200
+#guard amountUnder .union ⟨2010, 4, 30⟩ frenchPension familyRule
+  ⟨.memberState .ES, [.thirdCountry]⟩ == 1000
+-- A death grant: Art. 10 applies, and no rule of Title III on the members of the family.
+#guard !familyRuleApplies { benefit := benefitOf .deathGrant, institution := .FR }
 
 -- A sickness cash benefit, an accident daily allowance and a family benefit are not within
 -- Art. 10 (Title III has its own rules); all are within Art. 7 of 883/2004.
-def benefitOf (b : CoordinationPrinciples.SecurityBranch) : Benefit := { base := { branch := b } }
 def sicknessCash : ExportCase := { benefit := benefitOf .sickness, institution := .FR }
 #guard !art10Applies sicknessCash
 #guard CoordinationPrinciples.art7Applies in2005 (sicknessCash.as883 in2005)

@@ -1,9 +1,14 @@
+import EuLawLean.Time.Reg1182_71
 import EuLawLean.Health.Regime
 
 /-!
 # Marketing authorisation: procedure time limits, validity, renewal, sunset clause
 
 ## Centralised procedure time limits
+
+* https://eur-lex.europa.eu/eli/reg/2004/726/2022-01-28/eng
+* https://eur-lex.europa.eu/eli/reg/2026/2648/oj/eng (prospective)
+* https://eur-lex.europa.eu/eli/reg/1971/1182/oj/eng
 
 Old law, Regulation 726/2004 (consolidated 02004R0726-20220128):
 * Art. 6(3): the CHMP opinion is given within 210 days after receipt of a valid application;
@@ -26,8 +31,11 @@ New law, Regulation 2026/2648 (from 24 December 2028):
   Standing Committee's opinion. The Regulation sets no fixed period for the Standing Committee
   (Art. 179 refers to the examination procedure of Regulation 182/2011): it is a parameter.
 
-Days are counted as calendar days from the starting event, as in the EMA timetables;
-Art. 3(4) of Regulation 1182/71 (no end on a holiday) is not applied.
+The calendar-day estimates assume immediate delivery and no referral or re-examination.
+In particular, 67 days assumes the committee opinion is obtained at the close of the ordinary
+observations window. Art. 10(3)(b) permits a shorter window and Art. 10(4) requires suspension
+and referral if the Commission finds the specified new questions in the written observations.
+The event-based deadlines below use Art. 3 of Regulation 1182/71 including non-working days.
 
 ## Validity and renewal
 
@@ -81,20 +89,21 @@ def commissionDays : Regime → (standingCommittee : Nat) → Nat
   | .old, _ => 15 + 15 + 22 + 15
   | .new, sc => 12 + 12 + sc + 12
 
-/-- Latest date of the Commission decision after the CHMP opinion. -/
-def decisionDeadline (r : Regime) (opinion : Date) (standingCommittee : Nat) : Date :=
+/-- Illustrative calendar-day timetable after the final CHMP opinion (Art. 9(3), Art. 10,
+    new Art. 13(3), Art. 14). For a binding period use the actual event in Stage.due. -/
+def standardDecisionEstimate (r : Regime) (opinion : Date) (standingCommittee : Nat) : Date :=
   opinion.addDays (commissionDays r standingCommittee)
 
 /-- The "67 days" of the old Commission phase. -/
 theorem commissionDays_old (sc : Nat) : commissionDays .old sc = 67 := rfl
 
-/-- The standard old procedure takes at most 277 days plus clock stops. -/
+/-- Art. 6(3), Art. 9(3), Art. 10. Standard timetable with the assumptions above. -/
 theorem total_old (clockStop : Nat) :
     chmpDays .old false + clockStop + commissionDays .old 0 = 277 + clockStop := by
   simp [chmpDays, commissionDays]; omega
 
-/-- The new procedure is shorter than the old one as long as the Standing Committee takes less
-    than 61 days. -/
+/-- Art. 6(3), Art. 9(3), Art. 10 and new Art. 7(6), Art. 13(3), Art. 14. The new
+    estimate is shorter than the standard old estimate for fewer than 61 committee days. -/
 theorem new_shorter (sc : Nat) (h : sc < 61) (acc : Bool) :
     chmpDays .new acc + commissionDays .new sc < chmpDays .old false + commissionDays .old 0 := by
   cases acc <;> simp [chmpDays, commissionDays] <;> omega
@@ -102,6 +111,100 @@ theorem new_shorter (sc : Nat) (h : sc < 61) (acc : Bool) :
 /-- Accelerated assessment never takes longer than the standard one. -/
 theorem accelerated_le (r : Regime) : chmpDays r true ≤ chmpDays r false := by
   cases r <;> decide
+
+/-! ## Deadlines triggered by an actual event -/
+
+open EuLaw.Time.Reg1182_71
+
+/-- Art. 9(2)-(3) and Art. 10(1)-(2) of Regulation 726/2004, Art. 13(2)-(3) and
+    Art. 14(1)-(2) of Regulation 2026/2648. Notice, transmission, draft and final decision
+    use the same number of days in each regime, each with its own starting event. -/
+def proceduralDays : Regime → Nat
+  | .old => 15
+  | .new => 12
+
+/-- Art. 9(2) and Art. 13(2). Both the written request and its grounds run from receipt
+    of the initial opinion. The committee's own 60 days run from receipt of the grounds.
+    Dates here record receipt, with same-day delivery assumed for the applicant's filings. -/
+structure ReExamination where
+  opinion : Date
+  notice : Date
+  grounds : Date
+  deriving Repr
+
+/-- Art. 9(2) and Art. 13(2). Check the order and both inclusive filing limits.
+    The applicable public holidays are supplied by the caller (Regulation 1182/71, Art. 3). -/
+def ReExamination.inTime (x : ReExamination) (r : Regime) (hol : List Date) : Bool :=
+  decide (x.opinion ≤ x.notice ∧ x.notice ≤ x.grounds ∧
+    x.notice.toDays ≤ periodEnd hol x.opinion (.days (proceduralDays r)) ∧
+    x.grounds.toDays ≤ periodEnd hol x.opinion (.days 60))
+
+/-- Art. 9(2) and Art. 13(2). No committee deadline is inferred from a late request. -/
+def ReExamination.reviewDue (x : ReExamination) (r : Regime) (hol : List Date) : Option Date :=
+  if x.inTime r hol then some (periodEndDate hol x.grounds (.days 60)) else none
+
+/-- Art. 9(2) and Art. 13(2). A timely notice cannot restart the applicant's 60 days. -/
+theorem late_grounds (x : ReExamination) (r : Regime) (hol : List Date)
+    (late : periodEnd hol x.opinion (.days 60) < x.grounds.toDays) :
+    x.reviewDue r hol = none := by
+  simp [ReExamination.reviewDue, ReExamination.inTime, Nat.not_le.mpr late]
+
+/-- Art. 9(2) and Art. 13(2). For the same receipts and holidays, meeting the new notice
+    period also meets the old one. -/
+theorem new_inTime_implies_old (x : ReExamination) (hol : List Date)
+    (h : x.inTime .new hol = true) : x.inTime .old hol = true := by
+  have hn : nextWorkingDay hol (x.opinion.toDays + 12) ≤
+      nextWorkingDay hol (x.opinion.toDays + 15) := nextWorkingDay_mono hol (by omega)
+  simp only [ReExamination.inTime, decide_eq_true_eq] at h ⊢
+  refine ⟨h.1, h.2.1, Nat.le_trans h.2.2.1 ?_, h.2.2.2⟩
+  change max (nextWorkingDay hol (x.opinion.toDays + 12)) (secondWorkingDay hol x.opinion) ≤
+    max (nextWorkingDay hol (x.opinion.toDays + 15)) (secondWorkingDay hol x.opinion)
+  omega
+
+/-- Art. 10(3)(b) of Regulation 726/2004. The Chairman may shorten the 22-day window
+    for an urgent decision. Only exceptional circumstances allow fewer than five days.
+    This checks a proposed positive whole-day window, not the merits of the urgency. -/
+def observationWindowAllowed (days : Nat) (urgent exceptional : Bool) : Bool :=
+  days == 22 || (urgent && decide (0 < days ∧ days < 22) && (decide (5 ≤ days) || exceptional))
+
+/-- Art. 10(3)(b). A sub-five-day window requires both urgency and exceptional circumstances. -/
+theorem short_window_exceptional {days : Nat} {urgent exceptional : Bool}
+    (h : observationWindowAllowed days urgent exceptional = true) (hs : days < 5) :
+    urgent = true ∧ exceptional = true := by
+  simp [observationWindowAllowed, Nat.not_le.mpr hs, Nat.ne_of_lt (show days < 22 by omega)] at h
+  exact ⟨h.1.1, h.2⟩
+
+/-- Art. 9(3), Art. 10(1)-(4) and new Art. 13(3), Art. 14(1)-(3).
+    The event supplied must be the current one. A referral displaces any earlier timetable.
+    Under new Art. 14(3) the Agency's reply starts a fresh draft stage. Under old Art. 10(4)
+    the procedure is suspended pending reconsideration. No duration is assumed for that gap. -/
+inductive Stage where
+  | transmission (finalOpinionAdopted : Date)
+  | draft (opinionReceived : Date)
+  | beforeCommitteeOpinion
+  | referred
+  | decision (standingCommitteeOpinionObtained : Date)
+  deriving Repr
+
+/-- Art. 9(3), Art. 10(1)-(4) and new Art. 13(3), Art. 14(1)-(3). Next transmission,
+    draft or final decision deadline. The written observations period does not by itself
+    determine when the Standing Committee's opinion is obtained. -/
+def Stage.due (s : Stage) (r : Regime) (hol : List Date) : Option Date :=
+  match s with
+  | .transmission d | .draft d | .decision d =>
+    some (periodEndDate hol d (.days (proceduralDays r)))
+  | .beforeCommitteeOpinion | .referred => none
+
+/-- Art. 10(2) and Art. 14(2). A later Standing Committee opinion cannot bring the
+    final deadline forward, even with weekends and public holidays (Art. 3, 1182/71). -/
+theorem decision_due_mono (r : Regime) (hol : List Date) {a b d₁ d₂ : Date} (h : a ≤ b)
+    (ha : (Stage.decision a).due r hol = some d₁)
+    (hb : (Stage.decision b).due r hol = some d₂) : d₁ ≤ d₂ := by
+  simp only [Stage.due, Option.some.injEq] at ha hb
+  rw [← ha, ← hb]
+  change (Date.ofDays _).toDays ≤ (Date.ofDays _).toDays
+  simpa only [Date.toDays_ofDays] using
+    (periodEnd_days_mono h hol (proceduralDays r))
 
 /-! ## Validity and renewal -/
 

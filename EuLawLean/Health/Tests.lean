@@ -36,7 +36,7 @@ def productA : Scope.Product :=
 
 -- CHMP: 210 days plus 120 days of clock stop; Commission: 67 days.
 #guard Authorisation.chmpDeadline .old ⟨2016, 3, 24⟩ 120 false == ⟨2017, 2, 17⟩
-#guard Authorisation.decisionDeadline .old ⟨2017, 1, 26⟩ 0 == ⟨2017, 4, 3⟩
+#guard Authorisation.standardDecisionEstimate .old ⟨2017, 1, 26⟩ 0 == ⟨2017, 4, 3⟩
 -- Same procedure under the new law, with a 22-day Standing Committee period.
 #guard Authorisation.chmpDeadline .new ⟨2029, 3, 24⟩ 120 false == ⟨2030, 1, 18⟩
 #guard Authorisation.commissionDays .new 22 == 58
@@ -73,6 +73,54 @@ def spcA : SPC.Case := { filing := ⟨2009, 6, 15⟩, firstMA := ⟨2017, 2, 20�
 
 -- Effective protection of product A: the latest of market protection and SPC.
 #guard Date.later (Protection.marketEnd refA) spcA.protectionEnd == ⟨2032, 2, 20⟩
+
+/-! ## Re-examination, urgency and referral (Reg 726/2004, Art. 9 and Art. 10,
+  and prospective Reg 2026/2648, Art. 13 and Art. 14). -/
+
+section
+open Authorisation
+
+-- Both applicant deadlines fall on working days. Moving the notice does not move the
+-- grounds deadline. Earlier receipt of the grounds advances the committee's own deadline.
+private def timely : ReExamination := ⟨⟨2026, 1, 5⟩, ⟨2026, 1, 20⟩, ⟨2026, 3, 6⟩⟩
+#guard timely.inTime .old []
+#guard timely.reviewDue .old [] == some ⟨2026, 5, 5⟩
+#guard { timely with notice := ⟨2026, 1, 21⟩ }.reviewDue .old [] == none
+#guard { timely with grounds := ⟨2026, 3, 7⟩ }.reviewDue .old [] == none
+#guard { timely with grounds := ⟨2026, 2, 27⟩ }.reviewDue .old [] == some ⟨2026, 4, 28⟩
+#guard !{ timely with notice := ⟨2026, 1, 4⟩ }.inTime .old []
+#guard !{ timely with grounds := ⟨2026, 1, 19⟩ }.inTime .old []
+
+-- Prospective clock. The 60th day is Sunday 4 March 2029.
+private def prospective : ReExamination := ⟨⟨2029, 1, 3⟩, ⟨2029, 1, 15⟩, ⟨2029, 3, 5⟩⟩
+#guard prospective.inTime .new []
+#guard !{ prospective with notice := ⟨2029, 1, 16⟩ }.inTime .new []
+#guard !{ prospective with grounds := ⟨2029, 3, 6⟩ }.inTime .new []
+#guard { prospective with grounds := ⟨2029, 3, 6⟩ }.inTime .new [⟨2029, 3, 5⟩]
+
+#guard observationWindowAllowed 22 false false
+#guard observationWindowAllowed 22 true false
+#guard !observationWindowAllowed 23 true true
+#guard !observationWindowAllowed 21 false true
+#guard observationWindowAllowed 5 true false
+#guard !observationWindowAllowed 4 true false
+#guard observationWindowAllowed 4 true true
+#guard !observationWindowAllowed 0 true true
+
+-- The final CHMP opinion alone cannot start the Commission's final 15 days.
+#guard (Stage.transmission ⟨2026, 1, 5⟩).due .old [] == some ⟨2026, 1, 20⟩
+#guard standardDecisionEstimate .old ⟨2026, 1, 5⟩ 0 == ⟨2026, 3, 13⟩
+#guard Stage.beforeCommitteeOpinion.due .old [] == none
+#guard Stage.referred.due .old [] == none
+-- After referral, an opinion obtained on 10 April triggers 15 days ending on Saturday
+-- 25 April, rolled to Monday or, with the supplied holiday, Tuesday.
+#guard (Stage.decision ⟨2026, 4, 10⟩).due .old [] == some ⟨2026, 4, 27⟩
+#guard (Stage.decision ⟨2026, 4, 10⟩).due .old [⟨2026, 4, 27⟩] == some ⟨2026, 4, 28⟩
+-- New Art. 14(3). A reply on 3 January restarts the draft clock, not the final one.
+#guard Stage.referred.due .new [] == none
+#guard (Stage.draft ⟨2029, 1, 3⟩).due .new [] == some ⟨2029, 1, 15⟩
+#guard (Stage.decision ⟨2029, 2, 1⟩).due .new [] == some ⟨2029, 2, 13⟩
+end
 
 /-! ## Product B: new active substance for hypertension, new regime
 

@@ -164,10 +164,10 @@ the last sentence of Art. 13(2)(e) (the person called up retains the status of e
 self-employed person); the exclusion of family allowances from the option of Art. 16(3), which
 is stated but not applied to a branch; Art. 14d(2) (contribution rates of the self-employed
 under the legislation of the State of self-employment, a matter of national law); the date on
-which a legislation ceases to apply (Art. 10b of Regulation 574/72, an input); whether a national scheme is compulsory or
-voluntary, admits overlapping, offers a pension scheme to a self-employed person or exempts
-working pensioners (inputs); the history of the amendments of Title II before 2008, except
-Art. 13(2)(f); the content of the agreements under Art. 17.
+which a legislation ceases to apply (Art. 10b of Regulation 574/72, an input); whether a
+national scheme is compulsory or voluntary, admits overlapping, offers a pension scheme to a
+self-employed person or exempts working pensioners (inputs); the history of the amendments of
+Title II before 2008, except Art. 13(2)(f); the content of the agreements under Art. 17.
 -/
 
 namespace EuLaw.Social.OldApplicableLegislation

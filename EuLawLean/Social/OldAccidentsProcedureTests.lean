@@ -144,6 +144,10 @@ def lateCase : OldSicknessProcedure.Incapacity :=
 #guard bindingFinding61 { lateCase with
     ownDoctorFinding := some { first := ⟨2009, 3, 2⟩, last := ⟨2009, 3, 15⟩ } } ==
   some { first := ⟨2009, 3, 2⟩, last := ⟨2009, 3, 15⟩ }
+-- Art. 61(4): the Italian notice of fitness to resume work counts as the German decision unless
+-- the German institution decided itself.
+#guard fitnessNoticeIsDecision61 false
+#guard !fitnessNoticeIsDecision61 true
 -- Art. 64: injured while on holiday, not working in the State of stay: no notification of having
 -- ceased work, but the certificate where the law requires it.
 #guard documentsRequired true false false == []

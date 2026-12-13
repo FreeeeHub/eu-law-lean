@@ -568,6 +568,12 @@ theorem binding61_ignores_time_limits (c : OldSicknessProcedure.Incapacity) (a :
     bindingFinding61 { c with applied := a, examined := e, reportSent := r } = bindingFinding61 c :=
   rfl
 
+/-- Art. 61(4), last sentence: the notice by the institution of residence that the person is fit
+    to resume work is a decision taken on behalf of the competent institution, without prejudice to
+    a decision of the competent institution under para. 6 (the text of Art. 18(4)). -/
+def fitnessNoticeIsDecision61 (competentDecided : Bool) : Bool :=
+  OldSicknessProcedure.fitnessNoticeIsDecision competentDecided
+
 /-- Art. 61(1) and Art. 64: the documents submitted. In the State of residence a notification of
     having ceased work, or a certificate of incapacity where the legislation of the competent
     institution or of the institution of residence provides for it; during a stay, a person who

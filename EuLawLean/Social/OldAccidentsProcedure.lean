@@ -184,7 +184,9 @@ The forms (E 123 and the others), the Annexes (the institutions of Annex 3 for A
 input), the agreements of Arts. 60(9), 61(9), 62(2) and 63(2), the information duties of
 Arts. 60(7), 61(7) and 76(2) beyond their addressees, the method of payment of Art. 61(8), the
 refunds between institutions of Title V (the old Art. 62(4)), national rates, conditions and time
-limits (inputs), and the wording of the Chapters before the amendments named above.
+limits (inputs), the decision to withhold cash benefits of Art. 61(6), the effect of the stay
+document as national evidence (Art. 62(1), second subparagraph), and the wording of the Chapters
+before the amendments named above.
 -/
 
 namespace EuLaw.Social.OldAccidentsProcedure
@@ -750,7 +752,8 @@ def refusals67 (c : OldAccidentsAtWork.DiseaseClaim) : List MemberState :=
 
 /-- Art. 67(4): where no legislation's conditions are satisfied, the file goes back to the first
     Member State of exposure, and every State of exposure refuses and notifies the person. -/
-theorem all_refuse (c : OldAccidentsAtWork.DiseaseClaim) (h : OldAccidentsAtWork.art57State c = none)
+theorem all_refuse (c : OldAccidentsAtWork.DiseaseClaim)
+    (h : OldAccidentsAtWork.art57State c = none)
     (s : MemberState) (hs : s ∈ history c) : s ∈ refusals67 c := by
   have h' : AccidentsProcedure.art38State (history c) (satisfied c) = none := by
     rw [← AccidentsProcedure.stopsAt_eq_art38, stopsAt_art57]
@@ -917,7 +920,8 @@ def considered72 (later nationalCounts compensationEarlier compensationLater : B
 /-- Art. 72(3), second subparagraph: the information that the institution of a Member State whose
     legislation makes no distinction according to the origin of the incapacity provides on
     request: Art. 39(a) of 987/2009 has the same text. -/
-def info72 (o : AccidentsProcedure.OtherIncapacity) (requested : Bool) : Option (Nat × Option Bool) :=
+def info72 (o : AccidentsProcedure.OtherIncapacity) (requested : Bool) :
+    Option (Nat × Option Bool) :=
   AccidentsProcedure.art39Information o requested
 
 theorem art72_info_same (o : AccidentsProcedure.OtherIncapacity) (r : Bool) :
@@ -949,7 +953,8 @@ def minersOptions73 (minersMoreAdvantageous : Bool) :
 /-- Art. 73 with Art. 62(1) of the Regulation: the scheme whose provisions apply, depending on the
     institution applied to: the miners' scheme only through its own institution, the steel
     workers' scheme through the nearest institution. -/
-def scheme73 (applied : OldSicknessProcedure.MinersInstitution) : OldAccidentsAtWork.SchemeApplied :=
+def scheme73 (applied : OldSicknessProcedure.MinersInstitution) :
+    OldAccidentsAtWork.SchemeApplied :=
   OldAccidentsAtWork.art62Scheme true true true (applied == .minersScheme)
 
 /-- Art. 73(2): the nearest institution must point the person to the more advantageous miners'
@@ -1038,7 +1043,8 @@ theorem checking76_same (c : ImplementingFinalProvisions.Check) (hr : c.requeste
 
 /-- Art. 77: payment of pensions to pensioners residing in another Member State follows Arts. 53 to
     58: the schedule is in time if received at least 20 days before the due date (Art. 54). -/
-def scheduleInTime77 (due received : Date) : Bool := OldPensionProcedure.scheduleInTime54 due received
+def scheduleInTime77 (due received : Date) : Bool :=
+  OldPensionProcedure.scheduleInTime54 due received
 
 /-- Art. 77 with Arts. 54 and 55: a schedule in time arrives before the funds, due ten days before
     the due date. -/

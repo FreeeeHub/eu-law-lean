@@ -102,6 +102,8 @@ import EuLawLean.Migration.AdvancePassengerInfo
 import EuLawLean.Migration.AdvancePassengerInfoTests
 import EuLawLean.Migration.EntryExitProgressive
 import EuLawLean.Migration.EntryExitProgressiveTests
+import EuLawLean.Migration.TravelDocumentReturn
+import EuLawLean.Migration.TravelDocumentReturnTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure

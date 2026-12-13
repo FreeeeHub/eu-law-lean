@@ -1668,6 +1668,8 @@ import EuLawLean.Regional.ESFPlusTests
 import EuLawLean.Economy.Enforcement
 import EuLawLean.Economy.EnforcementTests
 import EuLawLean.Statistics.ESSPROS
+import EuLawLean.Statistics.ESSPROSClassifications
+import EuLawLean.Statistics.ESSPROSClassificationsTests
 import EuLawLean.Statistics.ESSPROSTests
 import EuLawLean.Statistics.ESSPROSTransmission
 import EuLawLean.Statistics.ESSPROSTransmissionTests

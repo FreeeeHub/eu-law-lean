@@ -100,6 +100,8 @@ import EuLawLean.MDR.PostMarket
 import EuLawLean.MDR.Vigilance
 import EuLawLean.Migration.AdvancePassengerInfo
 import EuLawLean.Migration.AdvancePassengerInfoTests
+import EuLawLean.Migration.ClearanceOfAccounts
+import EuLawLean.Migration.ClearanceOfAccountsTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure

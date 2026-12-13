@@ -149,7 +149,8 @@ def text_lines(body, *, mark_quotes=False):
 
 # Amendment markers of consolidated texts: ▼B, ▼M12, ►C1, ◄, ▼A1 ...
 MARK_RE = re.compile(r"[▼►◄]\s*(?:[A-Z]{1,2}\d*)?")
-HEAD_RE = re.compile(r"^Article\s+(\d+)\s*([a-z]{0,3})$", re.I)
+# "Article32" (no space) occurs in old consolidations.
+HEAD_RE = re.compile(r"^Article\s*(\d+)\s*([a-z]{0,3})$", re.I)
 # A heading-like line right after a list marker ("(a)", "1.", a dash) is a list item.
 ITEM_RE = re.compile(r"^(\(?[0-9a-z]{1,4}[.)]|[\u2014\u2013-])$")
 ANNEX_RE = re.compile(r"^(ANNEX|Annex|APPENDIX|CORRELATION TABLE)\b"

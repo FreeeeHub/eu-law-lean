@@ -56,6 +56,11 @@ class ArticleExtractionTests(unittest.TestCase):
                  "Article 96 (A)(11)", "Other."]
         self.assertEqual(articles.parse_articles(lines), (["94", "95", "96"], []))
 
+    def test_heading_without_a_space(self):
+        # 01972R0574-20090302 prints "Article32".
+        lines = ["Article 31", "Stay.", "Article32", "Miners.", "Article 33", "Other."]
+        self.assertEqual(articles.parse_articles(lines), (["31", "32", "33"], []))
+
     def test_numeric_oj_quote_does_not_hide_own_article(self):
         quote = ('<table><tr><td><div id="002"><p class="oj-ti-art">‘Article 2</p><p>A.</p></div>'
                  '<div id="003A"><p class="oj-ti-art">Article 3a</p><p>B.’;</p></div></td></tr></table>')

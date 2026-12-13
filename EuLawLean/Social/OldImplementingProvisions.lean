@@ -339,4 +339,313 @@ theorem greek_suspension_le_three (j : OldUnemploymentBenefits.JobSearch69) :
     have := Nat.min_le_left 3 j.search.remainingMonths
     omega
 
+/-! ## Overlapping of family benefits (Art. 10) -/
+
+/-- Art. 10(1): the kind of right due in the other Member State. -/
+inductive Kind10 where
+  /-- Family benefits due under the national legislation alone of the other State, or under
+      Art. 73 or 74 of Regulation 1408/71 (points (a) and (b)(i)). -/
+  | worker
+  /-- Family benefits or family allowances due under the national legislation alone of the other
+      State, or under Art. 77 or 78 of Regulation 1408/71 (points (a) and (b)(ii)). -/
+  | pensionerOrOrphan
+  deriving DecidableEq, Repr
+
+/-- Art. 10(1): an overlap, for the same family member and period, between a right under the
+    legislation of the Member State where the family member resides, not subject to conditions of
+    insurance, employment or self-employment (the "first Member State", for example a right based
+    on residence), and benefits due in another Member State. Amounts are for the family member and
+    period, in cents; benefits of a different kind (Art. 10(1)(b)(ii): the benefits other than
+    family allowances referred to in Arts. 77 and 78, such as increases of pensions or orphans'
+    pensions) are left out of `otherAmount`, since Art. 10 does not suspend them (Case 115/77
+    Laumann on Art. 79(3), benefits of the same kind only). -/
+structure Overlap10 where
+  residence : MemberState
+  residenceAmount : Nat
+  /-- Point (b): a professional or trade activity is carried out in the first Member State by the
+      person entitled to the family benefits or the person to whom they are paid, in particular the
+      spouse or partner who has the care of the children, whoever the legislation of that State
+      designates as directly entitled (Cases 9/79 Koschniske, C-119/91 McMenamin, C-153/03 Weide,
+      C-543/03 Dodl and Oberhollenzer). -/
+  activityInResidence : Bool
+  other : MemberState
+  kind : Kind10
+  otherAmount : Nat
+  /-- The benefits are actually due in the other State: granted there in fact (Case 149/82
+      Robards, point 1), all the conditions of its legislation being met, including a prior
+      application (Case C-16/09 Schwemmer). -/
+  due : Bool := true
+  deriving DecidableEq, Repr
+
+/-- What each Member State pays under Art. 10(1). -/
+structure Payments10 where
+  residencePays : Nat
+  otherPays : Nat
+  deriving DecidableEq, Repr
+
+/-- The amount the family receives for the family member and period. -/
+def Payments10.total (p : Payments10) : Nat := p.residencePays + p.otherPays
+
+/-- Art. 10(1). Point (a): the right in the first Member State is suspended up to the amount of
+    the benefits due in the other State (Case 104/80 Beeck, point 2: only up to that amount).
+    Point (b)(i): where an activity is carried out in the first Member State, the benefits of a
+    worker due in the other State are suspended up to the amount provided for by the legislation
+    of the State of residence, which pays at its own cost. Point (b)(ii): in the same case,
+    benefits for pensioners' children or orphans due in the other State "shall be suspended" and
+    the State of residence pays its own family allowances; `s` is the reading of that suspension,
+    the readings of Art. 79(3) of Regulation 1408/71 (`OldFamilyBenefits.Suspension79`). Without a
+    right actually due in the other State nothing is suspended (Schwemmer). -/
+def art10_1 (s : OldFamilyBenefits.Suspension79) (o : Overlap10) : Payments10 :=
+  if !o.due then ⟨o.residenceAmount, 0⟩
+  else if !o.activityInResidence then ⟨o.residenceAmount - o.otherAmount, o.otherAmount⟩
+  else
+    match o.kind with
+    | .worker => ⟨o.residenceAmount, o.otherAmount - o.residenceAmount⟩
+    | .pensionerOrOrphan =>
+      ⟨o.residenceAmount, OldFamilyBenefits.chapter8Pays s o.otherAmount o.residenceAmount true⟩
+
+/-- Case C-16/09 Schwemmer: a right in the State of residence is not suspended, even in part,
+    because the other parent could claim benefits in the State of employment but has not applied
+    for them. -/
+theorem schwemmer (s : OldFamilyBenefits.Suspension79) (o : Overlap10) (h : o.due = false) :
+    (art10_1 s o).residencePays = o.residenceAmount := by
+  simp [art10_1, h]
+
+/-- Art. 10(1), points (a) and (b)(i), and point (b)(ii) read as a suspension up to the amount
+    paid in the State of residence: the family receives the higher of the two amounts, never less
+    than either of them (Schwemmer, grounds, para. 58: Art. 10 cannot be read so as to lead to the
+    grant of an amount lower than either benefit taken individually). -/
+theorem art10_total (o : Overlap10) (h : o.due = true) :
+    (art10_1 .upToOverlap o).total = max o.residenceAmount o.otherAmount := by
+  unfold art10_1 Payments10.total
+  cases ha : o.activityInResidence <;> cases hk : o.kind <;>
+    simp [h, OldFamilyBenefits.chapter8Pays] <;> omega
+
+/-- Art. 10(1)(b)(ii) read literally, as a suspension in full: a pensioner's child resident in
+    Germany, where the other parent works, receiving 250 there, loses the 300 due in the
+    Netherlands and the family receives less than the Netherlands amount alone. -/
+theorem art10_b_ii_full_less :
+    (art10_1 .full ⟨.DE, 250, true, .NL, .pensionerOrOrphan, 300, true⟩).total < 300 := by
+  decide
+
+/-- Art. 10(1)(b)(i) and Art. 76(1) of Regulation 1408/71 (`OldFamilyBenefits.art76`, a right of
+    the State of residence based on an occupation, applied for there) share the payments in the
+    same way: the State of residence pays its amount, the competent State the excess (Case
+    C-543/03 Dodl and Oberhollenzer: the rule of Art. 76(1)). -/
+theorem art10_b_i_eq_art76 (o : Overlap10) (u : Bool) (hd : o.due = true)
+    (ha : o.activityInResidence = true) (hk : o.kind = .worker) :
+    (OldFamilyBenefits.art76 ⟨o.residence, o.residenceAmount, true, true, o.other,
+        o.otherAmount⟩ u).map (fun p => (p.residencePays, p.competentPays)) =
+      some ((art10_1 .upToOverlap o).residencePays, (art10_1 .upToOverlap o).otherPays) := by
+  simp [OldFamilyBenefits.art76, art10_1, hd, ha, hk]
+
+/-- Art. 68(2) of Regulation 883/2004 before the reformed version, for a right based on an
+    activity and a right based on residence in the State where the child resides: the family
+    receives the higher amount. -/
+theorem received_activity_residence (d birth : Date) (r : MemberState)
+    (a b : FamilyBenefits.Entitlement) (hd : d < reformDate)
+    (ha : a.basis ≠ .residence) (hb : b.state = r) (ha0 : a.childRaising = 0)
+    (hb0 : b.childRaising = 0) :
+    FamilyBenefits.received
+        { date := d, birth := birth, childResidence := r, entitlements := [a, b] } =
+      max a.other b.other := by
+  have hv : FamilyBenefits.familyVersion d birth = .current :=
+    FamilyBenefits.before_reform_current d birth hd
+  have hcond : ∀ (pool : FamilyBenefits.Pool), ∀ e ∈ [a, b],
+      FamilyBenefits.inFull (FamilyBenefits.familyVersion d birth) pool e = false ∧
+        FamilyBenefits.exempt r e = false := by
+    intro pool e he
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+    rcases he with rfl | rfl <;> simp [FamilyBenefits.inFull, FamilyBenefits.exempt, hv, ha, hb]
+  unfold FamilyBenefits.received
+  rw [FamilyBenefits.receivedIn_highest _ _ (hcond _),
+    FamilyBenefits.receivedIn_highest _ _ (hcond _)]
+  simp [FamilyBenefits.Overlap.version, hv, FamilyBenefits.effective_current,
+    FamilyBenefits.highest, FamilyBenefits.Entitlement.inPool, FamilyBenefits.Entitlement.amount,
+    ha0, hb0]
+
+/-- The overlap of Art. 10(1)(a) seen under Art. 68 of Regulation 883/2004: a right based on an
+    activity in the other State and a right based on residence in the State where the child
+    resides. -/
+def Overlap10.toOverlap (o : Overlap10) (d birth : Date) : FamilyBenefits.Overlap :=
+  { date := d, birth := birth, childResidence := o.residence,
+    entitlements := [{ state := o.other, basis := .activity, other := o.otherAmount },
+      { state := o.residence, basis := .residence, other := o.residenceAmount }] }
+
+/-- Art. 10(1) against Art. 68(1)(a) and (2) of Regulation 883/2004 (date and birth before
+    2 November 2028): for a right in the State of employment and a right based on residence in the
+    State of residence (the case of point (a)), the family receives the same amount; with point
+    (b)(ii) read as a suspension up to the amount paid, so it does in the cases of point (b). -/
+theorem art10_a_eq_art68 (o : Overlap10) (d birth : Date) (hd : d < reformDate)
+    (hdue : o.due = true) :
+    (art10_1 .upToOverlap o).total = FamilyBenefits.received (o.toOverlap d birth) := by
+  rw [Overlap10.toOverlap, received_activity_residence d birth o.residence _ _ hd (by simp) rfl rfl rfl,
+    art10_total o hdue]
+  exact Nat.max_comm _ _
+
+/-- Art. 10(2): a right to family allowances acquired by virtue of earlier Greek periods of
+    insurance or employment is suspended, for the same family member and period, up to the amount
+    of the family benefits due under Arts. 73 and 74 of Regulation 1408/71 in the Member State to
+    whose legislation the employed person is subject. What Greece pays. -/
+def art10_2 (greekAmount employmentStateAmount : Nat) : Nat :=
+  greekAmount - employmentStateAmount
+
+/-- Art. 10(3): two Member States owe family benefits under Arts. 73 and/or 74 of Regulation
+    1408/71 for the same family member and period. -/
+structure CostSharing where
+  /-- The competent institution that pays the full amount. -/
+  payer : MemberState
+  paid : Nat
+  /-- The State that reimburses, and the amount it reimburses. -/
+  reimburser : MemberState
+  reimbursed : Nat
+  deriving DecidableEq, Repr
+
+/-- Art. 10(3): the institution of the Member State whose legislation provides for the highest
+    amount pays it in full and is reimbursed half of it by the other, up to the amount provided
+    for by the legislation of the latter. Half is rounded down; equal amounts: the first State
+    pays (assumption). The second sentence of Art. 58 of Regulation 987/2009 has the same wording,
+    for the case of Art. 68(1)(b)(i) of 883/2004 where the children's residence does not settle
+    the priority. -/
+def art10_3 (a b : MemberState) (amountA amountB : Nat) : CostSharing :=
+  if amountB ≤ amountA then ⟨a, amountA, b, min (amountA / 2) amountB⟩
+  else ⟨b, amountB, a, min (amountB / 2) amountA⟩
+
+/-- Art. 10(3): the family receives the higher amount; the reimbursing State never bears more than
+    its own legislation provides, nor more than half. -/
+theorem art10_3_bounds (a b : MemberState) (x y : Nat) :
+    (art10_3 a b x y).paid = max x y ∧ (art10_3 a b x y).reimbursed ≤ min x y ∧
+      2 * (art10_3 a b x y).reimbursed ≤ (art10_3 a b x y).paid := by
+  unfold art10_3
+  split <;> simp only [] <;> omega
+
+/-! ## Change of legislation during a payment period (Art. 10a and Annex 8) -/
+
+/-- Annex 8, part A(a): the pairs of Member States with a reference period of one calendar month,
+    for employed and self-employed persons. The entries with the United Kingdom (13 pairs) have no
+    `MemberState` counterpart and are left out. -/
+def annex8Month : List (MemberState × MemberState) :=
+  [(.BE, .BG), (.BE, .CZ), (.BE, .DE), (.BE, .EL), (.BE, .ES), (.BE, .FR), (.BE, .IE),
+   (.BE, .LT), (.BE, .LU), (.BE, .AT), (.BE, .PL), (.BE, .PT), (.BE, .RO), (.BE, .SK),
+   (.BE, .FI), (.BE, .SE), (.BG, .CZ), (.BG, .DE), (.BG, .EE), (.BG, .EL), (.BG, .ES),
+   (.BG, .FR), (.BG, .IE), (.BG, .CY), (.BG, .LV), (.BG, .LT), (.BG, .LU), (.BG, .HU),
+   (.BG, .MT), (.BG, .NL), (.BG, .AT), (.BG, .PL), (.BG, .PT), (.BG, .RO), (.BG, .SK),
+   (.BG, .FI), (.BG, .SE), (.CZ, .DK), (.CZ, .DE), (.CZ, .EL), (.CZ, .ES), (.CZ, .FR),
+   (.CZ, .IE), (.CZ, .LV), (.CZ, .LT), (.CZ, .LU), (.CZ, .HU), (.CZ, .MT), (.CZ, .NL),
+   (.CZ, .AT), (.CZ, .PL), (.CZ, .PT), (.CZ, .RO), (.CZ, .SI), (.CZ, .SK), (.CZ, .FI),
+   (.CZ, .SE), (.DK, .LT), (.DK, .PL), (.DK, .SK), (.DE, .EL), (.DE, .ES), (.DE, .FR),
+   (.DE, .IE), (.DE, .LT), (.DE, .LU), (.DE, .AT), (.DE, .PL), (.DE, .RO), (.DE, .SK),
+   (.DE, .FI), (.DE, .SE), (.EE, .RO), (.EL, .LT), (.EL, .PL), (.EL, .RO), (.EL, .SK),
+   (.ES, .LT), (.ES, .AT), (.ES, .PL), (.ES, .RO), (.ES, .SI), (.ES, .SK), (.ES, .FI),
+   (.ES, .SE), (.FR, .LT), (.FR, .LU), (.FR, .AT), (.FR, .PL), (.FR, .PT), (.FR, .RO),
+   (.FR, .SI), (.FR, .SK), (.FR, .FI), (.FR, .SE), (.IE, .LT), (.IE, .AT), (.IE, .PL),
+   (.IE, .PT), (.IE, .RO), (.IE, .SK), (.IE, .SE), (.LV, .LT), (.LV, .LU), (.LV, .HU),
+   (.LV, .PL), (.LV, .RO), (.LV, .SI), (.LV, .SK), (.LV, .FI), (.LT, .LU), (.LT, .HU),
+   (.LT, .NL), (.LT, .AT), (.LT, .PT), (.LT, .RO), (.LT, .SI), (.LT, .SK), (.LT, .FI),
+   (.LT, .SE), (.LU, .AT), (.LU, .PL), (.LU, .PT), (.LU, .RO), (.LU, .SI), (.LU, .SK),
+   (.LU, .FI), (.LU, .SE), (.HU, .AT), (.HU, .PL), (.HU, .RO), (.HU, .SI), (.HU, .SK),
+   (.MT, .RO), (.MT, .SK), (.NL, .AT), (.NL, .PL), (.NL, .RO), (.NL, .SK), (.NL, .FI),
+   (.NL, .SE), (.AT, .PL), (.AT, .PT), (.AT, .RO), (.AT, .SI), (.AT, .SK), (.AT, .FI),
+   (.AT, .SE), (.PL, .PT), (.PL, .RO), (.PL, .SI), (.PL, .SK), (.PL, .FI), (.PL, .SE),
+   (.PT, .RO), (.PT, .SI), (.PT, .SK), (.PT, .FI), (.PT, .SE), (.RO, .SI), (.RO, .SK),
+   (.RO, .FI), (.RO, .SE), (.SI, .SK), (.SI, .FI), (.SK, .FI), (.SK, .SE), (.FI, .SE)]
+
+/-- Annex 8, part A(b): the pairs with a reference period of a quarter of a calendar year, for
+    employed and self-employed persons. -/
+def annex8Quarter : List (MemberState × MemberState) :=
+  [(.DK, .DE), (.NL, .DK), (.NL, .DE), (.NL, .FR), (.NL, .LU), (.NL, .PT)]
+
+/-- The reference period of Annex 8. -/
+inductive RefPeriod where
+  | month
+  | quarter
+  deriving DecidableEq, Repr
+
+/-- The pair appears in the list, in either order. -/
+def pairListed (l : List (MemberState × MemberState)) (a b : MemberState) : Bool :=
+  l.contains (a, b) || l.contains (b, a)
+
+/-- Annex 8: whether Art. 10a(d) applies between two Member States, and with which reference
+    period. Parts A(a) and A(b) cover employed and self-employed persons; between Belgium and the
+    Netherlands, part B gives self-employed persons a quarter and part C employed persons a
+    month. -/
+def annex8 (a b : MemberState) (selfEmployed : Bool) : Option RefPeriod :=
+  if pairListed annex8Month a b then some .month
+  else if pairListed annex8Quarter a b then some .quarter
+  else if pairListed [(.BE, .NL)] a b then some (if selfEmployed then .quarter else .month)
+  else none
+
+/-- Annex 8: Italy is in no pair. -/
+theorem italy_not_in_annex8 (b : MemberState) (s : Bool) : annex8 .IT b s = none := by
+  cases b <;> cases s <;> decide
+
+set_option maxRecDepth 20000 in
+/-- Annex 8 lists 168 pairs with a monthly reference period besides the United Kingdom, none
+    twice. -/
+theorem annex8Month_size : annex8Month.length = 168 ∧ annex8Month.Nodup := by decide
+
+/-- A legislation under which family benefits are paid for a period (Art. 10a(a)). -/
+structure FamilyLegislation where
+  state : MemberState
+  /-- The legislation provides for daily benefits, of this amount. -/
+  daily : Option Nat := none
+  /-- Otherwise: the amount for the period fixed by the legislation, and its length in days. -/
+  periodAmount : Nat := 0
+  periodDays : Nat := 30
+  deriving DecidableEq, Repr
+
+/-- Art. 10a(a): the family benefits due under a legislation for `days` days of the period: the
+    number of daily benefits or, without daily benefits, the amount in proportion to the length of
+    time subject to it in relation to the period fixed by the legislation (rounded down). -/
+def share10a (l : FamilyLegislation) (days : Nat) : Nat :=
+  match l.daily with
+  | some d => d * days
+  | none => l.periodAmount * days / l.periodDays
+
+/-- A person subject successively to the legislations of two Member States between two payment
+    dates. -/
+structure Change10a where
+  first : FamilyLegislation
+  second : FamilyLegislation
+  daysFirst : Nat
+  daysSecond : Nat
+  selfEmployed : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 10a(a) and (d): what each institution bears for the period. Between the Member States of
+    Annex 8, the institution that bears the cost by reason of the first activity bears it for the
+    whole current period (point (d)), here the amount of its legislation for all the days of the
+    period; otherwise each legislation pays for its own days (point (a)). Point (c) converts the
+    periods with Art. 15(3) (`OldPensionProcedure.convert574`); the days here are already
+    converted. -/
+def art10a (c : Change10a) : Nat × Nat :=
+  match annex8 c.first.state c.second.state c.selfEmployed with
+  | some _ => (share10a c.first (c.daysFirst + c.daysSecond), 0)
+  | none => (share10a c.first c.daysFirst, share10a c.second c.daysSecond)
+
+/-- Art. 10a(b): where an institution provided family benefits for a period in which another
+    should have provided them, the accounts are adjusted between them: the amount the other
+    institution owes. -/
+def adjustment10a (paidByFirst dueFromFirst : Nat) : Nat := paidByFirst - dueFromFirst
+
+/-- Art. 59(1) of Regulation 987/2009 for a change during a calendar month: the institution that
+    paid at the beginning of the month continues until its end, irrespective of the payment dates;
+    the other State pays from the following month. For a payment period of one calendar month. -/
+def art59Month (c : Change10a) : Nat × Nat := (share10a c.first (c.daysFirst + c.daysSecond), 0)
+
+/-- Art. 10a(d) with a monthly pair of Annex 8 gives the result of Art. 59(1) of Regulation
+    987/2009 for a calendar month. -/
+theorem annex8_month_eq_art59 (c : Change10a)
+    (h : annex8 c.first.state c.second.state c.selfEmployed = some .month) :
+    art10a c = art59Month c := by
+  simp [art10a, art59Month, h]
+
+/-- Art. 10a(a) against Art. 59(1) of Regulation 987/2009: between France and Italy, not in
+    Annex 8, a change on the 11th day of a 30-day month splits the benefits pro rata (100 and
+    200 for amounts of 300 per month), where Art. 59 leaves the whole month to France (300). -/
+theorem pro_rata_differs_from_art59 :
+    let c : Change10a := ⟨⟨.FR, none, 300, 30⟩, ⟨.IT, none, 300, 30⟩, 10, 20, false⟩
+    art10a c = (100, 200) ∧ art59Month c = (300, 0) := by
+  decide
+
 end EuLaw.Social.OldImplementingProvisions

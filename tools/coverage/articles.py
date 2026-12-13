@@ -149,7 +149,8 @@ def text_lines(body, *, mark_quotes=False):
 
 # Amendment markers of consolidated texts: ▼B, ▼M12, ►C1, ◄, ▼A1 ...
 MARK_RE = re.compile(r"[▼►◄]\s*(?:[A-Z]{1,2}\d*)?")
-HEAD_RE = re.compile(r"^Article\s+(\d+)\s*([a-z]{0,3})$", re.I)
+# "Article32" (no space) occurs in old consolidations.
+HEAD_RE = re.compile(r"^Article\s*(\d+)\s*([a-z]{0,3})$", re.I)
 # A heading-like line right after a list marker ("(a)", "1.", a dash) is a list item.
 ITEM_RE = re.compile(r"^(\(?[0-9a-z]{1,4}[.)]|[\u2014\u2013-])$")
 ANNEX_RE = re.compile(r"^(ANNEX|Annex|APPENDIX|CORRELATION TABLE)\b"
@@ -165,8 +166,9 @@ def clean(line):
 # Old HTML texts sometimes glue a heading to the end of the previous paragraph.
 GLUED_RE = re.compile(r"^(.*[.;:])\s+(Article\s+\d+\s*[a-z]{0,3})$")
 # Old consolidations follow a heading with footnote references: "Article 45 (11) (14)",
-# "Article 39 (11)(14)", "Article 82 (B)".
-NOTES_RE = re.compile(r"^(Article\s+\d+\s*[a-z]{0,3})(?:\s*\((?:\d+|[A-Za-z])\))+$", re.I)
+# "Article 39 (11)(14)", "Article 82 (B)", "Article 95 ( 3 )".
+NOTES_RE = re.compile(r"^(Article\s+\d+\s*[a-z]{0,3})(?:\s*\(\s*(?:\d+|[A-Za-z])\s*\))+$",
+                      re.I)
 
 
 def parse_articles(lines):

@@ -271,6 +271,8 @@ import EuLawLean.Social.OldApplicableLegislation
 import EuLawLean.Social.OldApplicableLegislationTests
 import EuLawLean.Social.PensionProcedure
 import EuLawLean.Social.PensionProcedureTests
+import EuLawLean.Social.OldPensionProcedure
+import EuLawLean.Social.OldPensionProcedureTests
 import EuLawLean.Social.PeriodConversion
 import EuLawLean.Social.PeriodConversionTests
 import EuLawLean.Social.SupplementaryPensions
@@ -586,6 +588,8 @@ import EuLawLean.Social.TransferOfUndertakings
 import EuLawLean.Social.TransferOfUndertakingsTests
 import EuLawLean.Social.SicknessProcedure
 import EuLawLean.Social.SicknessProcedureTests
+import EuLawLean.Social.OldSicknessProcedure
+import EuLawLean.Social.OldSicknessProcedureTests
 import EuLawLean.Social.Whistleblowers
 import EuLawLean.Social.WhistleblowersTests
 import EuLawLean.Social.RecoveryAndOffsetting
@@ -1311,6 +1315,8 @@ import EuLawLean.Social.CollectiveRedundancies
 import EuLawLean.Social.CollectiveRedundanciesTests
 import EuLawLean.Social.Reimbursements
 import EuLawLean.Social.ReimbursementsTests
+import EuLawLean.Social.OldReimbursements
+import EuLawLean.Social.OldReimbursementsTests
 import EuLawLean.Social.DisplayScreens
 import EuLawLean.Social.DisplayScreensTests
 import EuLawLean.Sanctions.IranYemenLibya

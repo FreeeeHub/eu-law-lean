@@ -185,6 +185,24 @@ def carSale2 : UCC.Sale :=
 #guard carSale2.transactionValue == 1979000
 #guard dutyFor (cn 8703 23 19) .ergaOmnes { value := carSale2.transactionValue } == some 197900
 
+/-- UCC Art. 72(c). Invoice of EUR 11 000 including EUR 1 000 of interest. -/
+private def financedImport (terms : UCC.Financing) : UCC.Sale :=
+  { price := 1_100_000, excluded := { interest := 100_000, financing := terms } }
+
+/-- UCC Art. 72(c)(i) and (ii). The sale price is proved. Both rates are 4.5%. -/
+private def rateEvidence : UCC.Financing :=
+  { written := true, proofRequired := true, declaredSalePriceProved := true,
+    rates := some (450, 450) }
+
+#guard (financedImport { written := true }).transactionValue == 1_000_000
+#guard (financedImport rateEvidence).transactionValue == 1_000_000
+#guard (financedImport { rateEvidence with rates := some (449, 450) }).transactionValue == 1_000_000
+#guard (financedImport { rateEvidence with rates := some (451, 450) }).transactionValue == 1_100_000
+#guard (financedImport { rateEvidence with rates := none }).transactionValue == 1_100_000
+#guard (financedImport { rateEvidence with declaredSalePriceProved := false }).transactionValue ==
+  1_100_000
+#guard (financedImport { rateEvidence with written := false }).transactionValue == 1_100_000
+
 /- A 125 cm3 motorcycle, customs value EUR 1 500: 8 %, EUR 120. -/
 #guard dutyFor (cn 8711 20 92) .ergaOmnes { value := 150000 } == some 12000
 
@@ -255,10 +273,39 @@ end
 #guard (UCC.Declaration.debtors { accepted := ⟨2027, 1, 4⟩, indirectRepresentation := true }) ==
   [.declarant, .principal]
 
+/-- UCC Art. 77(3). A provider knowingly supplied false information but the full
+    duty was collected. Indirect representation remains independent. -/
+private def paidInFull : UCC.Declaration :=
+  { accepted := ⟨2026, 12, 4⟩, falseInformation := true }
+
+#guard paidInFull.debtors == [.declarant]
+#guard UCC.Declaration.debtors { paidInFull with indirectRepresentation := true } ==
+  [.declarant, .principal]
+#guard UCC.Declaration.debtors { paidInFull with causedNonCollection := true } ==
+  [.declarant, .informant]
+#guard UCC.Declaration.debtors
+  { paidInFull with indirectRepresentation := true, causedNonCollection := true } ==
+    [.declarant, .principal, .informant]
+#guard UCC.Declaration.debtors
+  { paidInFull with falseInformation := false, causedNonCollection := true } == [.declarant]
+
 /-! ## BTI (UCC Arts. 33, 34) -/
 
 def bti : UCC.BTI := ⟨cn 8703 80 10, ⟨2026, 3, 15⟩⟩
 
+-- Art. 33(2). On 15 March the decision is in force. Only the holder is bound.
+#guard bti.inForceOn bti.takesEffect [bti.code] none
+#guard !bti.validOn ⟨2026, 3, 15⟩ [bti.code]
+#guard bti.validOn ⟨2026, 3, 16⟩ [bti.code]
+#guard bti.bindsHolder bti.takesEffect bti.takesEffect [bti.code] none true
+#guard !bti.bindsHolder bti.takesEffect ⟨2026, 3, 16⟩ [bti.code] none true
+-- Art. 33(4)(a). No proof that the goods correspond in every respect.
+#guard !bti.bindsAuthority ⟨2026, 3, 16⟩ [bti.code] none false
+-- Art. 34(1)(b) and (3). A hypothetical classification measure applicable from
+-- 1 June displaces this particular decision, without removing the code itself.
+#guard bti.bindsAuthority ⟨2026, 5, 31⟩ [bti.code] (some ⟨2026, 6, 1⟩) true
+#guard !bti.bindsAuthority ⟨2026, 6, 1⟩ [bti.code] (some ⟨2026, 6, 1⟩) true
+#guard !bti.bindsHolder ⟨2026, 6, 2⟩ bti.takesEffect [bti.code] (some ⟨2026, 6, 1⟩) true
 #guard bti.validOn ⟨2029, 3, 14⟩ CN2027.codes
 #guard !bti.validOn ⟨2029, 3, 15⟩ CN2027.codes
 #guard !bti.validOn ⟨2026, 3, 14⟩ CN2027.codes

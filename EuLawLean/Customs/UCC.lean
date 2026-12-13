@@ -7,19 +7,24 @@ Source: OJ L 269, 10.10.2013, p. 1, CELEX 32013R0952, text retrieved from CELLAR
 10 December 2026. The articles modelled here (33, 34(1), 56, 57, 70 to 74, 77, 85) have not been
 amended.
 
-## Status on 10 December 2026: the customs reform
+Checked Arts. 33, 34(1), 72(c) and 77(3) against the English consolidation
+[02013R0952-20221212](https://eur-lex.europa.eu/eli/reg/2013/952/2022-12-12/eng)
+of [Regulation 952/2013](https://eur-lex.europa.eu/eli/reg/2013/952/oj/eng) on 13 December 2026.
+
+## Status on 13 December 2026: the customs reform
 
 Regulation (EU) 2026/2108 of the European Parliament and of the Council of 16 September 2026
 establishing the Union Customs Code and the European Union Customs Authority, and repealing
 Regulation (EU) No 952/2013 (OJ L, 2026/2108, 19.9.2026) entered into force on 20 September 2026
 and applies from 21 September 2027 (Art. 287(2)), except for listed provisions applying from entry
-into force (Art. 287(3), among them Art. 20 except paragraphs 1, 2 and 4, Art. 85(2), Art. 175 and
+into force (Art. 287(3), among them Art. 20 except paragraphs 1, 2 and 4, Art. 85(2), Art. 175, Art. 179(4) and
 Art. 180) and others from 1 July 2028 (Art. 287(5)). Art. 20(2), the Union handling fee on goods
 sold in distance sales, applies from 10 days after the delegated act fixing it (Art. 287(4)):
 Delegated Regulation (EU) 2026/2152 sets it at EUR 2 per item from 1 November 2026 (see
 `EuLaw.Customs.LowValue`). Regulation 952/2013 therefore still governs the provisions below on
-10 December 2026. In the new Code the same rules are, with drafting changes: BTI validity of three
-years in Art. 15(3); transaction value in Art. 174, with a new Art. 175 (distance sales: the
+13 December 2026 for ordinary imports. See [Art. 287](https://eur-lex.europa.eu/eli/reg/2026/2108/oj/eng)
+for the earlier distance-sale provisions. In the new Code the corresponding rules include BTI validity
+of three years in Art. 15(3); transaction value in Art. 174, with a new Art. 175 (distance sales: the
 transaction value is that of the distance sale) and additions in Art. 176; secondary methods in
 Art. 179; customs debt on release for free circulation in Art. 183, incurred when the importer
 notifies the availability of the goods, or on acceptance of the customs declaration until
@@ -45,8 +50,8 @@ Art. 191. These are not modelled.
   where the goods are brought into the customs territory. Art. 71(2): only on the basis of
   objective and quantifiable data.
 * Art. 72: not included: (a) transport after entry; (b) construction, erection, assembly,
-  maintenance or technical assistance after entry; (c) interest under a written financing
-  arrangement; (d) rights to reproduce the goods in the Union; (e) buying commissions; (f) import
+  maintenance or technical assistance after entry; (c) qualifying financing interest (including proof of the price and the
+  rate condition when required); (d) rights to reproduce the goods in the Union; (e) buying commissions; (f) import
   duties and other charges payable in the Union; (g) payments for the right to distribute or
   resell if not a condition of sale.
 * Art. 74(1), (2): otherwise, sequentially: (a) identical goods, (b) similar goods,
@@ -56,19 +61,22 @@ Art. 191. These are not modelled.
   import duty under release for free circulation (or temporary admission with partial relief),
   at the time of acceptance of the customs declaration. Art. 77(3): the declarant is the debtor;
   in indirect representation, also the person on whose behalf the declaration is made; and a
-  person who provided information he knew or ought reasonably to have known was false.
+  provider of required information known or reasonably knowable to be false where its use
+  caused some or all duty to go uncollected.
 * Art. 85(1): the duty is determined on the basis of the rules applicable when the debt was
   incurred; with Art. 12 of Regulation 2658/87, the CN version is that of the year of acceptance.
 * Art. 33(3): BTI decisions are valid for three years from the date on which the decision takes
   effect. Art. 33(2): binding on the authorities only for goods whose formalities are completed
-  after that date. Art. 34(1)(a): a BTI ceases to be valid before the end of that period when it
-  no longer conforms to the law because of an amendment to the nomenclatures.
+  after that date. The holder is bound from actual or deemed notification. Art. 34(1):
+  a change to the nomenclature or a classification measure that makes the decision
+  incompatible cuts short its ordinary validity from the application date. Extended use
+  under Art. 34(9), annulment and revocation are outside these tests.
 
 Assumptions:
 * Amounts are natural numbers of euro cents. Additions are amounts not included in the price;
-  `excluded` are Art. 72 amounts that are included in the price and distinguished from it (they
-  are deducted; amounts of Art. 72 not included in the price simply do not enter the value). The
-  excluded total is assumed not to exceed the price.
+  `excluded` holds Art. 72 items included in and distinguished from the price. Only eligible
+  amounts are deducted. Those outside the price do not enter the value. The excluded total is
+  assumed not to exceed the price.
 * BTI validity: valid from the day it takes effect up to the day before the same date three
   years later (the practice of the EBTI database, for example from 15 March 2026 to
   14 March 2029). Reading Art. 33(3) with Art. 3(1) and (2)(c) of Regulation 1182/71 would end
@@ -99,14 +107,42 @@ structure Additions where
   transportToEntry : Nat := 0
   deriving Repr
 
-/-- Art. 72: amounts included in the price but not part of the customs value. -/
+/-- Art. 72(c)(i) and (ii). Financing of the buyer's purchase by the seller or a
+    third party. When proof is required, the rate pair records the claimed rate and
+    the demonstrated prevailing rate for comparable transactions at the time and
+    place of financing, in a common exact unit. Missing proof is distinct from zero. -/
+structure Financing where
+  written : Bool := false
+  proofRequired : Bool := false
+  declaredSalePriceProved : Bool := false
+  rates : Option (Nat × Nat) := none
+  deriving Repr
+
+/-- Art. 72(c). A written agreement is always required. The additional proof
+    concerns both the actual selling price and the upper bound on interest. -/
+def Financing.eligible (f : Financing) : Bool :=
+  f.written && (!f.proofRequired ||
+    (f.declaredSalePriceProved && f.rates.any (fun r => r.1 ≤ r.2)))
+
+/-- Art. 72(c)(ii). At the request of customs, evidence of the price alone
+    cannot establish deductibility of interest above the prevailing rate. -/
+theorem excessive_interest (f : Financing) (claimed prevailing : Nat)
+    (h : prevailing < claimed) :
+    Financing.eligible { f with proofRequired := true, rates := some (claimed, prevailing) } =
+      false := by
+  simp [Financing.eligible, Nat.not_le.mpr h]
+
+/-- Art. 72. Amounts separately identified within the price. Interest is tested
+    below, while the other entries have already been screened for eligibility. -/
 structure Excluded where
   /-- (a) transport after entry. -/
   transportAfterEntry : Nat := 0
   /-- (b) construction, assembly, maintenance after entry. -/
   postEntryServices : Nat := 0
-  /-- (c) interest under a written financing arrangement. -/
+  /-- Art. 72(c). Gross interest on financing the purchase. -/
   interest : Nat := 0
+  /-- Art. 72(c). Check the arrangement before deducting the gross interest. -/
+  financing : Financing := {}
   /-- (d) reproduction rights in the Union. -/
   reproductionRights : Nat := 0
   /-- (e) buying commissions. -/
@@ -137,8 +173,10 @@ def Additions.total (a : Additions) : Nat :=
   a.sellingCommissions + a.containers + a.packing + a.assists + a.royalties + a.proceeds +
     a.transportToEntry
 
+/-- Art. 72(a) to (g). Do not remove unsupported interest from the price. -/
 def Excluded.total (e : Excluded) : Nat :=
-  e.transportAfterEntry + e.postEntryServices + e.interest + e.reproductionRights +
+  e.transportAfterEntry + e.postEntryServices +
+    (if e.financing.eligible then e.interest else 0) + e.reproductionRights +
     e.buyingCommissions + e.importCharges + e.distributionRights
 
 /-- Art. 70(3): the transaction value method can be used. -/
@@ -224,7 +262,12 @@ inductive Person where
 structure Declaration where
   accepted : Date
   indirectRepresentation : Bool := false
+  /-- Art. 77(3). Information required for and used in drawing up the declaration
+      was false and the provider knew or ought reasonably to have known it. -/
   falseInformation : Bool := false
+  /-- Art. 77(3). Reliance on that information caused at least some import duty
+      not to be collected. An unrelated shortfall is insufficient. -/
+  causedNonCollection : Bool := false
   deriving Repr
 
 /-- Art. 77(2): the debt is incurred at the time of acceptance of the declaration. -/
@@ -233,7 +276,15 @@ def Declaration.debtIncurred (d : Declaration) : Date := d.accepted
 /-- Art. 77(3): the debtors. -/
 def Declaration.debtors (d : Declaration) : List Person :=
   [.declarant] ++ (if d.indirectRepresentation then [.principal] else []) ++
-    (if d.falseInformation then [.informant] else [])
+    (if d.falseInformation && d.causedNonCollection then [.informant] else [])
+
+/-- Art. 77(3), second subparagraph. In either form of representation both
+    culpable misinformation and its effect on collection are necessary and sufficient
+    for the additional debtor in the informant role. -/
+theorem informant_iff (d : Declaration) :
+    Person.informant ∈ d.debtors ↔ d.falseInformation = true ∧ d.causedNonCollection = true := by
+  cases h : d.indirectRepresentation <;> cases hf : d.falseInformation <;>
+    cases hc : d.causedNonCollection <;> simp [Declaration.debtors, h, hf, hc]
 
 /-- Art. 85(1) and Art. 12 of Regulation 2658/87: the CN version applicable to the debt. -/
 def Declaration.cnVersion (d : Declaration) : Option Version := versionOn d.debtIncurred
@@ -260,15 +311,53 @@ structure BTI where
 /-- Art. 33(3): the first day on which the BTI is no longer valid (three years later). -/
 def BTI.expiry (b : BTI) : Date := b.takesEffect.addMonths 36
 
-/-- Arts. 33(2), (3) and 34(1)(a): the BTI is valid on `d` against the authorities, given the CN
-    codes then in force. -/
+/-- Art. 33(3) and Art. 34(1)(a), (b) and (3). Ordinary lifetime of a decision.
+    The code list is for the date queried. Supply the first application date of an
+    incompatible amendment or classification measure, even if the code survives.
+    A later classification measure has no retroactive effect. -/
+def BTI.inForceOn (b : BTI) (d : Date) (codesInForce : List Nat)
+    (incompatibleFrom : Option Date) : Bool :=
+  decide (b.takesEffect ≤ d) && decide (d < b.expiry) && codesInForce.contains b.code &&
+    incompatibleFrom.all (fun start => d < start)
+
+/-- Art. 33(2)(a) and (4)(a). A holder invoking a BTI against customs must establish
+    correspondence in every respect. Formalities must be completed strictly after
+    the effective date. Assume ordinary use outside Art. 34(9). -/
+def BTI.bindsAuthority (b : BTI) (formalities : Date) (codes : List Nat)
+    (incompatibleFrom : Option Date) (matchProved : Bool) : Bool :=
+  b.inForceOn formalities codes incompatibleFrom &&
+    decide (b.takesEffect < formalities) && matchProved
+
+/-- Art. 33(2)(b) and (4)(a). For the holder, actual or deemed notification
+    counts from the date itself, subject to the decision being in force. -/
+def BTI.bindsHolder (b : BTI) (d notified : Date) (codes : List Nat)
+    (incompatibleFrom : Option Date) (matchProved : Bool) : Bool :=
+  b.inForceOn d codes incompatibleFrom && decide (notified ≤ d) && matchProved
+
+/-- Art. 33(2)(a), (3), (4)(a) and Art. 34(1). Short form of the test against the
+    authorities for matching goods, assuming no additional incompatible measure. -/
 def BTI.validOn (b : BTI) (d : Date) (codesInForce : List Nat) : Bool :=
-  decide (b.takesEffect ≤ d) && decide (d < b.expiry) && codesInForce.contains b.code
+  b.bindsAuthority d codesInForce none true
+
+/-- Art. 33(2)(a). A decision can be in force without binding the authorities for
+    goods whose formalities were completed on its effective date. -/
+theorem BTI.same_day_not_binding (b : BTI) (cs : List Nat) (change : Option Date)
+    (proved : Bool) :
+    b.bindsAuthority b.takesEffect cs change proved = false := by
+  have hn : ¬b.takesEffect < b.takesEffect := Nat.lt_irrefl _
+  simp [BTI.bindsAuthority, hn]
+
+/-- Art. 34(1). The ordinary validity test fails from the application date,
+    even if the nomenclature still lists the code. -/
+theorem BTI.incompatible (b : BTI) (d start : Date) (cs : List Nat) (h : start ≤ d) :
+    b.inForceOn d cs (some start) = false := by
+  have hn : ¬d < start := Nat.not_lt_of_ge h
+  simp [BTI.inForceOn, hn]
 
 /-- Art. 33(3): never valid three years or more after taking effect. -/
 theorem BTI.not_valid_after (b : BTI) (d : Date) (cs : List Nat) (h : b.expiry ≤ d) :
     b.validOn d cs = false := by
-  unfold BTI.validOn
+  unfold BTI.validOn BTI.bindsAuthority BTI.inForceOn
   have : ¬ d < b.expiry := by
     intro h'; exact absurd (Nat.lt_of_lt_of_le h' h) (Nat.lt_irrefl _)
   simp [this]
@@ -276,7 +365,7 @@ theorem BTI.not_valid_after (b : BTI) (d : Date) (cs : List Nat) (h : b.expiry �
 /-- Art. 34(1)(a): a BTI whose code has disappeared from the nomenclature is not valid. -/
 theorem BTI.not_valid_removed (b : BTI) (d : Date) (cs : List Nat) (h : b.code ∉ cs) :
     b.validOn d cs = false := by
-  unfold BTI.validOn
+  unfold BTI.validOn BTI.bindsAuthority BTI.inForceOn
   simp [h]
 
 end EuLaw.Customs.UCC

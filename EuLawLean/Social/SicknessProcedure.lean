@@ -31,8 +31,9 @@ This module reuses `MemberState`, `Version`, `versionOn` and `total` of
 
 ## What is modelled
 
-1. Art. 22(2): the Member State that may become responsible for the cost of the benefits of a
-   pension claimant (Art. 22 of the basic Regulation).
+1. Art. 22: the information on benefits in kind received outside the competent State
+   (para. 1); the Member State that may become responsible for the cost of the benefits of a
+   pension claimant (para. 2, Art. 22 of the basic Regulation).
 2. Art. 23: the general scheme for employed persons where the State of residence or stay has
    several schemes.
 3. Art. 24: registration in the State of residence, the validity of the entitlement document until
@@ -48,12 +49,17 @@ This module reuses `MemberState`, `Version`, `versionOn` and `total` of
    para. 6, the additional reimbursement up to the notional cost of the competent State (para. 7),
    travel and stay costs (para. 8).
 6. Arts. 27 and 28: who certifies the incapacity for work, the time limit for sending the
-   certificate, who pays the cash benefits, the
-   notification of a refusal, the examination of the need for long-term care.
+   certificate, the obligations that remain and the call to return to work (Art. 27(4)), the
+   checks and examinations by the local institution on request and by an expert of the
+   competent institution's choice (a doctor for incapacity, a doctor or other expert for
+   long-term care), the binding effect of a certificate drawn up in another Member State with
+   Cases C-45/90 and C-206/94 Paletta, who pays the cash benefits, the notification of a refusal,
+   the claim for long-term care benefits, and the place of stay (Arts. 27(10), 28(5)).
 7. Art. 29: the document of a former frontier worker.
 8. Art. 30: the cap on the contributions deducted from pensions paid by several Member States.
-9. Art. 31: the guarantee of para. 1 on overlapping long-term care benefits and the information
-   duties of paras. 2 (both versions) and 3.
+9. Art. 31: the information of the person on Art. 34 of the basic Regulation and the guarantee
+   of para. 1 on overlapping long-term care benefits, and the information duties of paras. 2
+   (both versions) and 3.
 10. Art. 32: persons exempted upon request (both versions of para. 1), Annex 2 special schemes for
     civil servants (para. 2), the full costs in a State where benefits in kind do not depend on
     insurance or activity (para. 3).
@@ -92,14 +98,19 @@ Assumptions (also stated at each definition):
 * Art. 30: which Member State may deduct contributions is Art. 30 of the basic Regulation (not
   modelled here); the deduction schedule of the competent Member State is an input.
 * Art. 31(1): the benefits the person "would be entitled to if he resided in that Member State"
-  are an input; the reduction applied under Art. 34 of the basic Regulation is an input too.
+  are an input; the reduction applied under Art. 34 of the basic Regulation is an input too. The
+  person to be informed of Art. 34 is a person receiving long-term care benefits in cash.
+* Art. 27(8): Cases C-45/90 Paletta I (3 June 1992) and C-206/94 Paletta II (2 May 1996),
+  operative parts read on CELLAR, interpret Art. 18 of Regulation (EEC) No 574/72, which Art. 27
+  replaced in substantially the same terms; they are assumed to carry over. Where the competent
+  institution had the person examined by a doctor of its choice, it applies that doctor's
+  findings (the text only says it is then no longer bound by the certificate).
 
 Not modelled here: the conditions for granting an authorisation (Art. 20 of the basic Regulation,
 in `EuLawLean/Social/SicknessBenefits.lean`; Case C-777/18 WO holds that Art. 26 does not govern
 them), which Member State may deduct contributions (Art. 30 of the basic Regulation, in
-`EuLawLean/Social/PensionersSickness.lean`), Art. 22(1), Art. 26(5), Art. 27(4) to (6), Art. 27(8)
-(the equal value of a certificate drawn up in another Member State, which needs no computation),
-Art. 31(4) (information and implementing measures), the reimbursements between institutions
+`EuLawLean/Social/PensionersSickness.lean`), Art. 26(5), Art. 31(4) (implementing measures of
+the Administrative Commission), the reimbursements between institutions
 (Arts. 62 to 69 and Art. 35 of the basic Regulation), the amount of the advance of Art. 25(9) (no
 figure in the text), the content of the Administrative Commission's lists, and national rates,
 schedules and deadlines, which are inputs. The application of these Articles to family members
@@ -130,6 +141,20 @@ inductive BasicProvision where
   | art17 | art18 | art19 | art20 | art21 | art22 | art23 | art24 | art25 | art26
   | art27_1 | art27 | art28 | art29 | art35
   deriving DecidableEq, Repr
+
+/-! ## Information on benefits in kind abroad (Art. 22(1)) -/
+
+/-- Art. 22(1): the competent authorities or institutions ensure that any necessary information is
+    made available to insured persons on the procedures and conditions for the granting of
+    benefits in kind received in the territory of a Member State other than that of the competent
+    institution. The duty concerns the benefits in kind received in `benefitState` when it is not
+    the State of the competent institution. -/
+def art22_1InformationDue (benefitState competentState : MemberState) : Bool :=
+  benefitState != competentState
+
+/-- Art. 22(1): benefits in kind received in the competent State are outside the duty. -/
+theorem art22_1_not_home (s : MemberState) : art22_1InformationDue s s = false := by
+  simp [art22_1InformationDue]
 
 /-! ## Pension claimants (Art. 22(2)) -/
 
@@ -701,6 +726,137 @@ def refusalNotifiedTo : List Addressee := [.insuredPerson, .residenceInstitution
     residence where necessary. -/
 def ltcClaimAddressedTo : Institution := .competent
 
+/-- Art. 27(10) and Art. 28(5): the institution that acts locally, the institution of the place of
+    residence or, where the insured person stays in a Member State other than the competent
+    Member State, the institution of the place of stay (paragraphs 1 to 9 of Art. 27 and 1 to 4
+    of Art. 28 "apply mutatis mutandis"). -/
+def localInstitution (residing : Bool) : Institution :=
+  if residing then .placeOfResidence else .placeOfStay
+
+/-- Art. 27(4): the parties that may call upon the employee to participate in activities designed
+    to promote and assist the return to employment: the employer and/or the competent institution,
+    "where appropriate". -/
+inductive ReturnToWorkParty where
+  | employer
+  | competentInstitution
+  | localInstitution
+  deriving DecidableEq, Repr
+
+/-- Art. 27(4), second sentence. -/
+def mayCallForReturnToWork : ReturnToWorkParty → Bool
+  | .employer => true
+  | .competentInstitution => true
+  | .localInstitution => false
+
+/-- Art. 27(4), first sentence: forwarding the certificate does not exempt the insured person from
+    the obligations of the applicable legislation, in particular towards the employer. The person
+    is in order only if those obligations (an input) are fulfilled, whether or not the
+    certificate was forwarded. -/
+def obligationsInOrder (_certificateForwarded nationalObligationsMet : Bool) : Bool :=
+  nationalObligationsMet
+
+/-- Art. 27(4): forwarding the certificate never makes up for an unmet national obligation. -/
+theorem forwarding_not_exempt (b : Bool) : obligationsInOrder b false = false := rfl
+
+/-- Arts. 27(5), (6) and 28(2), (3): the cash benefit concerned. -/
+inductive CashBenefit where
+  /-- Cash benefits relating to incapacity for work (Art. 27). -/
+  | incapacity
+  /-- Long-term care benefits in cash (Art. 28). -/
+  | longTermCare
+  deriving DecidableEq, Repr
+
+/-- Arts. 27(6) and 28(3): the expert whom the competent institution may choose. -/
+inductive ExpertKind where
+  | doctor
+  /-- Any other expert (for example a nurse assessing the need for care). -/
+  | otherExpert
+  deriving DecidableEq, Repr
+
+/-- Art. 27(6): for incapacity for work the competent institution reserves the right to have the
+    insured person examined by "a doctor of its choice"; Art. 28(3): to determine the degree of
+    need for long-term care, "by a doctor or any other expert of its choice". -/
+def competentExpertAllowed : CashBenefit → ExpertKind → Bool
+  | .incapacity, .doctor => true
+  | .incapacity, .otherExpert => false
+  | .longTermCare, _ => true
+
+/-- Arts. 27(6) and 28(3): only for long-term care may the competent institution rely on an
+    expert who is not a doctor. -/
+theorem otherExpert_only_ltc (b : CashBenefit) :
+    competentExpertAllowed b .otherExpert = true ↔ b = .longTermCare := by
+  cases b <;> simp [competentExpertAllowed]
+
+/-- Arts. 27(5), (6) and 28(2), (3): an examination of the insured person. -/
+inductive Examination where
+  /-- Art. 27(5): administrative checks or medical examinations, Art. 28(2): examination of the
+      need for long-term care, by the institution of the place of residence (or stay), in
+      accordance with the legislation that institution applies. -/
+  | byLocalInstitution (inst : Institution)
+  /-- Arts. 27(6) and 28(3): by an expert of the competent institution's choice. -/
+  | byCompetentChoice (expert : ExpertKind)
+  deriving DecidableEq, Repr
+
+/-- Arts. 27(5), (6), (10) and 28(2), (3), (5): the examinations that take place. The local
+    institution examines only "at the request of the competent institution"
+    (`requestedFromLocal`); the competent institution may in addition use its own expert
+    (`ownExpert`), if allowed for the benefit. For long-term care the competent institution gives
+    the local institution all the information necessary for the examination (Art. 28(2)). -/
+def examinations (b : CashBenefit) (residing requestedFromLocal : Bool)
+    (ownExpert : Option ExpertKind) : List Examination :=
+  (if requestedFromLocal then [.byLocalInstitution (localInstitution residing)] else []) ++
+    match ownExpert with
+    | some e => if competentExpertAllowed b e then [.byCompetentChoice e] else []
+    | none => []
+
+/-- Art. 27(5), Art. 28(2): the local institution never examines on its own initiative. -/
+theorem no_local_examination_without_request (b : CashBenefit) (r : Bool) (e : ExpertKind)
+    (inst : Institution) : .byLocalInstitution inst ∉ examinations b r false (some e) := by
+  unfold examinations
+  cases h : competentExpertAllowed b e <;> simp
+
+/-- Art. 27(5): the report of the examining doctor, in particular on the probable duration of
+    the incapacity, goes without delay from the local institution to the competent institution. -/
+def reportSentTo : Institution := .competent
+
+/-- Art. 27(1), (3), (5), (6) and (8): the medical evidence on the incapacity for work. -/
+structure IncapacityEvidence where
+  /-- The Member State where the certificate was drawn up. -/
+  issuedIn : MemberState
+  /-- The days of incapacity that the certificate (or the report of para. 5) establishes. -/
+  certifiedDays : Nat
+  /-- The days established by the doctor of the competent institution's choice, if it had the
+      person examined (para. 6). -/
+  ownExaminationDays : Option Nat := none
+  /-- A national court found, on evidence adduced for example by the employer, that the person
+      was not incapacitated at all (abuse or fraud; Case C-206/94 Paletta II). -/
+  abuseFound : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 27(8) with Case C-45/90 Paletta I (3 June 1992), operative part: the particulars of a
+    certificate drawn up in another Member State have the same legal value as a certificate drawn
+    up in the competent Member State, so the competent institution (even where it is the employer)
+    is bound in fact and in law by the findings on the commencement and duration of the
+    incapacity, unless it has the person examined by a doctor of its choice (para. 6). Case
+    C-206/94 Paletta II (2 May 1996), point 2 of the operative part: the employer may still adduce
+    evidence supporting a finding by the national court of abuse or fraud, the person not having
+    been sick at all. Both judgments interpret Art. 18 of Regulation (EEC) No 574/72, which
+    Art. 27 of the implementing Regulation replaced in substantially the same terms (assumption:
+    the case law carries over). Assumption: when the competent institution had the person
+    examined, the findings of its doctor are the ones it applies. Returns the days recognised. -/
+def recognisedIncapacityDays (e : IncapacityEvidence) : Nat :=
+  if e.abuseFound then 0 else e.ownExaminationDays.getD e.certifiedDays
+
+/-- Art. 27(8) and Paletta I: without its own examination and without a finding of abuse, the
+    competent institution recognises exactly the days certified in the other Member State. -/
+theorem bound_by_certificate (e : IncapacityEvidence) (ho : e.ownExaminationDays = none)
+    (ha : e.abuseFound = false) : recognisedIncapacityDays e = e.certifiedDays := by
+  simp [recognisedIncapacityDays, ho, ha]
+
+/-- Art. 27(8): the Member State where the certificate was drawn up makes no difference. -/
+theorem certificate_state_irrelevant (e : IncapacityEvidence) (s : MemberState) :
+    recognisedIncapacityDays { e with issuedIn := s } = recognisedIncapacityDays e := rfl
+
 /-! ## Former frontier workers (Art. 29) -/
 
 /-- Art. 29: a former frontier worker, or a member of the family, who travels to the Member State
@@ -797,6 +953,13 @@ theorem minimum_contribution_exceeds :
   decide
 
 /-! ## Overlapping long-term care benefits (Art. 31) -/
+
+/-- Art. 31(1), first sentence: the competent institution informs the person concerned of the
+    rule of Art. 34 of the basic Regulation on the prevention of overlapping of long-term care
+    benefits. Assumption: the person concerned is a person receiving long-term care benefits in
+    cash from the competent institution, to whom Art. 34 of the basic Regulation may apply. -/
+def art34NoticeDue (receivesLtcCash : Bool) : Option Institution :=
+  if receivesLtcCash then some .competent else none
 
 /-- Art. 31(1), second sentence: the application of Art. 34 of the basic Regulation must ensure
     that a person not residing in the competent Member State is entitled to benefits of at least

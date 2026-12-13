@@ -36,6 +36,20 @@ open EuLaw.Time EuLaw.Social.SocialSecurity EuLaw.Social.UnemploymentFamilyProce
 #guard art56aBinds ⟨2028, 12, 1⟩ .FR false == true
 #guard art56aBinds ⟨2028, 12, 1⟩ .LU false == false
 #guard art56aBinds ⟨2031, 11, 3⟩ .LU false == true
+-- Art. 56a(1): a frontier worker residing in Belgium, last employed in France, unemployed in
+-- 2029: the French and Belgian authorities cooperate on the follow-up. In 2027 Art. 56a does not
+-- apply yet. With Luxembourg as competent State in 2029, no cooperation under Art. 56a.
+def beFr : Art56aCase := { residence := .BE, competent := .FR, underArt65 := true }
+#guard art56aCooperatingStates ⟨2029, 2, 1⟩ false beFr == [.FR, .BE]
+#guard art56aCooperatingStates ⟨2027, 2, 1⟩ false beFr == []
+#guard art56aCooperatingStates ⟨2029, 2, 1⟩ false { beFr with competent := .LU } == []
+-- Art. 56a(2): the person has access to EURES in France and in Belgium; access to the
+-- cross-border support services where they exist, here in Belgium only.
+#guard euresAccessStates ⟨2029, 2, 1⟩ false beFr == [.FR, .BE]
+#guard crossBorderSupportDue ⟨2029, 2, 1⟩ false beFr (· == .BE) .BE
+#guard !crossBorderSupportDue ⟨2029, 2, 1⟩ false beFr (· == .BE) .FR
+-- A person not covered by Art. 65 of the basic Regulation: no duty under Art. 56a(2).
+#guard euresAccessStates ⟨2029, 2, 1⟩ false { beFr with underArt65 := false } == []
 
 /-! ## Art. 54 -/
 

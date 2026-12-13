@@ -10,7 +10,7 @@ administrative arrangements, prevention of overlapping, residence and aggregatio
 
 Source: Regulation (EC) No 987/2009 laying down the procedure for implementing Regulation (EC)
 No 883/2004 (the implementing Regulation), <https://eur-lex.europa.eu/eli/reg/2009/987/oj>,
-Arts. 1 to 3, 5 to 11 and Art. 12(1) and (2), in the consolidated text `02009R0987-20261101`
+Arts. 1 to 11 and Art. 12(1) and (2), in the consolidated text `02009R0987-20261101`
 retrieved from CELLAR on 12 December 2026, and the previous consolidated text
 `02009R0987-20180101` for the provisions whose amended version does not apply yet. "Basic
 Regulation" means Regulation (EC) No 883/2004.
@@ -24,8 +24,8 @@ of the implementing Regulation as amended:
 * from 1 November 2026 (point (1)): Art. 1(2), with the new points (ea) fraud and (eb)
   business trip; Art. 2(2a), (5) and (6); Art. 3(3) (deleted);
 * from 2 November 2028 (point (2)(a)): Art. 5(2) to (5);
-* not amended by Regulation 2026/2359: Art. 1(1), Art. 2(1) to (4), Art. 3(1), (2) and (4),
-  Art. 5(1), Arts. 6 to 12.
+* not amended by Regulation 2026/2359: Art. 1(1), Art. 1(2)(a) to (e) and (f), Art. 2(1) to
+  (4), Art. 3(1), (2) and (4), Art. 4, Art. 5(1), Arts. 6 to 12.
 
 Until 1 November 2028 Art. 5 has four paragraphs (old Art. 5(2) doubt procedure, (3)
 verification, (4) Administrative Commission); from 2 November 2028 it has five (new Art. 5(2)
@@ -36,13 +36,21 @@ verification, (5) Administrative Commission). In this module "Art. 5(4) (old)" a
 
 ## What is modelled
 
-1. Art. 1(2)(ea) and (eb): fraud and business trip, applicable from 1 November 2026.
+1. Art. 1(2)(ea) and (eb): fraud and business trip, applicable from 1 November 2026; Art. 1(1)
+   (the two Regulations, and the definitions of the basic Regulation for every other term) and
+   Art. 1(2)(a) to (f) (access point, liaison body, document, Structured Electronic Document,
+   transmission by electronic means, Audit Board).
 2. Art. 2(2a), (3), (4) and (6): the exchange of data to detect changes and inaccuracies (from
    1 November 2026), the date of a claim submitted to an institution of the wrong Member State,
    the start of time limits where data go through a liaison body, decisions based on exchanged
    data.
-3. Art. 3(3) (old) and (4): the data protection paragraph until 31 October 2026; the content of
-   a notice refusing benefits.
+3. Art. 3: the duty of the Member States to inform and provide user friendly services
+   (para. 1), what a person must forward (para. 2), the data protection paragraph until
+   31 October 2026 (para. 3, old), the time limit for forwarding information and issuing
+   documents to persons and the content of a notice refusing benefits (para. 4); Art. 4(2) and
+   (3), first sentence: transmissions between institutions or liaison bodies by electronic means,
+   directly or through access points, under a common secure framework, and the preference for
+   electronic means in communications with persons.
 4. Art. 5: acceptance of documents (para. 1) with the case law of the Court of Justice on the
    binding effect of E 101 and A1 certificates; missing mandatory information (new para. 2, 30
    working days); which procedure applies to a doubt (Art. 5 or, from 2 November 2028, Art. 19a
@@ -100,9 +108,9 @@ Assumptions (also stated at each definition):
   overlap"). Which legislation keeps it is Art. 12(3) to (5), in
   `EuLawLean/Social/PensionProcedure.lean`.
 
-Not modelled: Art. 1(1) and the labels of Art. 1(2)(a) to (e) and (f) beyond the notion of a
-document; Art. 2(1), (2) and (5) and Art. 3(1) and (2) (principles and general duties); Art. 4
-(format and electronic exchange, laid down by the Administrative Commission); the financial
+Not modelled: Art. 2(1), (2) and (5) (principles and general duties); Art. 4(1) and (3),
+second sentence (structure, content, format and practical arrangements of exchanges, laid down
+by the Administrative Commission); the financial
 settlement of Art. 6(5), first subparagraph, under Title IV, Chapter III; the content of
 Annex 1 (input); the national rules on reduction, suspension or withdrawal (input to Art. 10).
 The procedures for the applicable legislation (Arts. 15 to 21) are in
@@ -244,6 +252,150 @@ theorem unintentional_not_fraud (d : Date) (c : Conduct) (h : c.intentional = fa
     isFraud d c = none ∨ isFraud d c = some false := by
   unfold isFraud; split <;> simp [h]
 
+/-- Art. 1(1)(a) and (b): the two Regulations that the implementing Regulation names. -/
+inductive CoordinationRegulation where
+  /-- Art. 1(1)(a): "basic Regulation", Regulation (EC) No 883/2004. -/
+  | basic
+  /-- Art. 1(1)(b): "implementing Regulation", Regulation (EC) No 987/2009 itself. -/
+  | implementing
+  deriving DecidableEq, Repr
+
+/-- Art. 1(1)(a) and (b): the year and number of each Regulation. -/
+def CoordinationRegulation.yearNumber : CoordinationRegulation → Nat × Nat
+  | .basic => (2004, 883)
+  | .implementing => (2009, 987)
+
+/-- The terms used in the implementing Regulation: those that its Art. 1(2) defines, and any
+    other term (`basicTerm`), for example "competent institution" or "member of the family". -/
+inductive Art1Term where
+  | accessPoint
+  | liaisonBody
+  | document
+  | structuredElectronicDocument
+  | electronicTransmission
+  | fraud
+  | businessTrip
+  | auditBoard
+  | basicTerm
+  deriving DecidableEq, Repr
+
+/-- Art. 1(1)(c) and (2): where a term is defined. Paragraph 2 gives definitions "in addition to"
+    those of paragraph 1, so every other term takes the definition set out in the basic
+    Regulation (Art. 1 of Regulation 883/2004). Fraud and business trip are defined only from
+    1 November 2026 (`isFraud`, `isBusinessTrip`). -/
+def Art1Term.definedIn : Art1Term → CoordinationRegulation
+  | .basicTerm => .basic
+  | _ => .implementing
+
+/-- Art. 1(2)(a): the services offered by an entity. -/
+structure RoutingEntity where
+  /-- Point (i): an electronic contact point. -/
+  electronicContactPoint : Bool
+  /-- Point (ii): automatic routing based on the address. -/
+  addressRouting : Bool
+  /-- Point (iii): intelligent routing based on software that enables automatic checking and
+      routing (for example an artificial intelligence application) and/or human intervention. -/
+  intelligentRouting : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 1(2)(a): an access point is an entity providing all three services of points (i) to
+    (iii) ("and"). -/
+def isAccessPoint (e : RoutingEntity) : Bool :=
+  e.electronicContactPoint && e.addressRouting && e.intelligentRouting
+
+/-- Art. 1(2)(a): a mere electronic mailbox with address routing, without intelligent routing, is
+    not an access point. -/
+theorem mailbox_not_accessPoint (e : RoutingEntity) (h : e.intelligentRouting = false) :
+    isAccessPoint e = false := by
+  simp [isAccessPoint, h]
+
+/-- Art. 1(2)(b): a body that may be a liaison body. -/
+structure CandidateBody where
+  /-- Designated by the competent authority of a Member State. -/
+  designatedByCompetentAuthority : Bool
+  /-- The number of branches of social security referred to in Art. 3 of the basic Regulation
+      for which it is designated. -/
+  branches : Nat
+  /-- It responds to requests for information and assistance for the purposes of the
+      application of the two Regulations. -/
+  answersRequests : Bool
+  /-- It has to fulfil the tasks assigned to it under Title IV of the implementing Regulation
+      (financial provisions). -/
+  titleIVTasks : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 1(2)(b): a liaison body is designated by the competent authority for one or more of the
+    branches of Art. 3 of the basic Regulation, to respond to requests for information and
+    assistance, and has to fulfil the tasks of Title IV. -/
+def isLiaisonBody (b : CandidateBody) : Bool :=
+  b.designatedByCompetentAuthority && decide (1 ≤ b.branches) && b.answersRequests &&
+    b.titleIVTasks
+
+/-- Art. 1(2)(b): a body that the competent authority did not designate is never a liaison body,
+    whatever its tasks. -/
+theorem undesignated_not_liaison (b : CandidateBody)
+    (h : b.designatedByCompetentAuthority = false) : isLiaisonBody b = false := by
+  simp [isLiaisonBody, h]
+
+/-- Art. 1(2)(c) and (d): a set of data. -/
+structure DataSet where
+  /-- Structured in such a way that it can be exchanged electronically. -/
+  structuredForExchange : Bool
+  /-- Must be communicated in order to enable the operation of the basic Regulation and the
+      implementing Regulation. -/
+  requiredForOperation : Bool
+  /-- In a format designed for the electronic exchange of information between Member States. -/
+  interStateFormat : Bool
+  /-- Held on an electronic medium (otherwise, for example, on paper). -/
+  electronicMedium : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 1(2)(c): a document is a set of data, irrespective of the medium used, structured so
+    that it can be exchanged electronically and which must be communicated to enable the
+    operation of the two Regulations. -/
+def isDocument (x : DataSet) : Bool := x.structuredForExchange && x.requiredForOperation
+
+/-- Art. 1(2)(d): a Structured Electronic Document is any structured document in a format
+    designed for the electronic exchange of information between Member States. -/
+def isStructuredElectronicDocument (x : DataSet) : Bool := isDocument x && x.interStateFormat
+
+/-- Art. 1(2)(c): "irrespective of the medium used": a document on paper is still a document. -/
+theorem document_medium_irrelevant (x : DataSet) (b : Bool) :
+    isDocument { x with electronicMedium := b } = isDocument x := rfl
+
+/-- Art. 1(2)(c) and (d): every Structured Electronic Document is a document. -/
+theorem sed_is_document (x : DataSet) (h : isStructuredElectronicDocument x = true) :
+    isDocument x = true := by
+  simp only [isStructuredElectronicDocument, Bool.and_eq_true] at h
+  exact h.1
+
+/-- Art. 1(2)(e): the carrier employed by a transmission. -/
+inductive Carrier where
+  | wires
+  | radio
+  | optical
+  /-- Any other electromagnetic means. -/
+  | otherElectromagnetic
+  /-- A physical carrier such as post or courier. -/
+  | physical
+  deriving DecidableEq, Repr
+
+/-- Art. 1(2)(e): a transmission of data. -/
+structure Transmission where
+  /-- The data are processed (including digital compression) by electronic equipment. -/
+  electronicProcessing : Bool
+  carrier : Carrier
+  deriving DecidableEq, Repr
+
+/-- Art. 1(2)(e): transmission by electronic means uses electronic equipment for the processing of
+    data and employs wires, radio transmission, optical technologies or any other electromagnetic
+    means. -/
+def isElectronicTransmission (t : Transmission) : Bool :=
+  t.electronicProcessing && t.carrier != .physical
+
+/-- Art. 1(2)(f): the Audit Board is the body referred to in Art. 74 of the basic Regulation. -/
+def auditBoardArticle : Nat := 74
+
 /-! ## Art. 2: exchanges between institutions -/
 
 /-- Art. 2(3): information, documents or claims submitted by a person. -/
@@ -321,6 +473,133 @@ structure DecisionNotice where
 def noticeComplete (n : DecisionNotice) : Bool :=
   n.notifiedDirectlyOrViaLiaison && n.copyToOtherInstitutions &&
     (!n.refusal || (n.statesReasons && n.statesRemedies && n.statesAppealPeriods))
+
+/-- Art. 3(1): what a Member State provides to the persons concerned. -/
+structure PublicInformation where
+  /-- The necessary information on the changes introduced by the two Regulations, to enable the
+      persons to assert their rights. -/
+  informationOnChanges : Bool
+  /-- User friendly services. -/
+  userFriendlyServices : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 3(1): the Member State meets its duty when it provides both. -/
+def art3_1Met (p : PublicInformation) : Bool := p.informationOnChanges && p.userFriendlyServices
+
+/-- Art. 3(2): the purposes for which a person may need to forward information, documents or
+    supporting evidence to the relevant institution. -/
+inductive EvidencePurpose where
+  /-- To establish the person's situation or that of the family. -/
+  | establishSituation
+  /-- To establish or maintain the person's rights and obligations. -/
+  | establishOrMaintainRights
+  /-- To determine the applicable legislation and the person's obligations under it. -/
+  | applicableLegislation
+  /-- Any other purpose. -/
+  | other
+  deriving DecidableEq, Repr
+
+/-- Art. 3(2): a person to whom the basic Regulation applies is required to forward the
+    information, documents or supporting evidence that are necessary for one of the purposes
+    listed. -/
+def personMustForward (purpose : EvidencePurpose) (necessary : Bool) : Bool :=
+  necessary && purpose != .other
+
+/-- Art. 3(2): nothing that is not necessary has to be forwarded, whatever the purpose. -/
+theorem unnecessary_not_required (p : EvidencePurpose) : personMustForward p false = false := rfl
+
+/-- Art. 3(4), first subparagraph: the relevant institutions forward the information and issue the
+    documents to the persons concerned, to the extent necessary for the application of the two
+    Regulations, without delay and in all cases within any time limit specified under the
+    legislation of the Member State in question (`nationalLimit`, the last day allowed; `none`
+    if that legislation sets none: "without delay" has no figure). -/
+def issuedInTime (nationalLimit : Option Date) (issued : Date) : Bool :=
+  match nationalLimit with
+  | some l => decide (issued ≤ l)
+  | none => true
+
+/-- Art. 3(4), first subparagraph: a document issued after the national time limit is late. -/
+theorem issued_after_limit_late (l issued : Date) (h : l < issued) :
+    issuedInTime (some l) issued = false := by
+  have h' : ¬ issued ≤ l := fun h2 => by
+    have a : l.toDays < issued.toDays := h
+    have b : issued.toDays ≤ l.toDays := h2
+    omega
+  simp [issuedInTime, h']
+
+/-! ## Art. 4: format and method of exchanging data -/
+
+/-- Art. 4: who takes part in an exchange. -/
+inductive ExchangeParty where
+  | institution
+  | liaisonBody
+  /-- A person concerned. -/
+  | person
+  deriving DecidableEq, Repr
+
+/-- Art. 4(2): the route of a transmission between institutions or liaison bodies: direct, or
+    indirect through an access point (Art. 1(2)(a)). -/
+inductive ExchangeRoute where
+  | direct
+  | viaAccessPoint (e : RoutingEntity)
+  deriving DecidableEq, Repr
+
+/-- Art. 4: an exchange of data. -/
+structure DataExchange where
+  sender : ExchangeParty
+  receiver : ExchangeParty
+  transmission : Transmission
+  route : ExchangeRoute := .direct
+  /-- Carried out under a common secure framework that can guarantee the confidentiality and
+      protection of exchanges of data. -/
+  secureFramework : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 4(2) covers the transmission of data "between the institutions or the liaison bodies":
+    neither party is a person concerned. -/
+def betweenInstitutions (x : DataExchange) : Bool := x.sender != .person && x.receiver != .person
+
+/-- Art. 4(2): an indirect route goes through an entity that is an access point. -/
+def routeValid : ExchangeRoute → Bool
+  | .direct => true
+  | .viaAccessPoint e => isAccessPoint e
+
+/-- Art. 4(2): the transmission between institutions or liaison bodies is carried out by
+    electronic means (Art. 1(2)(e)), directly or indirectly through the access points, under a
+    common secure framework. Art. 4 was not amended by Regulation (EU) 2026/2359. -/
+def art4_2Compliant (x : DataExchange) : Bool :=
+  !betweenInstitutions x ||
+    (isElectronicTransmission x.transmission && routeValid x.route && x.secureFramework)
+
+/-- Art. 4(2): sending data between two institutions by post is never compliant. -/
+theorem post_between_institutions_noncompliant (x : DataExchange)
+    (hs : x.sender = .institution) (hr : x.receiver = .institution)
+    (hp : x.transmission.carrier = .physical) : art4_2Compliant x = false := by
+  simp [art4_2Compliant, betweenInstitutions, isElectronicTransmission, hs, hr, hp]
+
+/-- Art. 4(2): an electronic transmission outside the common secure framework is not compliant,
+    even directly between two liaison bodies. -/
+theorem insecure_noncompliant (x : DataExchange) (hb : betweenInstitutions x = true)
+    (h : x.secureFramework = false) : art4_2Compliant x = false := by
+  simp [art4_2Compliant, hb, h]
+
+/-- Art. 4(3): the means used by an institution in a communication with a person concerned. -/
+inductive PersonMeans where
+  | electronic
+  | other
+  deriving DecidableEq, Repr
+
+/-- Art. 4(3), first sentence: in their communications with the persons concerned, the relevant
+    institutions use the arrangements appropriate to each case and favour electronic means as far
+    as possible. `electronicPossible`: electronic means are possible and appropriate in the case.
+    The practical arrangements laid down by the Administrative Commission (second sentence) are
+    not modelled. -/
+def personMeans (electronicPossible : Bool) : PersonMeans :=
+  if electronicPossible then .electronic else .other
+
+/-- Art. 4(3): unlike exchanges between institutions (para. 2), a communication with a person may
+    use other means where electronic means are not appropriate. -/
+theorem person_may_get_paper : personMeans false = .other := rfl
 
 /-! ## Art. 5: legal value of documents -/
 

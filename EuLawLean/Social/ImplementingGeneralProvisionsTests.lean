@@ -1,7 +1,7 @@
 import EuLawLean.Social.ImplementingGeneralProvisions
 
 /-!
-# Tests: general provisions of Regulation (EC) No 987/2009 (Arts. 1 to 3, 5 to 11, 12(1), (2))
+# Tests: general provisions of Regulation (EC) No 987/2009 (Arts. 1 to 11, 12(1), (2))
 
 Concrete cases checked at build time. Amounts are illustrative monthly amounts in euros, not
 actual national figures; periods are in months. Weekdays: 15 January 2027 is a Friday,
@@ -49,6 +49,47 @@ def conference : Trip :=
 -- Before 1 November 2026 the notion did not exist.
 #guard isBusinessTrip ⟨2026, 10, 1⟩ conference == false
 
+/-! ## Art. 1(1) and (2)(a) to (f): the other definitions -/
+
+-- Art. 1(1): "basic Regulation" is Regulation 883/2004; "member of the family" keeps the
+-- definition of the basic Regulation; "liaison body" is defined in the implementing Regulation.
+#guard CoordinationRegulation.basic.yearNumber == (2004, 883)
+#guard Art1Term.basicTerm.definedIn == .basic
+#guard Art1Term.liaisonBody.definedIn == .implementing
+
+-- A national gateway with an electronic contact point, address routing and software routing
+-- with human checks: an access point. Without the intelligent routing it is not one.
+def gateway : RoutingEntity :=
+  { electronicContactPoint := true, addressRouting := true, intelligentRouting := true }
+#guard isAccessPoint gateway == true
+#guard isAccessPoint { gateway with intelligentRouting := false } == false
+
+-- A pension fund designated by the ministry for old-age benefits, answering requests and doing
+-- the Title IV tasks: a liaison body. Not designated by the competent authority: not one.
+def fund : CandidateBody :=
+  { designatedByCompetentAuthority := true, branches := 1, answersRequests := true,
+    titleIVTasks := true }
+#guard isLiaisonBody fund == true
+#guard isLiaisonBody { fund with designatedByCompetentAuthority := false } == false
+#guard isLiaisonBody { fund with branches := 0 } == false
+
+-- A structured certificate of periods on paper is a document; once in the electronic
+-- exchange format between Member States it is a Structured Electronic Document.
+def periodsCertificate : DataSet :=
+  { structuredForExchange := true, requiredForOperation := true, interStateFormat := false,
+    electronicMedium := false }
+#guard isDocument periodsCertificate == true
+#guard isStructuredElectronicDocument periodsCertificate == false
+#guard isStructuredElectronicDocument { periodsCertificate with interStateFormat := true } == true
+-- A free-text letter that cannot be exchanged electronically as structured data: no document.
+#guard isDocument { periodsCertificate with structuredForExchange := false } == false
+
+-- Data sent over a fibre network by a server: transmission by electronic means; a scanned
+-- file mailed on a USB stick by post: not.
+#guard isElectronicTransmission ⟨true, .optical⟩ == true
+#guard isElectronicTransmission ⟨true, .physical⟩ == false
+#guard auditBoardArticle == 74
+
 /-! ## Art. 2: exchanges between institutions -/
 
 -- A pensioner living in France files a claim on 3 March 2027 with the French institution,
@@ -87,6 +128,42 @@ def refusal : DecisionNotice :=
 #guard noticeComplete { refusal with statesAppealPeriods := true } == true
 -- An award need not state remedies under Art. 3(4).
 #guard noticeComplete { refusal with refusal := false } == true
+
+-- Art. 3(1): a Member State that publishes information on the changes but offers no user
+-- friendly service has not met its duty.
+#guard art3_1Met ⟨true, false⟩ == false
+#guard art3_1Met ⟨true, true⟩ == true
+-- Art. 3(2): a frontier worker must send the payslips needed to determine the applicable
+-- legislation; nothing is required for a purpose outside the list.
+#guard personMustForward .applicableLegislation true == true
+#guard personMustForward .other true == false
+-- Art. 3(4), first subparagraph: national law sets 30 days, ending on 14 April 2027. A
+-- certificate issued on 14 April is in time, on 15 April it is late.
+#guard issuedInTime (some ⟨2027, 4, 14⟩) ⟨2027, 4, 14⟩ == true
+#guard issuedInTime (some ⟨2027, 4, 14⟩) ⟨2027, 4, 15⟩ == false
+
+/-! ## Art. 4: format and method of exchanging data -/
+
+-- Two institutions exchange a Structured Electronic Document over the secure network, through
+-- the national access point: compliant.
+def viaGateway : DataExchange :=
+  { sender := .institution, receiver := .liaisonBody, transmission := ⟨true, .wires⟩,
+    route := .viaAccessPoint gateway, secureFramework := true }
+#guard art4_2Compliant viaGateway == true
+-- The same exchange through a plain mailbox that is not an access point: not compliant.
+#guard art4_2Compliant
+  { viaGateway with route := .viaAccessPoint { gateway with intelligentRouting := false } }
+  == false
+-- By ordinary e-mail outside the secure framework: not compliant.
+#guard art4_2Compliant { viaGateway with secureFramework := false } == false
+-- By post between institutions: not compliant.
+#guard art4_2Compliant { viaGateway with transmission := ⟨false, .physical⟩ } == false
+-- A letter by post to the insured person is outside Art. 4(2).
+#guard art4_2Compliant { viaGateway with receiver := .person, transmission := ⟨false, .physical⟩ }
+  == true
+-- Art. 4(3): electronic means where possible, otherwise another appropriate means.
+#guard personMeans true == .electronic
+#guard personMeans false == .other
 
 /-! ## Art. 5: legal value of documents -/
 

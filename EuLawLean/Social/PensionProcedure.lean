@@ -44,7 +44,10 @@ This module extends `EuLawLean/Social/SocialSecurity.lean` and reuses its `Membe
    binds the other institutions (Art. 46(3) of the basic Regulation), and each institution's own
    examination otherwise.
 10. Art. 52: the persons concerned by the measures to accelerate the pension calculation, the
-    institution of the first personal identification number, the advance information.
+    identification elements exchanged and matched or, failing that, directly accessible to the
+    person (para. 1(a)), the advance information or, failing that, the means of familiarising
+    with the prospective entitlement (para. 1(b)), the institution of the first personal
+    identification number (para. 3).
 11. Art. 94: transitional rules for pensions: double award around the date of entry into force,
     the higher previous amount kept, reassessment without reduction.
 
@@ -71,11 +74,15 @@ Assumptions (also stated at each definition):
 * Art. 94: "the date of entry into force of the implementing Regulation in the territory of the
   Member State concerned" is an input; `entryIntoForce` gives the date of Art. 97, 1 May 2010.
 
-Not modelled: Art. 45(3) (aggravation of invalidity), Art. 47(2), Art. 52(2) (procedures set by
-the Administrative Commission), Art. 53(2) (national coordination of civil servants' schemes),
-the content of the documents of Art. 46(1) and of the medical reports of Art. 49(2),
-the recovery of overpayments (Arts. 72 and 73), Art. 12(1) and (2) and Art. 13 (conversion of
-periods).
+Not modelled: Art. 45(3) (aggravation of invalidity), Art. 47(2), Art. 52(2) (the elements of
+information, procedures and mechanisms that the Administrative Commission determines, and its
+follow-up), Art. 53(2) (national rules coordinating special schemes for civil servants with the
+general scheme for employed persons, which the two Regulations do not affect: a pure reference
+to national law, with no rule of the Regulation to compute), the content of the documents of
+Art. 46(1) and of the medical reports of Art. 49(2). Elsewhere: the recovery of overpayments
+(Arts. 72 and 73) in `EuLawLean/Social/RecoveryAndOffsetting.lean`, Art. 12(1) and (2) in
+`EuLawLean/Social/ImplementingGeneralProvisions.lean` and Art. 13 (conversion of periods) in
+`EuLawLean/Social/PeriodConversion.lean`.
 -/
 
 namespace EuLaw.Social.PensionProcedure
@@ -709,6 +716,29 @@ def firstIdentification (subjectTo : List MemberState) : Option MemberState := s
     `leadMonths` stands for "sufficiently in advance"; ages are in months. -/
 def advanceInformationDue (ageMonths minimumAgeMonths leadMonths : Nat) : Bool :=
   decide (minimumAgeMonths ≤ ageMonths + leadMonths)
+
+/-- Art. 52(1)(a): the institutions to whose legislation a person who changed legislation has
+    been subject exchange with, or make available to, the institutions of the other Member States
+    the elements for identifying the person, and together ensure that those elements are retained
+    and correspond (`exchangedAndMatched`), or, failing that, provide the person with the means to
+    access the identification elements directly (`directAccess`). -/
+def identificationMet (subjectTo : List MemberState) (exchangedAndMatched directAccess : Bool) :
+    Bool :=
+  !changedLegislation subjectTo || exchangedAndMatched || directAccess
+
+/-- Art. 52(1)(b): once the information is due, the institutions exchange it with, or make it
+    available to, the person and the institutions of the other Member States
+    (`informationExchanged`), or, failing that, inform the person of, or provide the person with,
+    the means of familiarising with the prospective benefit entitlement (`meansGiven`). -/
+def advanceInformationMet (subjectTo : List MemberState)
+    (due informationExchanged meansGiven : Bool) : Bool :=
+  !changedLegislation subjectTo || !due || informationExchanged || meansGiven
+
+/-- Art. 52(1)(a): for a person who changed legislation, neither a matched exchange nor a direct
+    access means the duty is not met. -/
+theorem identification_unmet (l : List MemberState) (h : changedLegislation l = true) :
+    identificationMet l false false = false := by
+  simp [identificationMet, h]
 
 /-- Art. 52(1): a career under a single legislation is outside these measures. -/
 theorem single_legislation_outside (s : MemberState) : changedLegislation [s] = false := by

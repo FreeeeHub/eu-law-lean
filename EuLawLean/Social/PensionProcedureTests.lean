@@ -254,6 +254,14 @@ def everywhere (_ : MemberState) : Bool := true
 #guard !advanceInformationDue 708 744 24
 #guard advanceInformationDue 720 744 24
 #guard advanceInformationDue 750 744 24
+-- Art. 52(1)(a): a career in Italy, Spain and Germany; the identification numbers were not
+-- matched, but the person can consult them online in each State: the duty is met.
+#guard identificationMet [.IT, .ES, .DE] false true
+#guard !identificationMet [.IT, .ES, .DE] false false
+#guard identificationMet [.FR] false false
+-- Art. 52(1)(b): at 61 the information is due; neither exchanged nor accessible: not met.
+#guard !advanceInformationMet [.IT, .DE] true false false
+#guard advanceInformationMet [.IT, .DE] true false true
 
 /-! ## Art. 94: pensions around 1 May 2010 -/
 

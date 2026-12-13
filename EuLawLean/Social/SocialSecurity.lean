@@ -56,7 +56,13 @@ telework in the State of residence, or an activity in a third State, or who are 
 1. Applicable legislation (Title II): Art. 11(1) single legislation, Art. 11(3)(a), (b), (d)
    and (e), Art. 12 (both versions, with Art. 14(1), (1a), (2), (3) of 987/2009), Art. 13(1) to
    (4a), Art. 14(8) of 987/2009 (25 % indicator), Art. 16(1) individual agreements and the
-   telework Framework Agreement.
+   telework Framework Agreement; the rest of Art. 14 of 987/2009: activities in two or more
+   States simultaneously or in alternation (paras. 5, 6), the registered office or place of
+   business and, until 1 November 2028, the home base of flight crew (para. 5a, both versions),
+   marginal activities (para. 5b), posting or multi-State activity by duration (para. 7), the
+   12-month projection and, from 2 November 2028, the 24-month maximum and reassessment
+   (para. 10), employers established outside the Union (para. 11), residence outside the Union
+   from 2 November 2028 (para. 12).
 2. Old-age pensions: Art. 6 aggregation, Art. 52 independent and pro rata benefit, Art. 57
    periods of less than one year.
 3. Unemployment: Art. 64(1)(c) export period, Art. 65 (both versions), Art. 65a(1) and (2) of the
@@ -89,10 +95,18 @@ Assumptions (also stated at each definition):
 * Art. 14(1a) of 987/2009 (new): a run of postings to the same State with interruptions of no
   longer than two months may not exceed 24 months; an interruption of at least two months starts a
   new run (where the text overlaps, "at least two months have elapsed" is applied).
+* Art. 14(5a) of 987/2009: where the places of essential decisions and central administration are
+  in a single State, that State is the seat; otherwise the overall assessment of the new second
+  subparagraph decides (an input), and the earlier text gives no answer.
+* Art. 14(10) of 987/2009: the version is that applicable on the date from which the
+  determination applies; the projection window runs from the first day of the following month.
+* Art. 14(11) and (12) of 987/2009: "outside the territory of the Union" means outside the States
+  applying the Regulations; the "major part" of the working time is the largest share, and a tie
+  gives no answer.
 
-Not modelled: Art. 11(2), (4) and (5) (cash benefits, vessels, flight crew), Art. 14(5a), (10)
-to (12) of 987/2009 (registered office, 24-month reassessment, non-EU residence and employers),
-Art. 16(2), Art. 65a(3) of the previous text (export with extension up to the end of
+Not modelled: Art. 11(2), (4) and (5) (cash benefits, vessels, flight crew), the overall
+assessments of Art. 14(5a), (7) and (9) of 987/2009 and the list of marginal activities
+(inputs), Art. 16(2), Art. 65a(3) of the previous text (export with extension up to the end of
 entitlement) and the specific Danish, Luxembourg and other national rules in the Annexes. The
 transitional period of Art. 87b(4), first and second subparagraphs, is in
 `EuLawLean/Social/CoordinationPrinciples.lean` (see `applicableLegislation`).
@@ -536,6 +550,244 @@ theorem telework_needs_request (s : Situation) (h : s.teleworkRequest = false) :
   split
   · rfl
   · simp [h]
+
+/-! ### Details relating to Arts. 12 and 13 (Art. 14 of 987/2009) -/
+
+/-! Art. 14(1) to (4) of 987/2009 are part of `postingQualifies`. The definitions below complete
+Art. 14 for Art. 13 of the basic Regulation. Under Art. 97, second paragraph, point (2)(b), of
+987/2009, Art. 14(1), (1a), (3), (5a), (10) and (12) in the version in force from 1 November 2026
+apply from 2 November 2028; until then the version of `02009R0987-20180101` applies. -/
+
+/-- Art. 14(5) and (6) of 987/2009: the employed activities of the list are pursued in two or
+    more Member States, simultaneously or in alternation, for the same or for various
+    undertakings or employers (para. 5); the same for self-employed activities, whatever their
+    nature (para. 6). The shares of `Employment` and `SelfEmployment` cover both simultaneous and
+    alternating activities. -/
+def normallyMultiState (l : List MemberState) : Bool := decide (2 ≤ (dedup l).length)
+
+/-- Art. 14(5): two activities in alternation for the same employer, one in each of two Member
+    States, are a multi-State activity. -/
+theorem alternation_multiState (a b : MemberState) (h : a ≠ b) :
+    normallyMultiState [a, b] = true := by
+  simp [normallyMultiState, dedup, h]
+
+/-- Art. 14(7) of 987/2009: the rule that governs an activity pursued in one or more other
+    Member States. -/
+inductive TitleIIRule where
+  /-- Art. 12 of the basic Regulation: posting or temporary self-employed activity. -/
+  | posting
+  /-- Art. 13 of the basic Regulation: activity normally pursued in two or more Member States. -/
+  | multiState
+  deriving DecidableEq, Repr
+
+/-- Art. 14(7) of 987/2009: to distinguish the activities of paras. 5 and 6 from the situations of
+    Art. 12(1) and (2) of the basic Regulation, the duration of the activity in the other Member
+    State or States is decisive: an ad hoc or temporary activity falls under Art. 12, a permanent
+    one under Art. 13. Whether it is permanent results from an overall assessment of all the
+    relevant facts, in particular the place of work in the employment contract (an input). -/
+def art14_7Rule (permanent : Bool) : TitleIIRule := if permanent then .multiState else .posting
+
+/-- Art. 14(5b) of 987/2009: marginal activities are disregarded for the purposes of Art. 13 of
+    the basic Regulation (which activities are marginal is an input: the Regulation has no
+    figure). The second sentence, the procedure of Art. 16 of 987/2009 for every case under
+    Art. 13, is in `EuLawLean/Social/ApplicableLegislationProcedure.lean`. -/
+def withoutMarginal (marginal : Employment → Bool) (l : List Employment) : List Employment :=
+  l.filter fun e => !marginal e
+
+/-- Art. 14(5b): Art. 13(1) applied to the activities that are not marginal. -/
+def art13_1Marginal (marginal : Employment → Bool) (residence : MemberState)
+    (l : List Employment) : MemberState :=
+  art13_1 residence (withoutMarginal marginal l)
+
+/-- Art. 14(5b): adding a marginal activity never changes the applicable legislation. -/
+theorem marginal_ignored (marginal : Employment → Bool) (r : MemberState) (e : Employment)
+    (l : List Employment) (h : marginal e = true) :
+    art13_1Marginal marginal r (e :: l) = art13_1Marginal marginal r l := by
+  simp [art13_1Marginal, withoutMarginal, h]
+
+/-- Art. 14(5a) of 987/2009: a place of an undertaking. -/
+structure BusinessPlace where
+  state : MemberState
+  /-- The essential decisions of the undertaking are adopted there. -/
+  essentialDecisions : Bool
+  /-- The functions of its central administration are carried out there. -/
+  centralAdministration : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 14(5a), first subparagraph, of 987/2009 (both versions): for Title II of the basic
+    Regulation, the registered office or place of business is the one where the essential
+    decisions of the undertaking are adopted and where the functions of its central
+    administration are carried out. The result is the `employerSeat` of an `Employment`.
+    Assumption: where the places meeting both conditions are in a single Member State, that State
+    is the seat. Otherwise, in the version applicable from 2 November 2028 (second subparagraph),
+    the seat is identified by an overall assessment of the relevant factors, each given due
+    weight (`assessment`, an input; the Administrative Commission lays down the detailed
+    arrangements); the earlier version gives no method: `none`. -/
+def art14SeatOf (v : Version) (places : List BusinessPlace) (assessment : Option MemberState) :
+    Option MemberState :=
+  match dedup ((places.filter fun p => p.essentialDecisions && p.centralAdministration).map
+      (·.state)) with
+  | [s] => some s
+  | _ => match v with
+    | .current => none
+    | .reformed => assessment
+
+/-- Art. 14(5a): a letterbox office where neither the essential decisions nor the central
+    administration take place is not the seat, even if registered as such. -/
+theorem letterbox_not_seat (v : Version) (box real : MemberState) (a : Option MemberState) :
+    art14SeatOf v [⟨box, false, false⟩, ⟨real, true, true⟩] a = some real := by
+  cases v <;> simp [art14SeatOf, dedup]
+
+/-- Old Art. 14(5a), second subparagraph, of 987/2009, applicable until 1 November 2028: an
+    employed flight crew or cabin crew member normally pursuing air passenger or freight
+    services in two or more Member States is subject, for Art. 13(1) of the basic Regulation, to
+    the legislation of the Member State of the home base (Annex III to Regulation (EEC)
+    No 3922/91). The new Art. 14(5a) drops the rule. Art. 11(5) of the basic Regulation (not
+    modelled here) has since Regulation (EU) No 465/2012 deemed such an activity to be pursued in
+    the State of the home base; only its reference changed on 1 November 2026 (Annex III, Subpart
+    FTL, to Regulation (EU) No 965/2012, instead of Regulation 3922/91). The two rules coexist
+    until 1 November 2028 and designate the same State. Returns `none` where the paragraph does
+    not apply. -/
+def flightCrewHomeBase (v : Version) (multiState : Bool) (homeBase : MemberState) :
+    Option MemberState :=
+  match v with
+  | .current => if multiState then some homeBase else none
+  | .reformed => none
+
+/-- With every flight deemed to be pursued at the home base (Art. 11(5) of the basic Regulation),
+    the activity rule designates the home base, which is what the old Art. 14(5a), second
+    subparagraph, of 987/2009 gave: the two texts agree. -/
+theorem flight_crew_same_outcome (s : Situation) (b : MemberState) (n : Nat)
+    (hl : s.employments.map (·.state) = List.replicate (n + 1) b) :
+    activityRule s = b := by
+  simp [activityRule, hl, dedup_replicate]
+
+/-- Art. 14(10) of 987/2009 (both versions): the number of following calendar months whose
+    projected situation is taken into account. -/
+def art14ProjectionMonths : Nat := 12
+
+/-- Art. 14(10): the projection covers the following 12 calendar months. Assumption: from the
+    first day of the month after the determination to the last day of the twelfth month. -/
+def projectionWindowStart (made : Date) : Date := (⟨made.year, made.month, 1⟩ : Date).addMonths 1
+
+/-- Art. 14(10): the last day of the projection window. -/
+def projectionWindowEnd (made : Date) : Date :=
+  let m := (⟨made.year, made.month, 1⟩ : Date).addMonths art14ProjectionMonths
+  ⟨m.year, m.month, daysInMonth m.year m.month⟩
+
+/-- Art. 14(10) of 987/2009 as applicable from 2 November 2028: a determination of the applicable
+    legislation under Art. 13 of the basic Regulation applies for a maximum of 24 months. -/
+def art14MaxMonths : Nat := 24
+
+/-- Art. 14(10), second subparagraph (new): once the period of 24 months has elapsed, the
+    applicable legislation is reassessed in the light of the person's situation. The earlier
+    Art. 14(10) only required the 12-month projection, for paras. 8 and 9, and set no maximum.
+    Assumption: the version is that applicable on the date from which the determination applies
+    (`from`); a determination applying from before 2 November 2028 has no maximum duration. The
+    24 months end on the day before the same date 24 months later. -/
+def determinationReassessmentDue («from» on : Date) : Bool :=
+  versionOn «from» == .reformed && decide («from».addMonths art14MaxMonths ≤ on)
+
+/-- Art. 14(10): no reassessment is due within the 24 months. -/
+theorem no_reassessment_within_24 («from» on : Date) (h : on < «from».addMonths art14MaxMonths) :
+    determinationReassessmentDue «from» on = false := by
+  have : ¬ «from».addMonths art14MaxMonths ≤ on := fun h' =>
+    absurd (Nat.lt_of_lt_of_le h h') (Nat.lt_irrefl _)
+  simp [determinationReassessmentDue, this]
+
+/-- Art. 14(11) of 987/2009: a person who pursues an activity as an employed person in two or
+    more Member States on behalf of an employer established outside the territory of the Union,
+    and who resides in a Member State without pursuing a substantial activity there, is subject
+    to the legislation of the Member State of residence. Assumption: "outside the territory of
+    the Union" means outside the States applying the Regulations (`MemberState`). `none` where
+    the paragraph does not apply. -/
+def art14_11 (residence : MemberState) (l : List Employment) (employerOutsideUnion : Bool) :
+    Option MemberState :=
+  if employerOutsideUnion && normallyMultiState (l.map (·.state)) &&
+      !substantialEmployed residence l then some residence
+  else none
+
+/-- Art. 13(1) of the basic Regulation with Art. 14(11) of 987/2009: the `employerSeat` of the
+    employments is meaningless for an employer established outside the Union. -/
+def art13_1NonEU (residence : MemberState) (l : List Employment) (employerOutsideUnion : Bool) :
+    MemberState :=
+  (art14_11 residence l employerOutsideUnion).getD (art13_1 residence l)
+
+/-- Art. 13(1)(a) and Art. 14(11): with an employer established outside the Union, a person
+    employed in two or more Member States is always subject to the legislation of the State of
+    residence, with or without a substantial activity there. -/
+theorem nonEU_employer_residence (r : MemberState) (l : List Employment)
+    (hm : normallyMultiState (l.map (·.state)) = true) : art13_1NonEU r l true = r := by
+  unfold art13_1NonEU art14_11
+  cases hs : substantialEmployed r l
+  · simp [hm]
+  · simp [hm, hs, art13_1]
+
+/-- Total working time of the activities pursued in a State. -/
+def workingTimeIn (s : MemberState) : List (MemberState × Nat) → Nat
+  | [] => 0
+  | (t, h) :: l => (if t = s then h else 0) + workingTimeIn s l
+
+/-- The States of activity whose working time is larger than that of every other State. -/
+def majorCandidates (wt : List (MemberState × Nat)) : List MemberState :=
+  (dedup (wt.map (·.1))).filter fun s => (dedup (wt.map (·.1))).all fun t =>
+    t == s || decide (workingTimeIn t wt < workingTimeIn s wt)
+
+/-- Art. 14(12) of 987/2009: the Member State where a person pursues the major part of the
+    activities in terms of working time within the Union, from the working time of each employed
+    or self-employed activity (an input: the `share` of a `SelfEmployment` need not be working
+    time). Assumption: "major part" is the largest share, not necessarily more than half; in a
+    tie for the largest share the text gives no answer: `none`. -/
+def majorTimeState (wt : List (MemberState × Nat)) : Option MemberState :=
+  match majorCandidates wt with
+  | [s] => some s
+  | _ => none
+
+theorem mem_of_mem_dedup (s : MemberState) (l : List MemberState) (h : s ∈ dedup l) : s ∈ l := by
+  induction l with
+  | nil => simp [dedup] at h
+  | cons a l ih =>
+    unfold dedup at h
+    split at h
+    · exact List.mem_cons_of_mem _ (ih h)
+    · cases h with
+      | head => exact List.mem_cons_self
+      | tail _ h => exact List.mem_cons_of_mem _ (ih h)
+
+/-- Art. 14(12): the deemed residence is always a State where the person works. -/
+theorem majorTimeState_works (wt : List (MemberState × Nat)) (r : MemberState)
+    (h : majorTimeState wt = some r) : r ∈ wt.map (·.1) := by
+  unfold majorTimeState at h
+  split at h
+  · rename_i s hs
+    simp only [Option.some.injEq] at h
+    subst h
+    have hm : s ∈ majorCandidates wt := by rw [hs]; simp
+    unfold majorCandidates at hm
+    exact mem_of_mem_dedup _ _ (List.mem_filter.mp hm).1
+  · simp at h
+
+/-- Art. 14(12) of 987/2009, applicable from 2 November 2028: for a person who resides outside the
+    territory of the Union and pursues activities as an employed or self-employed person in two or
+    more Member States, the provisions on the determination of the applicable legislation apply
+    mutatis mutandis, the residence being deemed to be in the Member State where the person
+    pursues the major part of the activities in terms of working time within the Union
+    (`workingTime`). `s.residence` is ignored. Before that date the paragraph does not exist:
+    `none`. -/
+def art14_12 (s : Situation) (workingTime : List (MemberState × Nat)) : Option MemberState :=
+  match versionOn s.date with
+  | .current => none
+  | .reformed =>
+    if normallyMultiState (s.employments.map (·.state) ++ s.selfEmployments.map (·.state)) then
+      (majorTimeState workingTime).map fun r => applicableLegislation { s with residence := r }
+    else none
+
+/-- Art. 14(12) and Art. 97, second paragraph, point (2)(b), of 987/2009: no residence is deemed
+    before 2 November 2028. -/
+theorem art14_12_before_reform (s : Situation) (wt : List (MemberState × Nat))
+    (h : s.date < reformDate) : art14_12 s wt = none := by
+  have hn : ¬ reformDate ≤ s.date := fun h' => absurd (Nat.lt_of_lt_of_le h h') (Nat.lt_irrefl _)
+  simp [art14_12, versionOn, hn]
 
 /-! ## Old-age pensions: aggregation (Art. 6) and pro rata (Arts. 52 and 57) -/
 

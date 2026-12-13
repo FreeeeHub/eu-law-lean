@@ -271,6 +271,8 @@ import EuLawLean.Social.OldApplicableLegislation
 import EuLawLean.Social.OldApplicableLegislationTests
 import EuLawLean.Social.PensionProcedure
 import EuLawLean.Social.PensionProcedureTests
+import EuLawLean.Social.OldPensionProcedure
+import EuLawLean.Social.OldPensionProcedureTests
 import EuLawLean.Social.PeriodConversion
 import EuLawLean.Social.PeriodConversionTests
 import EuLawLean.Social.SupplementaryPensions

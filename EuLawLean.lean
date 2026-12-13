@@ -606,6 +606,8 @@ import EuLawLean.Social.TemporaryAgencyWork
 import EuLawLean.Social.TemporaryAgencyWorkTests
 import EuLawLean.Social.AccidentsProcedure
 import EuLawLean.Social.AccidentsProcedureTests
+import EuLawLean.Social.OldAccidentsProcedure
+import EuLawLean.Social.OldAccidentsProcedureTests
 import EuLawLean.Social.TemporaryWorkersOSH
 import EuLawLean.Social.TemporaryWorkersOSHTests
 import EuLawLean.Social.ThirdCountryNationalsSS

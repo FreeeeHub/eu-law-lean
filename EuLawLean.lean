@@ -2009,3 +2009,5 @@ import EuLawLean.CriminalProcedure.TransferOfProceedings
 import EuLawLean.CriminalProcedure.TransferOfProceedingsTests
 import EuLawLean.CriminalProcedure.AssetRecovery
 import EuLawLean.CriminalProcedure.AssetRecoveryTests
+import EuLawLean.Environment.EnvironmentalCrime
+import EuLawLean.Environment.EnvironmentalCrimeTests

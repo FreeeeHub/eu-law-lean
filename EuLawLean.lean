@@ -1995,3 +1995,5 @@ import EuLawLean.CriminalProcedure.LawEnforcementInfoExchange
 import EuLawLean.CriminalProcedure.LawEnforcementInfoExchangeTests
 import EuLawLean.Programmes.EDIRPA
 import EuLawLean.Programmes.EDIRPATests
+import EuLawLean.CriminalProcedure.AssetRecovery
+import EuLawLean.CriminalProcedure.AssetRecoveryTests

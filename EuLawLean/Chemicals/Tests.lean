@@ -41,8 +41,27 @@ open EuLaw.Chemicals.REACH.Authorisation EuLaw.Chemicals.REACH.Restrictions
 #guard (requiredEndpoints { phaseIn := true } 3000).length == 15
 -- With an Annex III criterion: the full Annex VII.
 #guard (requiredEndpoints { phaseIn := true, annexIII := true } 3000).length == 23
--- Art. 3(30): three-year average 0,8 t, 1,1 t, 1,4 t reaches one tonne.
+-- Art. 3(30) and 2019/1692, Art. 1. One actor's initial registration of a phase-in
+-- substance, with qualifying production in the three preceding calendar years.
+private def belowThresholdHistory : ThreeYearHistory := ⟨800, 800, 800⟩
+private def stockImporter (d : Date) : Situation := {
+  substance := { phaseIn := true }, kgPerYear := 1100, registered := false, date := d,
+  precedingThreeYears := some belowThresholdHistory }
 #guard averageReaches 800 1100 1400 1000
+#guard !averageReaches 999 1000 1000 1000
+#guard averageReaches 999 1000 1001 1000
+#guard !(stockImporter ⟨2019,12,31⟩).registrationRequired
+#guard (stockImporter ⟨2020,1,1⟩).registrationRequired
+#guard (stockImporter ⟨2026,12,13⟩).registrationRequired
+#guard !mayManufactureOrPlace (stockImporter ⟨2026,12,13⟩)
+#guard mayManufactureOrPlace (stockImporter ⟨2019,12,31⟩)
+#guard mayManufactureOrPlace {stockImporter ⟨2026,12,13⟩ with registered := true}
+-- Conversely, high earlier volumes cannot bring 999 kg in 2026 over the threshold.
+#guard !annualQuantityReaches ⟨2026,12,13⟩ true false 999 1000 (some ⟨1100,1100,1100⟩)
+#guard annualQuantityReaches ⟨2026,12,13⟩ true false 1000 1000 (some belowThresholdHistory)
+#guard annualQuantityReaches ⟨2019,12,31⟩ false false 1100 1000 (some belowThresholdHistory)
+#guard annualQuantityReaches ⟨2019,12,31⟩ true false 1100 1000 none
+#guard annualQuantityReaches ⟨2019,12,31⟩ true true 1100 1000 (some belowThresholdHistory)
 
 -- Phase-in deadlines (Art. 23).
 -- Benzene (CMR cat. 1 under 67/548) at 5 t: 1 December 2010.
@@ -92,6 +111,20 @@ def chair : ComplexProduct :=
 -- 18 January 2027 (17 January 2027 is a Sunday).
 #guard Date.ofDays (consumerAnswerDue [] ⟨2026, 12, 4⟩) == ⟨2027, 1, 18⟩
 
+-- Art. 7(1). Same substance and actor: 600 kg in articles with intended release,
+-- 500 kg in a different type that does not intentionally release it.
+private def annualLine (count mg : Nat) (release : Bool) : ArticleLine :=
+  { article := {massMg := 500000, svhcMg := mg}, units := count, intendedRelease := release }
+private def releasing := annualLine 600000 1000 true
+private def nonreleasing := annualLine 500000 1000 false
+#guard substanceMgAll [releasing, nonreleasing] == 1100000000
+#guard !art7_1Registration false [releasing, nonreleasing]
+#guard !art7_1Registration false [releasing, annualLine 400000 1000 true]
+-- All the substance in qualifying articles counts, not merely the portion released.
+#guard art7_1Registration false [releasing, annualLine 400000 1000 true, annualLine 1 1 true]
+#guard !art7_1Registration true [releasing, {nonreleasing with intendedRelease := true}]
+#guard art7_1Registration false [releasing, {nonreleasing with intendedRelease := true}]
+
 -- Art. 7(2): an importer of 2 million cables, each 1 kg of sheath with 0,6 g of a candidate
 -- substance (0,06 %, below the threshold), and 500 000 plugs of 100 g with 2,5 g (2,5 %).
 def cables : List ArticleLine :=
@@ -103,10 +136,31 @@ def cables : List ArticleLine :=
 #guard art7_2Notification true false false cables
 -- Exposure excluded (Art. 7(3)): no notification.
 #guard !art7_2Notification true true false cables
+-- The exposure exclusion requires appropriate instructions to the recipient. Neither a
+-- sub-threshold volume nor registration for the relevant use invokes that route.
+#guard art7_3Instructions true true false cables
+#guard !art7_3Instructions true false false cables
+#guard !art7_3Instructions true true true cables
+#guard !art7_3Instructions false true false cables
+#guard !art7_3Instructions true true false [annualLine 1000000 1000 false]
+-- EU-purchased plugs are outside the assembler's Art. 7(2) inventory. The same plug
+-- supplied with the finished product retains its Art. 33 disclosure threshold.
+private def sourcedPlug : Article := {name := "plug", massMg := 100000, svhcMg := 2500}
+#guard !art7_2Notification true false false []
+#guard art7_2Notification true false false [{article := sourcedPlug, units := 500000}]
+#guard art33DutyProduct true [sourcedPlug]
 -- Half the plugs: 0,625 t: below one tonne.
 #guard !art7_2Notification true false false
   [{ article := { name := "plug", massMg := 100000, svhcMg := 2500 }, units := 250000 }]
--- Art. 7(7): substance added on 4 February 2026: notify by 4 August 2026.
+-- Art. 7(7). First list and the cutoff six months before first application.
+#guard notificationDue ⟨2008,10,28⟩ == ⟨2011,6,1⟩
+#guard notificationDue ⟨2010,12,1⟩ == ⟨2011,6,1⟩
+#guard notificationDue ⟨2010,12,2⟩ == ⟨2011,6,2⟩
+-- Hypothetical later listing: six months end on Sunday 3 November; a local public
+-- holiday on Monday extends the filing period by one further day.
+#guard notificationDue ⟨2024,5,3⟩ == ⟨2024,11,4⟩
+#guard notificationDue ⟨2024,5,3⟩ [⟨2024,11,4⟩] == ⟨2024,11,5⟩
+-- A substance added on 4 February 2026: notify by 4 August 2026.
 #guard notificationDue ⟨2026, 2, 4⟩ == ⟨2026, 8, 4⟩
 
 /-! ## Authorisation -/

@@ -5,11 +5,11 @@ import EuLawLean.Time.Calendar
 
 Source: consolidated version 02006R1907-20260622 (22 June 2026, the latest on 10 December 2026,
 last amendment M85, Commission Regulation (EU) 2026/1168), retrieved from CELLAR
-(<http://publications.europa.eu/resource/celex/02006R1907-20260622>). The registration
+(<https://eur-lex.europa.eu/eli/reg/2006/1907/2026-06-22/eng>). The registration
 articles modelled here (Arts. 5, 6, 12, 14(1), 23) are unchanged since 2006 except for the
 word "preparation" replaced by "mixture" (M3, Regulation (EC) No 1272/2008).
 
-## Status of the law on 10 December 2026
+## Status of the law in December 2026
 
 * The comprehensive REACH revision announced in the 2020 Chemicals Strategy for
   Sustainability (registration validity, polymer registration, a mixture assessment factor,
@@ -19,7 +19,9 @@ word "preparation" replaced by "mixture" (M3, Regulation (EC) No 1272/2008).
   exercise through Annex amendments (comitology) and enforcement measures
   (<https://natlawreview.com/article/commission-officially-sets-aside-plans-full-revision-reach>).
   Nothing of it is modelled.
-* Recent amendments are restrictions in Annex XVII (see `EuLaw.Chemicals.REACH.Restrictions`).
+* Later amendments include Regulation 2026/2382 (Art. 1 amending REACH Art. 2(3)) and
+  Regulations 2026/2501 and 2026/2530 (Annex XVII). They do not change the calculation
+  under Art. 6(1) or the Art. 7 duties discussed here.
 
 ## Provisions
 
@@ -30,7 +32,9 @@ word "preparation" replaced by "mixture" (M3, Regulation (EC) No 1272/2008).
   quantities of one tonne or more per year, submits a registration to ECHA.
 * Art. 3(30): "per year" means per calendar year; for phase-in substances imported or
   manufactured for at least three consecutive years, the quantity per year is the average of the
-  three preceding calendar years.
+  three preceding calendar years only under the historical rule. Implementing Regulation
+  (EU) 2019/1692, Arts. 1 and 5, ended that method on 31 December 2019 and specifies
+  calendar years after registration: <https://eur-lex.europa.eu/eli/reg_impl/2019/1692/oj/eng>.
 * Art. 12(1): the technical dossier contains as a minimum (a) Annex VII at 1 tonne or more
   (non-phase-in substances, and phase-in substances meeting a criterion of Annex III); (b) only
   the physicochemical information of Annex VII, section 7, for phase-in substances between 1 and
@@ -81,11 +85,41 @@ def registrationThreshold : Nat := 1 * tonne
 /-- Art. 14(1): the CSR threshold, 10 tonnes per year. -/
 def csrThreshold : Nat := 10 * tonne
 
-/-- Art. 3(30): the yearly quantity is at least `threshold` for a phase-in substance
-    manufactured or imported for three consecutive years, on the three-year average. -/
+/-- Art. 3(30): the historical three-year average compared exactly with a threshold in kg.
+    This arithmetic helper does not select the applicable period. -/
 def averageReaches (y1 y2 y3 threshold : Nat) : Bool := y1 + y2 + y3 ≥ 3 * threshold
 
-/-- Art. 6(1): registration is required for one tonne or more per year, unless exempt. -/
+/-- Art. 3(30). Volumes of the same substance for this actor in each of the three preceding
+    calendar years, where it has been manufactured or imported for at least three consecutive
+    years. Absence of such a history means the special condition is not met. -/
+structure ThreeYearHistory where
+  oldestKg : Nat
+  middleKg : Nat
+  latestKg : Nat
+  deriving Repr
+
+/-- Art. 3(30), Implementing Regulation 2019/1692, Arts. 1 and 5. The specific calculation
+    ended on 31 December 2019. From the latter Regulation's entry into force on 30 October
+    2019, a completed registration also expressly calls for calendar years. Inputs are
+    valid dates and the one actor's total for the substance in the current calendar year. -/
+def annualQuantityReaches (date : Date) (phaseIn registered : Bool) (currentKg threshold : Nat)
+    (preceding : Option ThreeYearHistory) : Bool :=
+  if phaseIn && date.year ≤ 2019 && !(registered && (⟨2019, 10, 30⟩ : Date) ≤ date) then
+    match preceding with
+    | some h => averageReaches h.oldestKg h.middleKg h.latestKg threshold
+    | none => currentKg ≥ threshold
+  else currentKg ≥ threshold
+
+/-- Implementing Regulation 2019/1692, Art. 1. Starting with calendar year 2020,
+    historical volumes and phase-in status cannot change the tonnage threshold decision. -/
+theorem calendar_year_from_2020 (date : Date) (phaseIn registered : Bool) (kg limit : Nat)
+    (history : Option ThreeYearHistory) (h : 2020 ≤ date.year) :
+    annualQuantityReaches date phaseIn registered kg limit history = decide (limit ≤ kg) := by
+  have hn : ¬ date.year ≤ 2019 := by omega
+  simp [annualQuantityReaches, hn]
+
+/-- Art. 6(1): test an already determined annual quantity at one tonne or more, unless
+    exempt. `Situation.registrationRequired` selects the annual basis for dated facts. -/
 def mustRegister (exempt : Bool) (kgPerYear : Nat) : Bool :=
   !exempt && kgPerYear ≥ registrationThreshold
 
@@ -235,6 +269,7 @@ def lastPhaseInDeadline : Date := ⟨2018, 6, 1⟩
 /-- A manufacturer's or importer's situation on a date. -/
 structure Situation where
   substance : Substance
+  /-- Total in the calendar year of the assessment date (kg). -/
   kgPerYear : Nat
   registered : Bool
   /-- Pre-registered under Art. 28. -/
@@ -244,6 +279,13 @@ structure Situation where
   /-- Highest yearly quantity reached once after 1 June 2007 (Art. 23). -/
   maxKgSince2007 : Nat := 0
   date : Date
+  precedingThreeYears : Option ThreeYearHistory := none
+
+/-- Arts. 5, 6(1) and 3(30). Liability to registration under the applicable annual
+    calculation, distinct from whether this actor has already registered. -/
+def Situation.registrationRequired (x : Situation) : Bool :=
+  !x.substance.exempt && annualQuantityReaches x.date x.substance.phaseIn x.registered
+    x.kgPerYear registrationThreshold x.precedingThreeYears
 
 /-- Art. 23: the transitional regime still covers the situation on its date. -/
 def inTransition (x : Situation) : Bool :=
@@ -255,7 +297,7 @@ def inTransition (x : Situation) : Bool :=
 /-- Art. 5: manufacture or placing on the market is lawful if registration is not required,
     the substance is registered, Title II does not yet apply, or Art. 23 still applies. -/
 def mayManufactureOrPlace (x : Situation) : Bool :=
-  !mustRegister x.substance.exempt x.kgPerYear || x.registered ||
+  !x.registrationRequired || x.registered ||
     decide (x.date < titleIIApplies) || inTransition x
 
 /-! ## Theorems -/
@@ -338,7 +380,7 @@ theorem phaseInDeadline_le_last {c r : Bool} {a : Nat} {d : Date}
     may be manufactured or placed on the market only if it is registered ("no data, no
     market"). -/
 theorem noDataNoMarket (x : Situation) (hd : lastPhaseInDeadline ≤ x.date)
-    (hr : mustRegister x.substance.exempt x.kgPerYear = true) :
+    (hr : x.registrationRequired = true) :
     mayManufactureOrPlace x = true ↔ x.registered = true := by
   have h1 : decide (x.date < titleIIApplies) = false := by
     have : titleIIApplies.toDays ≤ lastPhaseInDeadline.toDays := by decide

@@ -69,8 +69,11 @@ per scheme; `SchemeClass.codes` gives them for the criteria defined here.
   1.3.3 to 1.3.5): whether a payment is unrequited, or a cost of administration, is an input.
 * The content of national dissemination rules, and what "adequate support" for qualitative
   information means (Annex 3 points 1.1.2, 1.2 and 2.2).
-* The EEA adaptations (CELLAR links the act to EEA Joint Committee decisions, CELEX 22008D0092
-  and 22023D0641).
+* The EEA adaptations: EEA Joint Committee Decisions No 92/2008 of 4 July 2008 and No 224/2022
+  of 8 July 2022, amending Annex XXI (Statistics) to the EEA Agreement, which CELLAR records as
+  citing this Regulation.
+* The classification codes of the ESSPROS Manual: `SchemeClass.codes` numbers the classes in
+  the order of Annex 2 point 1.1, as an illustration.
 -/
 
 namespace EuLaw.Statistics.ESSPROS.Classifications
@@ -234,7 +237,9 @@ theorem general_iff (f : SchemeFacts) :
   cases h : f.population <;> simp [SchemeFacts.classify, SchemeScope.ofPopulation, h]
 
 /-- Annex 2 point 1.1 and Regulation 1322/2007, Annex I point 1.1(4): the five classes as the
-    codes of the list of schemes, in the order of the criteria, each class numbered from 1. -/
+    codes of the list of schemes, in the order of the criteria. Neither act sets the codes, which
+    come from the ESSPROS Manual: numbering each class from 1 in the order of Annex 2 point 1.1
+    is an illustrative convention of this model. -/
 def SchemeClass.codes (c : SchemeClass) : List Nat :=
   [ match c.decision with | .governmentControlled => 1 | .notGovernmentControlled => 2,
     match c.enforcement with | .compulsory => 1 | .nonCompulsory => 2,
@@ -726,6 +731,24 @@ theorem anticipated_mono (p : PensionFacts) (a b : Nat) (hab : a ≤ b)
     (h : p.fits a .anticipatedOldAge = true) : p.fits b .anticipatedOldAge = true := by
   simp only [PensionFacts.fits, Bool.and_eq_true, decide_eq_true_eq] at h ⊢
   exact ⟨h.1, by omega⟩
+
+/-- Annex 2 points 1.2.2 and 2.1 with Regulation 458/2007, Annex II point 1: the core cell of a
+    pension of a category, a periodic cash benefit of the function of the category. -/
+def pensionCell (c : Pension) (meansTested : Bool) : Expenditure :=
+  .benefit c.risk meansTested .periodicCash
+
+/-- Annex 1 points 2.1.4 and 2.1.7 with Annex 2 point 2.1: a payment that fits the definition of
+    early retirement for labour market reasons also fits anticipated old-age, and the two
+    categories belong to different functions (unemployment, old-age). The choice the act leaves
+    to the ESSPROS Manual therefore also moves the amount between functions of the core system;
+    the same holds for early retirement for reduced capacity (disability function). -/
+theorem overlap_moves_function (p : PensionFacts) (age : Nat) (t : Bool)
+    (h : p.fits age .labourMarket = true ∨ p.fits age .reducedCapacity = true) :
+    p.fits age .anticipatedOldAge = true ∧
+      pensionCell .anticipatedOldAge t = .benefit .oldAge t .periodicCash ∧
+      pensionCell .labourMarket t = .benefit .unemployment t .periodicCash ∧
+      pensionCell .reducedCapacity t = .benefit .disability t .periodicCash :=
+  ⟨early_fits_anticipated p age h.symm, rfl, rfl, rfl⟩
 
 /-! ## The pension beneficiaries table (Annex 2 point 2) -/
 

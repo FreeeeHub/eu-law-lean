@@ -102,6 +102,19 @@ private def spending : ExpenditureItem → Nat
   | _ => 0
 
 #guard Heading.total.amount spending (fun _ => true) == 8950
+
+/-- Regulation 458/2007, Annex I point 1.1.1: the aggregated cells of `spending`, with transfers
+    as one cell of 250. -/
+private def spendingReturn (transfers : Nat) : SchemeReturn :=
+  { statutoryReturn 8000 400 with
+    expenditure := fun e => match e with
+      | .transfersToOtherSchemes => transfers
+      | .administration => 300
+      | .other => 0
+      | .benefit r t f => spending (.benefit r t f) }
+
+#guard expenditureAgrees (spendingReturn 250) spending
+#guard !expenditureAgrees (spendingReturn 200) spending
 #guard (Heading.byMeansTest false).amount spending (fun _ => true) == 8000
 #guard (Heading.cash false).amount spending (fun _ => true) == 7100
 #guard Heading.transfers.amount spending (fun _ => true) == 250
@@ -195,6 +208,7 @@ private def retiree : PensionFacts :=
 private def record : Payment := ⟨1, 10, some .oldAge, .periodicCash, false, ⟨2010, 1, 1⟩, none⟩
 
 #guard conforms record retiree age
+#guard pensionCell .labourMarket false == .benefit .unemployment false .periodicCash
 #guard !conforms { record with pension := some .anticipatedOldAge } retiree age
 #guard !conforms { record with form := .lumpSum } retiree age
 

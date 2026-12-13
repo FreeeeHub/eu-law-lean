@@ -112,6 +112,8 @@ import EuLawLean.Migration.SeaBorders
 import EuLawLean.Migration.SeaBordersTests
 import EuLawLean.Migration.ResettlementFramework
 import EuLawLean.Migration.ResettlementFrameworkTests
+import EuLawLean.Migration.CrisisAndForceMajeure
+import EuLawLean.Migration.CrisisAndForceMajeureTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure

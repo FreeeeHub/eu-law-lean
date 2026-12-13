@@ -1891,3 +1891,7 @@ import EuLawLean.Food.ActiveFoodContact
 import EuLawLean.Food.ActiveFoodContactTests
 import EuLawLean.Food.QuickFrozenFood
 import EuLawLean.Food.QuickFrozenFoodTests
+import EuLawLean.Food.QuickFrozenMonitoring
+import EuLawLean.Food.QuickFrozenMonitoringTests
+import EuLawLean.Food.QuickFrozenInspection
+import EuLawLean.Food.QuickFrozenInspectionTests

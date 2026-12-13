@@ -88,17 +88,18 @@ Differences, proved or shown by counterexample:
 * Art. 66 covers only pensioners whose benefits in kind are borne by an institution under
   Art. 28, not those under Art. 28a; Art. 43 of 883/2004 covers both successors, Arts. 24 and 25
   (`art28a_pensioner_differs`).
-* Arts. 56, 57(2) to (4), 58(3), 61(2) to (5) and 62 have no counterpart in Arts. 36 to 43 of
+* Arts. 56, 57(2) to (4), 58(3), 61(2) to (4) and 62 have no counterpart in Arts. 36 to 43 of
   883/2004 (general provisions of 883/2004, such as Arts. 5 and 6, may give similar results; they
-  are not modelled here).
+  are not modelled here). Art. 61(5), on earlier accidents, has no express counterpart either:
+  `AccidentsAtWork` reads Art. 40(3) of 883/2004 as concerning later accidents only.
 
 ## Case law
 
 Operative parts read on CELLAR on 13 December 2026:
-* Joined Cases 173/78 and 174/78 Villano and Barion, 29 May 1979: Art. 61(5), in its original
-  wording, which had no paragraph 6, does not require the competent institution to take into
-  consideration accidents or diseases which occurred subsequently under the legislation of
-  another Member State. Later accidents are now governed by Art. 61(6), under its two conditions.
+* Joined Cases 173/78 and 174/78 Villano and Barion, 29 May 1979: Art. 61(5) in the 1971 text
+  (whose content, as the Court restates it, is that of today's paragraph 5) does not require the
+  competent institution to take into consideration accidents or diseases which occurred
+  subsequently under the legislation of another Member State. Later accidents are governed by Art. 61(6), under its two conditions.
 * Case 28/85 Deghillage, 11 March 1986: a diagnosis that a person is suffering from an
   occupational disease must be recognised by the Member State which must pay the benefits under
   Art. 57(1), even if it was made in another Member State under its legislation (the operative
@@ -568,8 +569,8 @@ theorem conditionsMet_mono (c : DiseaseClaim) (s : MemberState)
     (h : conditionsMet false c s = true) : conditionsMet true c s = true := by
   have h1 := lastEnd_filter_le (·.state == s) c.career
   have h2 := total_filter_le (·.state == s) (·.months) c.career
-  simp only [conditionsMet, exposureMonths, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true, Bool.or_eq_true,
-    Bool.not_eq_true'] at h ⊢
+  simp only [conditionsMet, exposureMonths, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true,
+    Bool.or_eq_true, Bool.not_eq_true'] at h ⊢
   obtain ⟨⟨⟨ho, _⟩, ht⟩, hm⟩ := h
   refine ⟨⟨⟨ho, by simp⟩, ?_⟩, ?_⟩
   · split at ht <;> simp_all <;> omega
@@ -898,8 +899,8 @@ def art61EarlierCounted (nationalCountsEarlier : Bool) : Bool := nationalCountsE
 /-- Art. 61(6): the same for accidents or diseases which occurred or were confirmed subsequently,
     only where (1) no compensation is due for the earlier one under the legislation concerned and
     (2) no compensation is due for the later one under the legislation of the other State, that
-    State having applied paragraph 5. Villano and Barion: before paragraph 6, Art. 61(5) did not
-    cover later accidents. -/
+    State having applied paragraph 5. Villano and Barion: Art. 61(5) does not cover later
+    accidents. -/
 def art61LaterCounted (nationalCountsLater compensationEarlier compensationLater : Bool) : Bool :=
   nationalCountsLater &&
     AccidentsAtWork.foreignAccidentEquivalent compensationEarlier compensationLater

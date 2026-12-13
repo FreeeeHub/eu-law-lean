@@ -1955,3 +1955,5 @@ import EuLawLean.Finance.CreditServicers
 import EuLawLean.Finance.CreditServicersTests
 import EuLawLean.Migration.SchengenEvaluation
 import EuLawLean.Migration.SchengenEvaluationTests
+import EuLawLean.Programmes.ISF
+import EuLawLean.Programmes.ISFTests

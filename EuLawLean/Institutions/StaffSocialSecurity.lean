@@ -107,16 +107,17 @@ Percentages of amounts are rounded down to the cent unless stated otherwise.
 ## Not modelled
 
 The joint sickness insurance rules (reimbursement ceilings, recognition of serious illnesses:
-see F-76/15 FY v Council, 28 April 2016, which annulled a refusal of the medical officer to
-renew that recognition), the rules on accident cover (excluded risks, the invalidity scale,
+see F-76/15 FY v Council, 28 April 2016, which annulled the refusal of the settlement office
+to extend that recognition), the rules on accident cover (excluded risks, the invalidity scale,
 the annuity that may replace the lump sums), the general implementing provisions on family
 allowances (including the conditions of a special decision under Annex VII Art. 1(2)(d),
-upheld by the General Court in T-146/24 CV v Commission, 4 June 2025), and the amount of the
-special reimbursement of Art. 72(3): all inputs. Also not modelled: the currency of payment of
-Art. 67(4), the acquisition of pension rights during part-time work (Annex IVa Art. 3, second
-paragraph, which concerns Arts. 77 and 83), Annex IVa Arts. 1 and 2 except the half-time
-minimum, the family allowances of pensioners (Art. 81) and survivors' pensions (Annex VIII),
-the expatriation allowance (Art. 69) and the expenses of Art. 71.
+applied in T-146/24 CV v Commission, 4 June 2025, where the General Court held that maintenance
+paid to a former spouse is not a family responsibility and dismissed the action), and the
+amount of the special reimbursement of Art. 72(3): all inputs. Also not modelled: the currency
+of payment of Art. 67(4), the acquisition of pension rights during part-time work (Annex IVa
+Art. 3, second paragraph, which concerns Arts. 77 and 83), Annex IVa Arts. 1 and 2 except the
+half-time minimum, the family allowances of pensioners (Art. 81) and survivors' pensions
+(Annex VIII), the expatriation allowance (Art. 69) and the expenses of Art. 71.
 -/
 
 namespace EuLaw.Institutions.StaffSocialSecurity
@@ -513,7 +514,10 @@ theorem otherTotal_split (l : List OtherAllowance) :
     cases h : o.kind <;> simp [otherTotal, otherOfKind, h, ih] <;> omega
 
 /-- Arts. 67(2) and 68, second paragraph: the allowance of a kind after deduction of the
-    allowances of like nature paid from other sources (assumption: per kind, floored at zero). -/
+    allowances of like nature paid from other sources (assumption: per kind, floored at zero).
+    The official must declare them: in T-312/02 Gussetti v Commission (1 April 2004) Belgian
+    orphan's family allowances were deducted from the dependent child allowance and the
+    recovery of the sums overpaid was upheld. -/
 def netAllowance (a : FamilyAllowances) (others : List OtherAllowance) (k : FamilyAllowance) :
     Nat :=
   a.get k - otherOfKind k others

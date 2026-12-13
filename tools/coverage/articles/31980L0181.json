@@ -1,0 +1,32 @@
+{
+  "31980L0181": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "6a",
+      "6b",
+      "7",
+      "8"
+    ],
+    "covered": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "6b",
+      "7",
+      "8"
+    ],
+    "note": "Current Chapter I and restricted Chapter II legal units, indications and exceptions. Art. 1 historical Chapter III/IV national withdrawal dates and catalogues are omitted. Art. 5 models the referral, not the technical ISO standard. Art. 6a procedural compliance is supplied.",
+    "partly": [
+      "1",
+      "6a"
+    ],
+    "version": "01980L0181-20200613"
+  }
+}

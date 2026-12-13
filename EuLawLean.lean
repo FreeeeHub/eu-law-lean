@@ -1785,6 +1785,8 @@ import EuLawLean.Competition.VerticalAgreements
 import EuLawLean.Competition.VerticalAgreementsTests
 import EuLawLean.Transport.ElectronicFreightInformation
 import EuLawLean.Transport.ElectronicFreightInformationTests
+import EuLawLean.Transport.InlandWaterway
+import EuLawLean.Transport.InlandWaterwayTests
 import EuLawLean.Competition.AgriculturalDeMinimis
 import EuLawLean.Competition.AgriculturalDeMinimisTests
 import EuLawLean.Competition.TerminalEquipment

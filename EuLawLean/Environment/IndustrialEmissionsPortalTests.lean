@@ -149,6 +149,62 @@ private def wasteReport : WasteTransferReport :=
   siteAddress := heldByAuthority }).safeguardsMet (.wasteTransfer .recovery true) == some true
 #guard wasteReport.safeguardsMet .releaseToLand == none
 
+-- Art. 6(1)(d), Decision (EU) 2026/2267: the raw-material field follows
+-- the main activity, not every activity performed, and is mandatory from 2028.
+#guard requiredRawMaterialField 2027 "A-3.4" == none
+#guard requiredRawMaterialField 2028 "A-3.4" == some .blastFurnaceSlag
+#guard requiredRawMaterialField 2028 "A-3.3" == some .cullet
+#guard requiredRawMaterialField 2028 "A-4.1(h)" == some .recycledPolymers
+#guard requiredRawMaterialField 2028 "A-6.1(a)" == some .secondaryPulpFeedstock
+#guard requiredRawMaterialField 2028 "A-6.1(b)" == some .paperForRecycling
+#guard requiredRawMaterialField 2028 "A-6.1(c)" == some .recoveredWood
+#guard requiredRawMaterialField 2028 "A-2.3(aa)" == some .secondaryMetal
+#guard requiredRawMaterialField 2028 "H-1 a" == some .secondaryMetal
+#guard requiredRawMaterialField 2028 "H-1 b" == some .secondaryMetal
+#guard requiredRawMaterialField 2029 "A-1.4(b)" == some .usedOil
+#guard requiredRawMaterialField 2029 "A-3.5(b)" == some .wasteAsRawMaterial
+#guard requiredRawMaterialField 2028 "F-1" == none
+
+#guard recycledPolymerInputQualifies true true true false false false false
+#guard !recycledPolymerInputQualifies true true true false true false false
+#guard recycledPolymerInputQualifies true true true false true false true
+#guard !recycledPolymerInputQualifies false true true false true true true
+#guard !recycledPolymerInputQualifies true true true true false false false
+
+#guard !energyAndWaterDataRequired 2026 ["A-3.4"]
+#guard !energyAndWaterDataRequired 2027 ["B-1", "B-2", "B-3", "G-1"]
+#guard energyAndWaterDataRequired 2027 ["B-2", "F-1"]
+#guard !energyAndWaterDataRequired 2028 []
+#guard reportableWaterUseM3 120 30 == 150
+#guard !(EnergyUseField.otherGas "  ").typeSpecified
+#guard (EnergyUseField.wasteFuel "refuse-derived fuel").typeSpecified
+
+private def resourceReport : AnnualResourceUseReport where
+  rawMaterial := some (.blastFurnaceSlag, { suppliedQuantity := some 0 })
+  energy := [(.gridElectricity, {suppliedQuantity := some 15}),
+    (.otherGas "process gas", {alreadyAvailableToAuthority := true})]
+  water := { suppliedQuantity := some 150 }
+
+#guard resourceReport.safeguardsMet 2028 "A-3.4" ["A-3.4", "G-1"] false
+  [.gridElectricity, .otherGas "process gas"]
+#guard !resourceReport.safeguardsMet 2028 "A-3.4" ["A-3.4"] false [.biomass]
+#guard !resourceReport.safeguardsMet 2028 "A-3.4" ["A-3.4"] true [.gridElectricity]
+#guard !resourceReport.safeguardsMet 2028 "A-3.3" ["A-3.3"] true [.gridElectricity]
+#guard !({ resourceReport with water := {} }).safeguardsMet 2027 "A-3.4"
+  ["A-3.4"] false [.gridElectricity]
+#guard ({ resourceReport with rawMaterial := none }).safeguardsMet 2027 "A-3.4"
+  ["A-3.4"] false [.gridElectricity]
+#guard !({ resourceReport with rawMaterial := none }).safeguardsMet 2028 "A-3.4"
+  ["A-3.4"] false [.gridElectricity]
+#guard !({ resourceReport with rawMaterial := some (.blastFurnaceSlag,
+  { suppliedQuantity := some 1 }) }).safeguardsMet 2028 "A-3.4" ["A-3.4"] false [.gridElectricity]
+#guard !({ resourceReport with rawMaterial := some (.blastFurnaceSlag,
+  { suppliedQuantity := some (-1) }) }).safeguardsMet 2028 "A-3.4" ["A-3.4"] true [.gridElectricity]
+#guard ({ resourceReport with rawMaterial := some (.blastFurnaceSlag,
+  { suppliedQuantity := some (1 / 1000) }) }).safeguardsMet 2028 "A-3.4" ["A-3.4"] true
+    [.gridElectricity]
+#guard ({} : AnnualResourceUseReport).safeguardsMet 2028 "G-1" ["B-1", "G-1"] false []
+
 private def operatorContext : AnnualOperatorContext where
   applicableResourceData := [suppliedToAuthority, heldByAuthority]
   productionVolume := suppliedToAuthority

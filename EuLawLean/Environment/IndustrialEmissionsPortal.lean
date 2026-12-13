@@ -649,12 +649,121 @@ def WasteTransferReport.safeguardsMet (record : WasteTransferReport)
           record.siteName.safeguardsMet && record.siteAddress.safeguardsMet)))
   | _ => none
 
+/-- Art. 6(1)(d) and Decision (EU) 2026/2267, Annex V, Table 1: the
+    reportable raw-material fields. The quantities are annual installation
+    totals, in tonnes, assessed on the basis defined in that Annex. -/
+inductive RawMaterialField where
+  | blastFurnaceSlag | recycledPolymers | paperForRecycling | recoveredWood | cullet
+  | secondaryPulpFeedstock | secondaryMetal | usedOil | wasteAsRawMaterial
+  deriving DecidableEq, Repr
+
+/-- Art. 6(1)(d) and Decision (EU) 2026/2267, Art. 3 and Annex V: identify
+    the mandatory field by the prescribed main activity code. The H-1 row
+    refers to the shipyard activities coded H-1 a and H-1 b in Annex III.
+    Reporting is optional for 2027 and mandatory from 2028. -/
+def requiredRawMaterialField (reportingYear : Nat) (mainActivity : String) :
+    Option RawMaterialField :=
+  if reportingYear < 2028 then none
+  else
+    match mainActivity with
+    | "A-3.4" => some .blastFurnaceSlag
+    | "A-4.1(h)" => some .recycledPolymers
+    | "A-6.1(b)" => some .paperForRecycling
+    | "A-6.1(c)" => some .recoveredWood
+    | "A-3.3" => some .cullet
+    | "A-6.1(a)" => some .secondaryPulpFeedstock
+    | "A-2.2" | "A-2.3(a)" | "A-2.3(aa)" | "A-2.3(b)" | "A-2.3(ba)" | "A-2.3(c)"
+    | "A-2.4" | "A-2.5(a)" | "A-2.5(b)" | "H-1" | "H-1 a" | "H-1 b" =>
+      some .secondaryMetal
+    | "A-1.2" | "A-1.4(a)" | "A-1.4(b)" => some .usedOil
+    | "A-3.5(a)" | "A-3.5(b)" => some .wasteAsRawMaterial
+    | _ => none
+
+/-- Art. 6(1)(d) and Decision (EU) 2026/2267, Annex V, point 1(7): eligible
+    recycled polymer input originates outside the installation, replaces
+    virgin polymer feedstock and comes from plastic-waste recycling.
+    Chemical recycling additionally requires supplier certification or
+    mass-balance documentation. Energy recovery is excluded. -/
+def recycledPolymerInputQualifies (externalSource replacesVirginPolymer
+    obtainedByPlasticWasteRecycling usedForEnergyRecovery chemicalRecycling
+    supplierCertificate massBalanceDocumentation : Bool) : Bool :=
+  externalSource && replacesVirginPolymer && obtainedByPlasticWasteRecycling &&
+    !usedForEnergyRecovery && (!chemicalRecycling || supplierCertificate || massBalanceDocumentation)
+
+/-- Art. 6(1)(d) and Decision (EU) 2026/2267, Annex VI: energy entries are
+    in TJ of input. The open categories carry the specific fuel or gas type. -/
+inductive EnergyUseField where
+  | coal | lignite | biomass | peat | otherSolidFuel (fuelType : String)
+  | liquidFuel | naturalGas | otherGas (gasType : String) | wasteFuel (wasteType : String)
+  | onSiteRenewableEnergy | gridElectricity | externalHeat
+  deriving DecidableEq, Repr
+
+/-- Decision (EU) 2026/2267, Annex VI: open categories require identification. -/
+def EnergyUseField.typeSpecified : EnergyUseField → Bool
+  | .otherSolidFuel label | .otherGas label | .wasteFuel label => !label.trimAscii.isEmpty
+  | _ => true
+
+/-- Art. 6(1)(d) and Decision (EU) 2026/2267, Art. 3 and Annexes VI and VII:
+    from 2027, energy and water cover the in-scope activities performed at
+    the installation, except the listed activity codes. Supply only codes
+    for activities already found to be in scope for the year. -/
+def energyAndWaterDataRequired (reportingYear : Nat) (activities : List String) : Bool :=
+  decide (2027 ≤ reportingYear) && activities.any fun code =>
+    !(["B-1", "B-2", "B-3", "G-1"].contains code)
+
+/-- Art. 6(1)(d) and Decision (EU) 2026/2267, Annex VII: one annual total
+    in cubic metres from water bodies and the public supply network, for
+    qualifying activities. Use the amount of water consumed by them. -/
+def reportableWaterUseM3 (abstractedConsumed networkConsumed : Rat) : Rat :=
+  abstractedConsumed + networkConsumed
+
+/-- Art. 6(1) and Decision (EU) 2026/2267, Annexes V to VII: a quantitative
+    field either already available to the authority or supplied in the
+    applicable unit. A supplied zero is distinct from a missing entry. -/
+structure ResourceQuantity where
+  alreadyAvailableToAuthority : Bool := false
+  suppliedQuantity : Option Rat := none
+
+/-- Art. 6(1)(d): the authority already holds the field, or the supplied
+    quantity meets the requirements for that field. -/
+def ResourceQuantity.safeguardsMet (datum : ResourceQuantity)
+    (validQuantity : Rat → Bool) : Bool :=
+  datum.alreadyAvailableToAuthority || datum.suppliedQuantity.any validQuantity
+
+/-- Art. 6(1)(d) and Decision (EU) 2026/2267, Annexes V to VII: the report
+    records at most one applicable annual raw-material field (tonnes),
+    one water total (m³), and energy fields by source (TJ of input). -/
+structure AnnualResourceUseReport where
+  rawMaterial : Option (RawMaterialField × ResourceQuantity) := none
+  energy : List (EnergyUseField × ResourceQuantity) := []
+  water : ResourceQuantity := {}
+
+/-- Art. 6(1)(d): check the required activity-specific fields. The annual
+    use facts are supplied for the appropriate scope of each field: the
+    entire installation for raw materials, and all non-exempt in-scope
+    activities for energy sources and water. No raw-material threshold applies. -/
+def AnnualResourceUseReport.safeguardsMet (report : AnnualResourceUseReport)
+    (reportingYear : Nat) (mainActivity : String) (activities : List String)
+    (requiredRawMaterialUsed : Bool) (energySourcesUsed : List EnergyUseField) : Bool :=
+  let rawMaterialMet :=
+    match requiredRawMaterialField reportingYear mainActivity with
+    | none => true
+    | some expected => report.rawMaterial.any fun (field, entry) =>
+      field == expected && entry.safeguardsMet (fun quantity =>
+        if requiredRawMaterialUsed then decide (0 < quantity) else decide (quantity = 0))
+  let nonnegative := fun quantity : Rat => decide (0 ≤ quantity)
+  let energyAndWaterMet :=
+    !energyAndWaterDataRequired reportingYear activities ||
+      (report.water.safeguardsMet nonnegative && energySourcesUsed.all fun source =>
+        source.typeSpecified &&
+          report.energy.any fun (field, entry) => field == source && entry.safeguardsMet nonnegative)
+  rawMaterialMet && energyAndWaterMet
+
 /-- Art. 6(1)(d)-(g): annual data accompanying releases and transfers.
-    For Decision (EU) 2026/2267, Annexes IV and V, supply the items that
-    apply under the prescribed activity, units and reporting period; there
-    is no raw-material reporting threshold. Use one entry per applicable
-    water, energy and raw-material field. Context items are additional to
-    production volume and operating hours. -/
+    Use one entry per applicable resource field for the presence check.
+    Use `AnnualResourceUseReport.safeguardsMet` for the detailed resource
+    checks under Decision (EU) 2026/2267, Annexes V to VII. Context items
+    are additional to production volume and operating hours. -/
 structure AnnualOperatorContext where
   applicableResourceData : List AnnualReportDatum
   productionVolume : AnnualReportDatum

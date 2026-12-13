@@ -503,4 +503,269 @@ theorem counted_mono (c : MemberState) (m : List MemberState) (p : Bool) :
   · exact OldSicknessBenefits.familyCount23_ge c m
   · exact Nat.le_refl _
 
+/-! ## Cash benefits: time limits (Arts. 18, 24 and 26) -/
+
+/-- The acts that the Chapter requires within three days, with the event from which the three days
+    run. -/
+inductive ThreeDayAct where
+  /-- Art. 18(1), and Art. 24 for a stay: the person applies to the institution of the place of
+      residence (or stay); from the commencement of the incapacity for work. -/
+  | application
+  /-- Art. 18(3): the institution of residence has the person medically examined; from the day the
+      person applied to it. -/
+  | examination
+  /-- Art. 18(3): it forwards the report to the competent institution; from the examination. -/
+  | report
+  /-- Art. 26(4): the unemployed person sends the certificate of incapacity to the sickness
+      institution of the place where he has gone; from the commencement (assumption). -/
+  | unemployedCertificate
+  /-- Art. 26(5): that institution notifies the commencement and end of the incapacity to the
+      competent sickness institution and to the employment institution; from the receipt of the
+      certificate (assumption). -/
+  | unemployedNotice
+  /-- Art. 26(2), second subparagraph: the unemployment institution of the place where the person
+      has gone informs the sickness institution that the conditions are no longer satisfied; from
+      the day they cease (assumption). -/
+  | conditionsCeased
+  /-- Art. 17(6), until 31 May 2004: notice of hospitalisation to the competent institution; from
+      the day the institution of residence became aware of it. -/
+  | hospitalisation
+  deriving DecidableEq, Repr
+
+/-- The last day of a three-day time limit from `event`, under Arts. 3(1), (2)(b), (4) and (5) of
+    Regulation 1182/71, with the public holidays `hol` of the Member State where the act is done
+    (an input). -/
+def threeDayLimit (hol : List Date) (event : Date) : Nat :=
+  Reg1182_71.periodEnd hol event (.days 3)
+
+/-- The act done on `done` respects the three-day limit running from `event`. -/
+def inThreeDays (hol : List Date) (event done : Date) : Bool :=
+  decide (done.toDays ≤ threeDayLimit hol event)
+
+/-- Regulation 1182/71: the three days never end before the third day after the event. -/
+theorem threeDayLimit_ge (hol : List Date) (event : Date) :
+    event.toDays + 3 ≤ threeDayLimit hol event :=
+  Reg1182_71.days_le_periodEnd hol event 3
+
+/-- Regulation 1182/71, Art. 3(4): the three days never end on a Saturday, a Sunday or a public
+    holiday. -/
+theorem threeDayLimit_working (hol : List Date) (event : Date) :
+    Reg1182_71.isWorkingDay hol (threeDayLimit hol event) = true :=
+  Reg1182_71.periodEnd_isWorking hol event _
+
+/-- Art. 18(1) and (2): the last day for applying to the institution of residence: three days from
+    the commencement of the incapacity; where the doctors there do not issue certificates, the
+    time limit of the legislation of that institution (`nationalLimit`, an input). -/
+def applicationDeadline (hol : List Date) (commenced : Date) (doctorsIssue : Bool)
+    (nationalLimit : Date) : Nat :=
+  if doctorsIssue then threeDayLimit hol commenced else nationalLimit.toDays
+
+/-- Art. 18(1) and Art. 24: the documents the person submits. -/
+inductive Document where
+  /-- A notification of having ceased work. -/
+  | ceasedWork
+  /-- A certificate of incapacity for work issued by the doctor providing treatment. -/
+  | incapacityCertificate
+  deriving DecidableEq, Repr
+
+/-- Art. 18(1): a notification of having ceased work or, if the legislation of the competent
+    institution or of the institution of residence so provides (`certificateLaw`), a certificate of
+    incapacity. Art. 24: during a stay, a person who does not work in the State of stay need not
+    submit the notification, without prejudice to the certificate. -/
+def documentsRequired (stay workingThere certificateLaw : Bool) : List Document :=
+  if certificateLaw then [.incapacityCertificate]
+  else if stay && !workingThere then [] else [.ceasedWork]
+
+/-- Art. 24: the certificate is still required during a stay whenever the law provides for it. -/
+theorem certificate_kept_in_stay (w : Bool) :
+    documentsRequired true w true = [.incapacityCertificate] := rfl
+
+/-! ## Cash benefits: findings and decisions (Arts. 18(4) to (6) and 26(6) and (7)) -/
+
+/-- A finding on an incapacity for work: its first and last days. -/
+structure Finding where
+  first : Date
+  last : Date
+  deriving DecidableEq, Repr
+
+/-- An incapacity for work of a person residing (or staying) outside the competent State. -/
+structure Incapacity where
+  commenced : Date
+  /-- The date on which the person applied to the institution of residence. -/
+  applied : Date
+  /-- The date of the examination arranged by that institution. -/
+  examined : Option Date := none
+  /-- The date on which it forwarded the report. -/
+  reportSent : Option Date := none
+  /-- The findings of the institution of residence (Art. 18(2) to (4)). -/
+  residenceFinding : Option Finding
+  /-- Art. 18(5): the findings of a doctor chosen by the competent institution, if it has the
+      person examined. -/
+  ownDoctorFinding : Option Finding := none
+  deriving DecidableEq, Repr
+
+/-- Art. 18(3): the examination and the report were within their three days. -/
+def institutionInTime (hol : List Date) (c : Incapacity) : Bool :=
+  match c.examined, c.reportSent with
+  | some e, some r => inThreeDays hol c.applied e && inThreeDays hol e r
+  | _, _ => false
+
+/-- Arts. 18(4) and (5), as read in Rindone (points 1 and 2) and Paletta I: the findings that bind
+    the competent institution on the commencement and duration of the incapacity: those of a
+    doctor of its choice if it had the person examined, otherwise those of the institution of
+    residence, whether or not the time limits of Art. 18(1) and (3) were respected. Abuse
+    (Paletta II) is for the national court and is not modelled. -/
+def bindingFinding (c : Incapacity) : Option Finding :=
+  match c.ownDoctorFinding with
+  | some f => some f
+  | none => c.residenceFinding
+
+/-- Rindone, point 2: the binding effect does not depend on the dates on which the person applied
+    or the institution of residence examined and reported. -/
+theorem binding_ignores_time_limits (c : Incapacity) (a : Date) (e r : Option Date) :
+    bindingFinding { c with applied := a, examined := e, reportSent := r } = bindingFinding c :=
+  rfl
+
+/-- Art. 18(5) and Rindone, point 1: a doctor of the competent institution's choice displaces the
+    findings of the institution of residence. -/
+theorem own_doctor_prevails (c : Incapacity) (f : Finding) (h : c.ownDoctorFinding = some f) :
+    bindingFinding c = some f := by
+  simp [bindingFinding, h]
+
+/-- Art. 27(6) and (8) of Regulation 987/2009: the certificate drawn up in another Member State on
+    the basis of the medical findings has the same legal value as one drawn up in the competent
+    State, and the competent institution may have the person examined by a doctor of its
+    choice. -/
+def bindingFinding987 (certificate ownDoctor : Option Finding) : Option Finding :=
+  match ownDoctor with
+  | some f => some f
+  | none => certificate
+
+/-- The binding effect is the same under the two implementing Regulations. -/
+theorem binding_same_as_987 (c : Incapacity) :
+    bindingFinding c = bindingFinding987 c.residenceFinding c.ownDoctorFinding := rfl
+
+/-- Art. 18(4): a notification by the institution of residence that the person is fit to resume
+    work is a decision taken on behalf of the competent institution, without prejudice to the
+    decision of the competent institution under para. 6 (`competentDecided`). Regulation
+    987/2009 has no counterpart: under its Art. 27(9) the competent institution decides. -/
+def fitnessNoticeIsDecision (competentDecided : Bool) : Bool := !competentDecided
+
+/-- Art. 26(6): the institution that decides on the extension of the period of Art. 25(4) of the
+    Regulation for a sick unemployed person: the competent sickness institution, on the opinion
+    and the medical report of the institution of the place where the person has gone. -/
+def extensionDecidedBy : Institution := .competent
+
+/-- Art. 26(7): the paragraphs of Art. 18 that apply by analogy to unemployed persons: (2) to (6),
+    (8) and (9), not (1) (replaced by the three days of Art. 26(4)) nor (7). -/
+def art18ParasForUnemployed : List Nat := [2, 3, 4, 5, 6, 8, 9]
+
+/-! ## Frontier workers (Art. 19) -/
+
+/-- Art. 19: for frontier workers and the members of their families, medicinal products,
+    bandages, spectacles and small appliances may be issued, and laboratory analyses and tests
+    carried out, only in the Member State where they were prescribed, under its legislation,
+    unless the legislation of the competent institution or an agreement between the Member States
+    or their competent authorities is more favourable. Arts. 22 to 32 of Regulation 987/2009 have
+    no such rule. -/
+def frontierMayObtain (prescribedIn obtainedIn : MemberState) (moreFavourable : Bool) : Bool :=
+  obtainedIn == prescribedIn || moreFavourable
+
+/-- Art. 19: without a more favourable rule, a prescription is not filled across the border. -/
+theorem frontier_no_cross_border (a b : MemberState) (h : a ≠ b) :
+    frontierMayObtain a b false = false := by
+  simp [frontierMayObtain, Ne.symm h]
+
+/-! ## Prior notice of costly benefits in kind (Art. 17(6) and (7), until 31 May 2004) -/
+
+/-- Art. 17(6), until 31 May 2004: the last day for the notice of hospitalisation (three days from
+    the day the institution of residence became aware of it); `none` where the costs are repaid
+    in a lump sum, or from 1 June 2004. -/
+def hospitalisationNoticeBy (hol : List Date) (d aware : Date) (lumpSum : Bool) : Option Nat :=
+  if priorNoticeInForce d && !lumpSum then some (threeDayLimit hol aware) else none
+
+/-- A decision of the institution of residence (or stay) on a benefit in kind. -/
+structure CostlyBenefit where
+  /-- The likely or actual cost. -/
+  cost : Nat
+  /-- The lump sum fixed and periodically reviewed by the Administrative Commission (an input). -/
+  threshold : Nat
+  extremeUrgency : Bool := false
+  /-- The costs of benefits in kind are repaid in a lump sum to the institution of residence. -/
+  lumpSumRefund : Bool := false
+  /-- The day on which the prior notice is sent. -/
+  noticeSent : Date
+  /-- The day on which the competent institution raised a reasoned objection, if it did. -/
+  objection : Option Date := none
+  deriving DecidableEq, Repr
+
+/-- Art. 17(7): what happens to the decision. -/
+inductive NoticeOutcome where
+  /-- No prior notice is required: the benefit is granted. -/
+  | noNotice
+  /-- Extreme urgency: the benefit is granted and the competent institution informed forthwith. -/
+  | grantAndInform
+  /-- Lump-sum refund: notice, no objection to wait for (assumption). -/
+  | grantWithoutObjection
+  /-- No timely objection: granted at the end of the 15 days (day number). -/
+  | grantAfter (day : Nat)
+  /-- A reasoned objection within the 15 days. -/
+  | objected
+  deriving DecidableEq, Repr
+
+/-- Art. 17(7): the 15 days for the objection, from the day the notice is sent, under Regulation
+    1182/71 with the public holidays of the competent institution's State (an input). -/
+def objectionEnd (hol : List Date) (b : CostlyBenefit) : Nat :=
+  Reg1182_71.periodEnd hol b.noticeSent (.days 15)
+
+/-- Art. 17(7), in the version in force until 31 May 2004 (`d` is the date of the decision): the
+    institution of residence notifies the competent institution in advance of any decision on a
+    benefit whose likely or actual cost exceeds the lump sum; the competent institution has 15
+    days from the sending to object with reasons; without an objection the benefit is granted. In
+    extreme urgency the benefit is granted and the competent institution informed forthwith.
+    Where the costs are repaid in a lump sum there is no reasoned objection to notify. -/
+def priorNotice (hol : List Date) (d : Date) (b : CostlyBenefit) : NoticeOutcome :=
+  if !priorNoticeInForce d || decide (b.cost ≤ b.threshold) then .noNotice
+  else if b.extremeUrgency then .grantAndInform
+  else if b.lumpSumRefund then .grantWithoutObjection
+  else match b.objection with
+    | some o => if o.toDays ≤ objectionEnd hol b then .objected else .grantAfter (objectionEnd hol b)
+    | none => .grantAfter (objectionEnd hol b)
+
+/-- Regulation 631/2004 deleted Art. 17(6) and (7) from 1 June 2004; Regulation 987/2009 has no
+    prior notice either: from that date nothing is notified in advance. -/
+theorem no_notice_after_2004 (hol : List Date) (d : Date) (b : CostlyBenefit)
+    (h : reg631Date ≤ d) : priorNotice hol d b = .noNotice := by
+  have : ¬ d < reg631Date := fun h' => absurd (Nat.lt_of_lt_of_le h' h) (Nat.lt_irrefl _)
+  simp [priorNotice, priorNoticeInForce, this]
+
+/-- Art. 17(7): an objection raised after the 15 days does not prevent the grant. -/
+theorem late_objection_grants (hol : List Date) (d : Date) (b : CostlyBenefit) (o : Date)
+    (hd : d < reg631Date) (hc : b.threshold < b.cost) (hu : b.extremeUrgency = false)
+    (hl : b.lumpSumRefund = false) (ho : b.objection = some o)
+    (hlate : objectionEnd hol b < o.toDays) :
+    priorNotice hol d b = .grantAfter (objectionEnd hol b) := by
+  have h1 : ¬ b.cost ≤ b.threshold := Nat.not_le.mpr hc
+  have h2 : ¬ o.toDays ≤ objectionEnd hol b := Nat.not_le.mpr hlate
+  simp [priorNotice, priorNoticeInForce, hd, h1, hu, hl, ho, h2]
+
+/-- Art. 17(7): a granted benefit waits at least 15 days after the notice. -/
+theorem grant_waits_15_days (hol : List Date) (b : CostlyBenefit) :
+    b.noticeSent.toDays + 15 ≤ objectionEnd hol b :=
+  Reg1182_71.days_le_periodEnd hol b.noticeSent 15
+
+/-- Until 31 May 2004, the procedures to which Art. 17(6) and (7) applied, directly or by analogy
+    (Arts. 17, 19a(2), 20(5), 21(2), 22(2) and (3), 26(3), 27 and 31(2) in the version of
+    `01972R0574-20031111`; Art. 20 is not a `Formality`, being deleted), with the institution
+    treated as competent for the notice: that of the residence of the members of the family
+    (Art. 19a(2)) or of the pensioner (Art. 31(2)), the competent institution otherwise. From
+    1 June 2004 none. -/
+def noticeRecipient (d : Date) (f : Formality) : Option Issuer :=
+  if priorNoticeInForce d then
+    match f with
+    | .art17 | .art21 | .art22 | .art26_1 | .art27 => some .competent
+    | .art19a | .art31 => some .residence
+    | _ => none
+  else none
+
 end EuLaw.Social.OldSicknessProcedure

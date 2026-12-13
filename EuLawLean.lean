@@ -1887,3 +1887,5 @@ import EuLawLean.Food.RegeneratedCelluloseFilm
 import EuLawLean.Food.RegeneratedCelluloseFilmTests
 import EuLawLean.Food.ContactGMP
 import EuLawLean.Food.ContactGMPTests
+import EuLawLean.Food.ActiveFoodContact
+import EuLawLean.Food.ActiveFoodContactTests

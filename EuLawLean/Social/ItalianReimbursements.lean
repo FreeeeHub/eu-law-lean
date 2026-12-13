@@ -80,11 +80,16 @@ marks, guilders, pence for the pound). Percentages are in basis points.
 * Art. 5(3): the first instalment is any amount from 15 % to 20 % of the amount due; "50 % of
   the balance still due" is rounded down to the smallest unit, the remainder going into the last
   instalment.
+* Art. 5(1) and (3): the three instalments are computed on one amount due. The first falls on
+  31 March 1982, before the evidence of Art. 2, point 3, closes on 30 April 1982
+  (`first_payment_before_evidence_closes`), so it can only be computed on the Annex I amount,
+  which includes the point 2 estimate (the ceiling); how a lower amount resulting from the
+  evidence ("taking account of point 3 of Article 2") is passed on to the later instalments is
+  not stated and not modelled.
 * Art. 6(1): Annex I gives no amount for Denmark and Ireland, only "WAIVER (Waiver agreement to
   be signed)"; nothing is offset or paid for them under this Regulation.
-* The parties are the Member States of Annex I. Greece, a Member State from 1 January 1981, is
-  not listed: Regulations 1408/71 and 574/72 applied to it only from that date, after the last
-  benefits covered.
+* The parties are the Member States of Annex I; Greece, a Member State in 1982, is not listed
+  there and is not a party here.
 
 ## Not modelled
 
@@ -155,6 +160,9 @@ def spentFrom : Date := ⟨1983, 1, 1⟩
 theorem every_deadline_before_spent :
     deadlines.all (fun d => decide (application ≤ d ∧ d ≤ finalPayment ∧ d < spentFrom)) := by
   decide
+
+/-- Arts. 2(3) and 5(3): the first instalment falls due before the evidence closes. -/
+theorem first_payment_before_evidence_closes : firstPayment < requestDeadline := by decide
 
 /-- Art. 5(3): the first instalment fell due twelve days after entry into force. -/
 theorem first_payment_twelve_days : firstPayment.toDays = entryIntoForce.toDays + 12 := by
@@ -251,9 +259,10 @@ theorem below_ceiling (c : ClaimsOnInam) (h : evidenceInTime c.evidence ≤ c.es
     owedByItaly c = net c.claimed c.acceptedRejects + evidenceInTime c.evidence := by
   simp only [owedByItaly]; omega
 
-/-- Art. 2, point 3: the two readings of "this estimate" (the point 2 estimate capping the
-    point 2 evidence, or the total of points 1 and 2 capping all the evidence) agree when the
-    evidence under the second reading includes the point 1 sums as aggregated. -/
+/-- Art. 2, point 3: the two readings of "this estimate" agree. Left, the first reading (the
+    point 2 estimate caps the point 2 evidence); right, the second (the total of points 1 and 2
+    caps all the evidence), written with the evidence made of the point 1 sums as aggregated,
+    which were already claimed on documentary evidence (point 1), plus the point 2 evidence. -/
 theorem ceiling_readings_agree (point1 estimate evidence2 : Nat) :
     point1 + min evidence2 estimate = min (point1 + evidence2) (point1 + estimate) := by
   omega

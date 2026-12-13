@@ -590,6 +590,8 @@ import EuLawLean.Social.TemporaryWorkersOSH
 import EuLawLean.Social.TemporaryWorkersOSHTests
 import EuLawLean.Social.ThirdCountryNationalsSS
 import EuLawLean.Social.ThirdCountryNationalsSSTests
+import EuLawLean.Social.SelfEmployedExtension
+import EuLawLean.Social.SelfEmployedExtensionTests
 import EuLawLean.Social.SicknessBenefits
 import EuLawLean.Social.SicknessBenefitsTests
 import EuLawLean.Social.PostingOfWorkers

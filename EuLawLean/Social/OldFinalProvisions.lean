@@ -7,8 +7,7 @@ import EuLawLean.Social.OldAccidentsAtWork
 import EuLawLean.Social.OldImplementingFinalProvisions
 
 /-!
-# Administrative Commission, Advisory Committee, miscellaneous, transitional and final provisions
-# of Regulation (EEC) No 1408/71 (Titles IV to VII)
+# Titles IV to VII of Regulation (EEC) No 1408/71 (Arts. 80 to 98)
 
 Source: Regulation (EEC) No 1408/71 of the Council of 14 June 1971 on the application of social
 security schemes to employed persons, to self-employed persons and to members of their families
@@ -108,8 +107,8 @@ below.
   case (`art86_2_vs_68_3`).
 * Art. 92 covers contributions only; Art. 84 of 883/2004 also covers benefits not due, and
   states the recognition of enforceable decisions and the rank in insolvency proceedings
-  (`art92_narrower`). Under 1408/71 benefits not due were recovered by deduction under Arts. 110
-  to 112 of Regulation 574/72 (`OldImplementingFinalProvisions.art111Pension`).
+  (`art92_narrower`). Under 1408/71 benefits not due were recovered by deduction under Art. 111
+  of Regulation 574/72 (`OldImplementingFinalProvisions.art111Pension`).
 * Art. 93(3) applies to agreements waiving reimbursement only; Art. 85(3) of 883/2004 also to a
   reimbursement that does not depend on the amount of benefits actually provided
   (`art93_3_vs_85_3`).
@@ -163,6 +162,8 @@ Operative parts read on CELLAR on 13 December 2026:
   reading, every member in favour, is `AdministrativeCommission.mutualAgreement`, used for the
   rules (`unanimity_readings_differ`).
 * Art. 82(7): an abstention is not a vote validly cast.
+* Art. 86(2): a new application made late, or by a person not entitled under the legislation of
+  the priority State, stands on its own date (the text says only when the first date counts).
 * Arts. 94 to 95f: the time limits of two and five years run from the date given, under
   Regulation (EEC, Euratom) No 1182/71 (Art. 3), as in `CoordinationPrinciples.requestDeadline`.
   The date of application of Arts. 94 and 95 in a Member State, or a part of its territory, that
@@ -600,7 +601,8 @@ def secondDeadline (hol : List Date) (c : FamilyClaim) : Date :=
 
 /-- Art. 86(2): the date of the claim to the institution competent by priority right: the date of
     the first application if the new application is made in time by an entitled person,
-    otherwise the date of the new application; `none` without a new application. -/
+    otherwise the date of the new application (reading: the text says only when the first date
+    counts); `none` without a new application. -/
 def claimDate86 (hol : List Date) (c : FamilyClaim) : Option Date :=
   match c.secondSubmitted with
   | none => none
@@ -1118,8 +1120,9 @@ def kauerRestricted (home : MemberState) (application : Date)
   CoordinationPrinciples.countedMonths (ps.filter (·.state == home)) +
     CoordinationPrinciples.monthsFrom application (ps.filter (·.state != home))
 
-/-- Kauer: 48 months of child-raising in Belgium before 1 January 1994 and 24 months in Austria
-    afterwards: Art. 94(2) counts the 72 months, the restricted rule only 24. -/
+/-- Kauer: 48 months of child-raising in Belgium before 1 January 1994 (the date from which the
+    Regulation applied to Austria under the EEA Agreement, para. 3 of the judgment) and 24 months
+    in Austria afterwards: Art. 94(2) counts the 72 months, the restricted rule only 24. -/
 theorem kauer :
     let ps : List CoordinationPrinciples.DatedPeriod :=
       [⟨.BE, ⟨1985, 1, 1⟩, 48⟩, ⟨.AT, ⟨1994, 1, 1⟩, 24⟩]
@@ -1132,8 +1135,9 @@ theorem kauer :
 def insuredAtAccident (insuredStates : List MemberState) : Bool := !insuredStates.isEmpty
 
 /-- Duchon: a person insured in Germany only at the time of an accident before 1 January 1994
-    satisfies the condition for the Austrian pension; a rule asking for Austrian insurance does
-    not, and the right runs from the date of application (Art. 94(3)). -/
+    (the entry into force of the Regulation in Austria, para. 3 of the judgment) satisfies the
+    condition for the Austrian pension; a rule asking for Austrian insurance does not, and the
+    right runs from the date of application (Art. 94(3)). -/
 theorem duchon :
     insuredAtAccident [.DE] = true ∧ [MemberState.DE].contains .AT = false ∧
       rightsFrom .art94 (.later ⟨1994, 1, 1⟩) ⟨1980, 5, 1⟩ = ⟨1994, 1, 1⟩ := by

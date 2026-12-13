@@ -310,23 +310,31 @@ Denominators: TEU: Treaty on European Union, consolidated version (OJ C 202, 7.6
 
 ### Case law cited in the Lean code
 
-**1143 distinct cases** (1115 Court of Justice, 26 General Court, 2 Civil Service Tribunal) are cited in 644 files, by case number (C-123/45, T-150/26, appeals "P" counted with their number, joined cases and ranges counted one by one, old style "Case 120/73"). 76 distinct ECLI identifiers also appear. Cited is not the same as modelled.
+**1179 distinct cases** (1151 Court of Justice, 26 General Court, 2 Civil Service Tribunal) are cited in 657 files, by case number (C-123/45, T-150/26, appeals "P" counted with their number, joined cases and ranges counted one by one, old style "Case 120/73"). 76 distinct ECLI identifiers also appear. Cited is not the same as modelled.
 
-Cases cited in more than one file (524):
+Cases cited in more than one file (543):
 
 | Case | Files |
 |---|---|
 | 21/76 | `CivilJustice/Jurisdiction.lean`, `CivilJustice/Tests.lean` |
 | 64/77 | `Social/OldPensionCoordination.lean`, `Social/OldPensionCoordinationTests.lean`, `Social/PensionCoordination.lean`, `Social/PensionCoordinationTests.lean` |
+| 115/77 | `Social/OldFamilyBenefits.lean`, `Social/OldFamilyBenefitsTests.lean` |
 | 13/78 | `InternalMarket/MEQR.lean`, `InternalMarket/MEQRTests.lean` |
+| 100/78 | `Social/OldFamilyBenefits.lean`, `Social/OldFamilyBenefitsTests.lean` |
 | 163/78 | `InternalMarket/AerosolDispensers.lean`, `InternalMarket/AerosolDispensersTests.lean` |
+| 733/79 | `Social/OldFamilyBenefits.lean`, `Social/OldFamilyBenefitsTests.lean` |
+| 807/79 | `Social/OldFamilyBenefits.lean`, `Social/OldFamilyBenefitsTests.lean` |
 | 150/80 | `CivilJustice/Jurisdiction.lean`, `CivilJustice/LisPendens.lean` |
 | 22/81 | `Social/OldPensionCoordination.lean`, `Social/PensionCoordination.lean` |
+| 232/82 | `Social/OldInvalidity.lean`, `Social/OldInvalidityTests.lean` |
+| 41/84 | `Social/OldFamilyBenefits.lean`, `Social/OldFamilyBenefitsTests.lean` |
 | 96/84 | `InternalMarket/Prepackages.lean`, `InternalMarket/PrepackagesTests.lean` |
 | 103/84 | `InternalMarket/MEQR.lean`, `InternalMarket/MEQRTests.lean` |
 | 300/84 | `Social/SelfEmployedExtension.lean`, `Social/SelfEmployedExtensionTests.lean` |
+| 1/85 | `Social/OldUnemploymentBenefits.lean`, `Social/OldUnemploymentBenefitsTests.lean` |
 | 71/85 | `Social/EqualTreatmentSocialSecurity.lean`, `Social/EqualTreatmentSocialSecurityTests.lean` |
 | 379/87 | `Social/FreeMovementWorkers.lean`, `Social/FreeMovementWorkersTests.lean` |
+| 1/88 | `Social/OldFamilyBenefits.lean`, `Social/OldFamilyBenefitsTests.lean` |
 | 102/88 | `Social/EqualTreatmentSocialSecurity.lean`, `Social/EqualTreatmentSocialSecurityTests.lean` |
 | 109/88 | `Social/GenderEquality.lean`, `Social/GenderEqualityTests.lean` |
 | 145/88 | `InternalMarket/MEQR.lean`, `InternalMarket/MEQRTests.lean` |
@@ -334,25 +342,32 @@ Cases cited in more than one file (524):
 | C-9/91 | `Social/EqualTreatmentSocialSecurity.lean`, `Social/EqualTreatmentSocialSecurityTests.lean` |
 | C-51/93 | `Consumer/CrystalGlass.lean`, `Consumer/CrystalGlassTests.lean` |
 | C-68/93 | `CivilJustice/Jurisdiction.lean`, `CivilJustice/Tests.lean` |
+| C-481/93 | `Social/OldInvalidity.lean`, `Social/OldInvalidityTests.lean` |
 | C-194/94 | `InternalMarket/TechnicalRegulations.lean`, `InternalMarket/TechnicalRegulationsTests.lean` |
 | C-237/94 | `Social/FreeMovementWorkers.lean`, `Social/FreeMovementWorkersTests.lean` |
+| C-59/95 | `Social/OldFamilyBenefits.lean`, `Social/OldFamilyBenefitsTests.lean` |
 | C-74/95 | `Social/DisplayScreens.lean`, `Social/DisplayScreensTests.lean` |
 | C-402/96 | `Company/EEIG.lean`, `Company/EEIGTests.lean` |
 | C-39/97 | `IP/TradeMark.lean`, `IP/TradeMarkTests.lean` |
+| C-178/97 | `Social/OldApplicableLegislation.lean`, `Social/OldApplicableLegislationTests.lean` |
+| C-202/97 | `Social/OldApplicableLegislation.lean`, `Social/OldApplicableLegislationTests.lean` |
 | C-276/97 | `Economy/VATOwnResources.lean`, `Economy/VATOwnResourcesTests.lean` |
 | C-293/97 | `Environment/Nitrates.lean`, `Environment/NitratesTests.lean` |
 | C-323/97 | `Citizenship/MunicipalElections.lean`, `Citizenship/MunicipalElectionsTests.lean` |
 | C-303/98 | `Social/OccupationalSafety.lean`, `Social/OccupationalSafetyTests.lean`, `Social/WorkingTime.lean` |
+| C-368/98 | `Social/OldSicknessBenefits.lean`, `Social/OldSicknessBenefitsTests.lean`, `Social/SicknessBenefits.lean` |
 | C-376/98 | `CrossRef/Basic.lean`, `CrossRef/Report/Digital.lean` |
 | C-381/98 | `Company/CommercialAgents.lean`, `Company/CommercialAgentsTests.lean` |
 | C-443/98 | `InternalMarket/TechnicalRegulations.lean`, `InternalMarket/TechnicalRegulationsTests.lean` |
 | C-11/99 | `Social/DisplayScreens.lean`, `Social/DisplayScreensTests.lean` |
 | C-62/99 | `Social/EuropeanWorksCouncils.lean`, `Social/EuropeanWorksCouncilsTests.lean` |
 | C-112/99 | `Consumer/MisleadingAdvertising.lean`, `Consumer/MisleadingAdvertisingTests.lean` |
+| C-215/99 | `Social/FamilyBenefits.lean`, `Social/OldCoordinationPrinciples.lean` |
 | C-258/99 | `IP/PlantProtectionSPC.lean`, `IP/PlantProtectionSPCTests.lean` |
 | C-299/99 | `IP/TradeMark.lean`, `IP/TradeMarkTests.lean` |
 | C-424/99 | `Health/MedicinePricing.lean`, `Health/MedicinePricingProcedure.lean`, `Health/MedicinePricingProcedureTests.lean` |
 | C-444/99 | `Transport/CombinedTransport.lean`, `Transport/CombinedTransportTests.lean` |
+| C-471/99 | `Social/OldFamilyBenefits.lean`, `Social/OldFamilyBenefitsTests.lean` |
 | C-5/00 | `Social/OccupationalSafety.lean`, `Social/OccupationalSafetyTests.lean` |
 | C-9/00 | `Environment/Waste.lean`, `Environment/WasteTests.lean` |
 | C-49/00 | `Social/OccupationalSafety.lean`, `Social/OccupationalSafetyTests.lean` |
@@ -362,6 +377,7 @@ Cases cited in more than one file (524):
 | C-40/01 | `IP/TradeMark.lean`, `IP/TradeMarkTests.lean` |
 | C-44/01 | `Consumer/MisleadingAdvertising.lean`, `Consumer/MisleadingAdvertisingTests.lean` |
 | C-46/01 | `Environment/PCB.lean`, `Environment/PCBTests.lean` |
+| C-56/01 | `Social/OldSicknessBenefits.lean`, `Social/OldSicknessBenefitsTests.lean` |
 | C-135/01 | `Agriculture/OrnamentalPlants.lean`, `Agriculture/OrnamentalPlantsTests.lean` |
 | C-363/01 | `Aviation/GroundHandling.lean`, `Aviation/GroundHandlingTests.lean` |
 | C-441/01 | `Social/OccupationalSafety.lean`, `Social/OccupationalSafetyTests.lean` |
@@ -373,6 +389,7 @@ Cases cited in more than one file (524):
 | C-201/02 | `Environment/EIA.lean`, `Environment/EIATests.lean` |
 | C-295/02 | `Budget/FinancialInterests.lean`, `Budget/FinancialInterestsTests.lean` |
 | C-70/03 | `Consumer/UnfairTerms.lean`, `Consumer/UnfairTermsTests.lean` |
+| C-145/03 | `Social/OldSicknessBenefits.lean`, `Social/OldSicknessBenefitsTests.lean` |
 | C-188/03 | `Social/CollectiveRedundancies.lean`, `Social/CollectiveRedundanciesTests.lean` |
 | C-245/03 | `Health/MedicinePricing.lean`, `Health/MedicinePricingTests.lean` |
 | C-296/03 | `Health/MedicinePricing.lean`, `Health/MedicinePricingTests.lean` |
@@ -383,7 +400,7 @@ Cases cited in more than one file (524):
 | C-251/04 | `Transport/MaritimeCabotage.lean`, `Transport/MaritimeCabotageTests.lean` |
 | C-341/04 | `CivilJustice/Insolvency.lean`, `CivilJustice/InsolvencyTests.lean` |
 | C-351/04 | `Trade/Dumping.lean`, `Trade/Tests.lean` |
-| C-372/04 | `Social/SicknessBenefits.lean`, `Social/SicknessProcedure.lean` |
+| C-372/04 | `Social/OldSicknessBenefits.lean`, `Social/OldSicknessBenefitsTests.lean`, `Social/SicknessBenefits.lean`, `Social/SicknessProcedure.lean` |
 | C-506/04 | `InternalMarket/LawyersEstablishment.lean`, `InternalMarket/LawyersEstablishmentTests.lean` |
 | C-46/05 | `Aviation/AviationWorkingTime.lean`, `Aviation/AviationWorkingTimeTests.lean` |
 | C-294/05 | `Customs/WeaponsDutySuspension.lean`, `Customs/WeaponsDutySuspensionTests.lean` |
@@ -463,11 +480,13 @@ Cases cited in more than one file (524):
 | C-19/11 | `Energy/REMIT.lean`, `Finance/MarketAbuse.lean` |
 | C-36/11 | `Agriculture/VarietiesCatalogue.lean`, `Agriculture/VarietiesCatalogueTests.lean` |
 | C-72/11 | `Sanctions/AfricaA.lean`, `Sanctions/AfricaB.lean`, `Sanctions/Americas.lean`, `Sanctions/AssetFreeze.lean`, `Sanctions/EuropeAsia.lean`, `Sanctions/IranYemenLibya.lean`, `Sanctions/Levant.lean`, `Sanctions/RussiaRegimes.lean`, `Sanctions/Terrorism.lean` |
+| C-115/11 | `Social/OldApplicableLegislation.lean`, `Social/OldApplicableLegislationTests.lean` |
 | C-150/11 | `Transport/RegistrationDocuments.lean`, `Transport/RegistrationDocumentsTests.lean` |
 | C-154/11 | `CivilJustice/Jurisdiction.lean`, `CivilJustice/Tests.lean` |
 | C-281/11 | `Environment/ContainedUse.lean`, `Environment/ContainedUseTests.lean` |
 | C-335/11 | `Social/EqualTreatment.lean`, `Social/EqualTreatmentTests.lean` |
 | C-435/11 | `Consumer/UnfairCommercialPractices.lean`, `Consumer/UnfairCommercialPracticesTests.lean` |
+| C-443/11 | `Social/OldUnemploymentBenefits.lean`, `Social/OldUnemploymentBenefitsTests.lean` |
 | C-575/11 | `Social/ProfessionalQualifications.lean`, `Social/ProfessionalQualificationsTests.lean` |
 | C-607/11 | `Copyright/InfoSoc.lean`, `Copyright/InfoSocTests.lean` |
 | C-657/11 | `Consumer/MisleadingAdvertising.lean`, `Consumer/MisleadingAdvertisingTests.lean` |
@@ -480,7 +499,7 @@ Cases cited in more than one file (524):
 | C-244/12 | `Environment/EIA.lean`, `Environment/EIATests.lean` |
 | C-270/12 | `Banking/ESMA.lean`, `Finance/Markets.lean` |
 | C-291/12 | `Migration/Passports.lean`, `Migration/PassportsTests.lean` |
-| C-347/12 | `Social/FamilyBenefits.lean`, `Social/FamilyBenefitsTests.lean` |
+| C-347/12 | `Social/FamilyBenefits.lean`, `Social/FamilyBenefitsTests.lean`, `Social/OldFamilyBenefits.lean` |
 | C-355/12 | `Copyright/InfoSoc.lean`, `Copyright/InfoSocTests.lean` |
 | C-378/12 | `Citizenship/Continuity.lean`, `Citizenship/PermanentResidence.lean` |
 | C-438/12 | `CivilJustice/LisPendens.lean`, `CivilJustice/Tests.lean` |
@@ -841,7 +860,7 @@ Cases cited in more than one file (524):
 | T-551/24 | `IP/TradeMarkOpposition.lean`, `IP/TradeMarkOppositionTests.lean` |
 | T-180/25 | `Climate/IncumbentAllocation.lean`, `Climate/IncumbentAllocationTests.lean`, `Climate/NeutralityPlans.lean` |
 
-<details><summary>Cases per file (644 files)</summary>
+<details><summary>Cases per file (657 files)</summary>
 
 | File | Cases |
 |---|---:|
@@ -862,6 +881,7 @@ Cases cited in more than one file (524):
 | `Health/MedicinePricing.lean` | 14 |
 | `Social/WorkingTime.lean` | 14 |
 | `Budget/FinancialInterests.lean` | 13 |
+| `Social/OldFamilyBenefits.lean` | 13 |
 | `Budget/FinancialInterestsTests.lean` | 12 |
 | `IP/Enforcement.lean` | 12 |
 | `Institutions/CivilServiceTribunal.lean` | 12 |
@@ -877,6 +897,7 @@ Cases cited in more than one file (524):
 | `Company/LatePayment.lean` | 8 |
 | `Economy/Capital.lean` | 8 |
 | `Social/Insolvency.lean` | 8 |
+| `Social/OldFamilyBenefitsTests.lean` | 8 |
 | `Social/SupplementaryPensions.lean` | 8 |
 | `Aviation/CarrierLiability.lean` | 7 |
 | `Environment/Natura2000.lean` | 7 |
@@ -884,6 +905,7 @@ Cases cited in more than one file (524):
 | `IP/TradeMarkTests.lean` | 7 |
 | `Procurement/InHouse.lean` | 7 |
 | `Social/ImplementingGeneralProvisions.lean` | 7 |
+| `Social/OldUnemploymentBenefits.lean` | 7 |
 | `Tax/Exemptions.lean` | 7 |
 | `Aviation/CarrierLiabilityTests.lean` | 6 |
 | `Citizenship/Continuity.lean` | 6 |
@@ -971,7 +993,11 @@ Cases cited in more than one file (524):
 | `Social/DisplayScreens.lean` | 4 |
 | `Social/FamilyBenefits.lean` | 4 |
 | `Social/OccupationalSafetyTests.lean` | 4 |
+| `Social/OldAccidentsAtWork.lean` | 4 |
+| `Social/OldApplicableLegislation.lean` | 4 |
 | `Social/OldPensionCoordination.lean` | 4 |
+| `Social/OldSicknessBenefits.lean` | 4 |
+| `Social/OldSicknessBenefitsTests.lean` | 4 |
 | `Social/WorkersFreeMovement.lean` | 4 |
 | `Tax/OldIndirect.lean` | 4 |
 | `Tax/TobaccoExciseTests.lean` | 4 |
@@ -1036,6 +1062,9 @@ Cases cited in more than one file (524):
 | `Social/EqualTreatmentSocialSecurityTests.lean` | 3 |
 | `Social/EuropeanWorksCouncils.lean` | 3 |
 | `Social/GenderGoodsServices.lean` | 3 |
+| `Social/OldApplicableLegislationTests.lean` | 3 |
+| `Social/OldCoordinationPrinciples.lean` | 3 |
+| `Social/OldPensionersSickness.lean` | 3 |
 | `Social/PensionProcedure.lean` | 3 |
 | `Social/RaceEquality.lean` | 3 |
 | `Social/RaceEqualityTests.lean` | 3 |
@@ -1174,6 +1203,9 @@ Cases cited in more than one file (524):
 | `Social/GenderEquality.lean` | 2 |
 | `Social/InformationConsultation.lean` | 2 |
 | `Social/InformationConsultationTests.lean` | 2 |
+| `Social/OldInvalidity.lean` | 2 |
+| `Social/OldInvalidityTests.lean` | 2 |
+| `Social/OldUnemploymentBenefitsTests.lean` | 2 |
 | `Social/PensionCoordination.lean` | 2 |
 | `Social/PostingEnforcement.lean` | 2 |
 | `Social/PostingOfWorkers.lean` | 2 |

@@ -144,4 +144,8 @@ private def report : ReviewReport :=
 #guard !({ report with proposalAppropriate := true }).firstReviewMet
 #guard ({ report with proposalAppropriate := true, accompaniedByProposal := true }).firstReviewMet
 
+-- Art. 8(1): verification data handled correctly, but processing beyond what is necessary.
+#guard !art8Complies true false { onlyUsedToVerifyResidence := true, disclosedToRightsHolderOrThirdParty := false, retained := false, stillNecessaryForVerification := false, verificationComplete := true, destroyedImmediatelyAndIrreversibly := true }
+#guard art8Complies true true { onlyUsedToVerifyResidence := true, disclosedToRightsHolderOrThirdParty := false, retained := false, stillNecessaryForVerification := false, verificationComplete := true, destroyedImmediatelyAndIrreversibly := true }
+
 end EuLaw.Consumer.OnlineContentPortability.Tests

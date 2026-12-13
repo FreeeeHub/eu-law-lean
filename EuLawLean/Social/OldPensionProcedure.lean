@@ -469,4 +469,475 @@ theorem convertYearly_le (s : DayScheme) (r : Rounding) (a b : Unit574) (m : Nat
     have := convertYear_le_max s r a b y m h
     omega
 
+/-! ## Claims for benefits under Art. 39 of 1408/71 (Art. 35) -/
+
+/-- Art. 35(1): the claims it governs: invalidity benefits under Arts. 37 to 39 of 1408/71, a
+    career under legislations of Annex IV, part A, only, including the case of Art. 40(2), that is
+    the regime of Art. 39 (`OldInvalidity.regime1408`). Arts. 41(1) and 42(2) of 1408/71
+    (aggravation, resumption after withdrawal) lead back to the same provisions. -/
+def underArt35 (c : OldInvalidity.Case1408) : Bool := OldInvalidity.regime1408 c == .art39
+
+/-- Art. 35(1): the claim is submitted to the institution of the Member State whose legislation
+    applied when the incapacity for work followed by invalidity (or its aggravation) occurred, or
+    to the institution of the place of residence, which forwards it to the first institution. The
+    rule is that of Art. 45(1) of 987/2009 (`PensionProcedure.typeAInstitution`). Case C-287/92
+    Toosey: the institution of residence forwards the claim; it is not required to pay. -/
+def institution35 (applicableAtIncapacity residence submittedTo : MemberState) :
+    Option MemberState :=
+  PensionProcedure.typeAInstitution applicableAtIncapacity residence submittedTo
+
+/-- Art. 35(1): the date of submission to the institution of residence is the date of submission to
+    the first institution; if sickness cash benefits were granted, the date on which they ceased
+    to be granted is, where appropriate, the date of the claim. Art. 45(2) of 987/2009 speaks of
+    the expiry date of the period for awarding them, the French texts "la date à laquelle a pris
+    fin le service" and "la date d'expiration de la période d'octroi"; both are an input date here
+    (`PensionProcedure.typeASubmissionDate`). -/
+def date35 (claimDate : Date) (cashBenefitsCeased : Option Date) : Date :=
+  PensionProcedure.typeASubmissionDate claimDate cashBenefitsCeased
+
+/-- Art. 35(1), Toosey: a claim submitted at the place of residence goes to the institution of the
+    State of the incapacity, not to the institution of residence. -/
+theorem residence_forwards (incapacity residence : MemberState) (h : incapacity ≠ residence) :
+    institution35 incapacity residence residence = some incapacity ∧
+      institution35 incapacity residence residence ≠ some residence := by
+  simp [institution35, PensionProcedure.typeAInstitution, h]
+
+/-- Art. 35(2): from the operative date of the benefits due after an aggravation in the case of
+    Art. 41(1)(b) of 1408/71, the benefits of the institution initially responsible are cancelled
+    or reduced to an amount not exceeding the supplement of Art. 41(1)(c)
+    (`OldInvalidity.supplement41`). Art. 35(3): not in the Dutch case of Art. 41(1)(d)
+    (`dutchRule`), where the last institution asks the Dutch institution for its amount instead;
+    the previous amount is then kept here (the Dutch rule is `OldInvalidity.total41d`). -/
+def initialAfterAggravation (dutchRule : Bool) (previous newTotal : Nat) : Nat :=
+  if dutchRule then previous else OldInvalidity.supplement41 false true previous newTotal
+
+/-- Art. 35(2) with Art. 41(1)(c) of 1408/71: the institution initially responsible pays no more
+    than before, and the person keeps at least the previous amount. -/
+theorem aggravation_amounts (previous newTotal : Nat) :
+    initialAfterAggravation false previous newTotal ≤ previous ∧
+      previous ≤ newTotal + initialAfterAggravation false previous newTotal := by
+  refine ⟨?_, ?_⟩ <;>
+    simp [initialAfterAggravation, OldInvalidity.supplement41, OldInvalidity.aggravationRule,
+      Invalidity.aggravationSupplement] <;> omega
+
+/-! ## Other claims: where, which institution, which date (Arts. 36 and 37) -/
+
+/-- The residence of a claimant for Art. 36. -/
+inductive Residence where
+  | inState (s : MemberState)
+  /-- Art. 36(3): a State which is not a Member State. -/
+  | outside
+  deriving DecidableEq, Repr
+
+/-- A claim for old-age or survivors' benefits, or invalidity benefits outside Art. 35. -/
+structure Claim574 where
+  residence : Residence
+  /-- The Member States to whose legislation the employed or self-employed person has been
+      subject, in chronological order. -/
+  subjectTo : List MemberState
+  /-- The Member State of the institution to which the claim is submitted. -/
+  submittedTo : MemberState
+  /-- Art. 36(3), second subparagraph: the Member State of which the claimant is a national. -/
+  nationality : Option MemberState := none
+  /-- The date on which the claim is submitted. -/
+  date : Date
+  deriving DecidableEq, Repr
+
+/-- The last Member State whose legislation applied. -/
+def Claim574.last (c : Claim574) : Option MemberState := c.subjectTo.getLast?
+
+/-- The person has been subject to the legislation of that Member State. -/
+def Claim574.wasSubject (c : Claim574) (s : MemberState) : Bool := c.subjectTo.contains s
+
+/-- Art. 36(1) to (3) and Art. 41(1): the investigating institution, the institution to which the
+    claim is sent or forwarded under Art. 36.
+    * Para. 1: the claim goes to the institution of the place of residence; if the person has not
+      been subject to its legislation, it forwards the claim to the institution of the last
+      Member State.
+    * Para. 2: a claimant residing in a Member State to whose legislation the person has not been
+      subject may submit the claim to the institution of the last Member State.
+    * Para. 3: a claimant residing outside the Member States submits it to the competent
+      institution of the last Member State; a claim submitted to the institution of the Member
+      State of nationality is forwarded to it.
+    `none`: a claim submitted otherwise, which Art. 36 does not route. Assumption: it stays a
+    valid claim (Art. 36(4), Case C-335/95 Picard) and keeps its date (Art. 86(1) of 1408/71). -/
+def investigating574 (c : Claim574) : Option MemberState :=
+  match c.residence with
+  | .inState r =>
+    if c.submittedTo == r then (if c.wasSubject r then some r else c.last)
+    else if !c.wasSubject r && c.last == some c.submittedTo then some c.submittedTo
+    else none
+  | .outside =>
+    if c.last == some c.submittedTo then some c.submittedTo
+    else if c.nationality == some c.submittedTo then c.last
+    else none
+
+/-- The same claim under Art. 45(4) of 987/2009, for a claimant residing in a Member State. -/
+def Claim574.to987 (c : Claim574) (r : MemberState) : PensionProcedure.Claim :=
+  { residence := r, subjectTo := c.subjectTo, submittedTo := c.submittedTo }
+
+/-- Art. 36(1) and (2) against Arts. 45(4) and 47(1) of 987/2009: whenever Art. 36 designates an
+    investigating institution for a claimant residing in a Member State, 987/2009 designates the
+    same contact institution. -/
+theorem investigating_agrees (c : Claim574) (r : MemberState) (hr : c.residence = .inState r)
+    (s : MemberState) (h : investigating574 c = some s) :
+    PensionProcedure.contactInstitution (c.to987 r) = some s := by
+  simp only [investigating574, hr] at h
+  simp only [PensionProcedure.contactInstitution, PensionProcedure.admissibleInstitution,
+    PensionProcedure.everSubjectTo, PensionProcedure.lastLegislation, Claim574.to987]
+  simp only [Claim574.wasSubject, Claim574.last] at h
+  by_cases h1 : c.submittedTo = r
+  · subst h1
+    by_cases h2 : c.subjectTo.contains c.submittedTo = true <;> simp_all
+  · by_cases h3 : c.subjectTo.contains r = false ∧ c.subjectTo.getLast? = some c.submittedTo
+    · have hm : c.submittedTo ∈ c.subjectTo := List.mem_of_getLast? h3.2
+      simp_all
+    · simp_all
+
+/-- Art. 36(1) against Art. 45(4) of 987/2009: a claimant residing in a Member State whose
+    legislation applied to the person submits the claim there; Art. 36 gives no choice of the
+    institution of the last Member State, which 987/2009 gives. -/
+theorem no_choice_of_last_state (r l : MemberState) (before : List MemberState) (d : Date)
+    (hne : l ≠ r) (hr : r ∈ before) :
+    investigating574 ⟨.inState r, before ++ [l], l, none, d⟩ = none ∧
+      PensionProcedure.contactInstitution ⟨r, before ++ [l], l⟩ = some l := by
+  constructor
+  · simp [investigating574, Claim574.wasSubject, hne, hr]
+  · simp [PensionProcedure.contactInstitution, PensionProcedure.admissibleInstitution,
+      PensionProcedure.everSubjectTo, PensionProcedure.lastLegislation]
+
+/-- Art. 36(1), third sentence, Art. 36(4) and Case 108/75 Balsamo: the claim is one claim for all
+    the institutions concerned, and its date is the date of submission, also after forwarding. A
+    claim submitted otherwise keeps its date under Art. 86(1) of 1408/71 (Picard: Art. 36(4)
+    applies whatever the route). Regulation 574/72 has no counterpart of Art. 45(6) of 987/2009
+    (later date where the claimant did not disclose periods). -/
+def claimDate574 (c : Claim574) (_institution : MemberState) : Date := c.date
+
+/-- Art. 36 against Art. 45(6) of 987/2009: a claimant who, though asked, did not disclose periods
+    in a Member State and completes the claim later keeps the date of the claim under 574/72; under
+    987/2009 the date for that institution is the date of completion, failing a more favourable
+    national provision. -/
+theorem no_late_disclosure_derogation (c : Claim574) (s : MemberState) (completed : Date) :
+    claimDate574 c s = c.date ∧
+      PensionProcedure.submissionDate c.date (some completed) false = completed :=
+  ⟨rfl, rfl⟩
+
+/-- Art. 36(4): the claim involves the concurrent award of benefits under the legislations of all
+    the Member States whose conditions the claimant satisfies, except those under which the
+    claimant asks for postponement of old-age benefits (Art. 44(2) of 1408/71). Picard: whatever
+    the institution to which the claim was sent. Case C-275/91 Iacobelli: the institution may
+    award an old-age pension instead of an invalidity pension waived for it (an input here). -/
+def concurrentAward (ls : List PensionCoordination.Legislation) : List MemberState :=
+  (ls.filter fun l => l.conditionsSatisfied && !l.deferred).map (·.state)
+
+/-- Art. 36(4): the concurrent award stays within the legislations processed under Art. 44(2)
+    of 1408/71 (`OldPensionCoordination.processedUnder`). -/
+theorem concurrent_within_processed (ls : List PensionCoordination.Legislation)
+    (s : MemberState) (h : s ∈ concurrentAward ls) :
+    s ∈ OldPensionCoordination.processedUnder ls := by
+  simp only [concurrentAward, OldPensionCoordination.processedUnder, List.mem_map,
+    List.mem_filter] at h ⊢
+  obtain ⟨l, ⟨hl, hc⟩, hs⟩ := h
+  refine ⟨l, ⟨hl, ?_⟩, hs⟩
+  simp only [Bool.and_eq_true, Bool.not_eq_true'] at hc
+  simp [PensionCoordination.determinesEntitlement, hc.2]
+
+/-- Art. 37(a): the Member State whose form and supporting documents the claim follows: the State
+    of residence in the case of Art. 36(1), the last Member State in the cases of Art. 36(2) and
+    (3). Art. 46(1) of 987/2009 takes the legislation of the institution to which the claim is
+    submitted (`PensionProcedure.formalitiesOf`). -/
+def formOf574 (c : Claim574) : Option MemberState :=
+  match c.residence with
+  | .inState r => if c.submittedTo == r then some r else c.last
+  | .outside => c.last
+
+/-- Art. 37(d): a postponement of old-age benefits has effect under a legislation only if the
+    claimant specifies it; the rule of Art. 46(2) of 987/2009 (`PensionProcedure.defermentRequested`
+    is reused). -/
+def postponed37 (specified : List MemberState) (s : MemberState) : Bool :=
+  PensionProcedure.defermentRequested specified s
+
+/-! ## Members of the family residing in another Member State (Art. 38) -/
+
+/-- A member of the family, children excepted, for Arts. 39(4) and 47(3) of 1408/71. -/
+structure FamilyMember38 where
+  /-- Resides in a Member State other than that of the institution responsible for the award. -/
+  residesElsewhere : Bool
+  /-- Art. 38(1): the certified statement of the institution of residence, or the recent civil
+      status documents that the institution may require instead, has been supplied. -/
+  evidenced : Bool
+  /-- Art. 38(2): the legislation requires that members of the family live under the same roof as
+      the pensioner. -/
+  sameRoofRequired : Bool := false
+  sameRoof : Bool := false
+  /-- Art. 38(2): documents prove the regular transmission of part of the claimant's earnings. -/
+  regularTransmission : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 38: the member is taken into account. A member residing elsewhere needs the statement or
+    documents of para. 1; where the legislation requires the same roof, a member residing elsewhere
+    who does not satisfy it is taken into account if the regular transmission of earnings proves
+    that he or she is mainly dependent on the claimant (para. 2). -/
+def counted38 (m : FamilyMember38) : Bool :=
+  (!m.residesElsewhere || m.evidenced) &&
+    (!m.sameRoofRequired || m.sameRoof || (m.residesElsewhere && m.regularTransmission))
+
+/-- Art. 38(2): living apart in another Member State is no bar under a same-roof rule. -/
+theorem same_roof_replaced (m : FamilyMember38) (he : m.residesElsewhere = true)
+    (hv : m.evidenced = true) (ht : m.regularTransmission = true) : counted38 m = true := by
+  simp [counted38, he, hv, ht]
+
+/-! ## Investigation of claims and degree of invalidity (Arts. 39 to 41, 43 and 44) -/
+
+/-- Art. 39(4): Arts. 41 to 50 of 574/72 do not apply to the investigation of claims under
+    Art. 35 (Art. 39 of 1408/71); Art. 47(3) of 987/2009 excludes Arts. 48 to 52 of 987/2009 for
+    claims under Art. 44 of 883/2004 (`PensionProcedure.investigationRulesApply`). In both, the
+    provisional payments and the summary of decisions do not apply. -/
+def investigationRules574 (underArt35 : Bool) : Bool := !underArt35
+
+/-- Art. 39(3): in the case of Art. 39(3) of 1408/71 (the conditions of the legislation of the
+    incapacity not satisfied), the investigating institution forwards the file to the institution
+    with which the person was last insured; otherwise it keeps it. -/
+def fileWith39 (investigating lastInsured : MemberState) (art39_3 : Bool) : MemberState :=
+  if art39_3 then lastInsured else investigating
+
+/-- Art. 40: each institution may have the claimant examined by a doctor of its choice, except
+    where Art. 40(4) of 1408/71 applies (a decision binding under Annex V,
+    `OldInvalidity.degreeBinding1408`); it takes into consideration the documents, medical reports
+    and administrative information of the other institutions. The rule of Art. 49(2) of 987/2009
+    (`PensionProcedure.ownExaminationAllowed`). Case C-279/97 Voeten and Beckers: for a first
+    assessment, the own examination needs no prior examination by the institution of residence. -/
+def ownDoctor40 (decisionBinding : Bool) : Bool := !decisionBinding
+
+/-- Art. 41(2): the institutions to which the investigating institution notifies the claim, so that
+    all investigate it at the same time: those of every other Member State concerned. -/
+def notifiedTo41 (c : Claim574) : List MemberState :=
+  match investigating574 c with
+  | some k => (dedup c.subjectTo).filter (· != k)
+  | none => []
+
+/-- Art. 41(2) against Art. 47(4) of 987/2009: where the routing agrees, the claim goes to the same
+    institutions. -/
+theorem notified_agrees (c : Claim574) (r : MemberState) (hr : c.residence = .inState r)
+    (s : MemberState) (h : investigating574 c = some s) :
+    notifiedTo41 c = PensionProcedure.claimSentTo (c.to987 r) := by
+  have h987 := investigating_agrees c r hr s h
+  unfold notifiedTo41 PensionProcedure.claimSentTo
+  rw [h, h987]
+  rfl
+
+/-- What an institution enters on the form of Art. 42(1). -/
+inductive FormEntry where
+  /-- The periods of insurance or residence completed under its legislation. -/
+  | periods
+  /-- The benefit due on those periods only. -/
+  | ownAmount
+  /-- The theoretical and actual amounts under Art. 46(2) of 1408/71. -/
+  | proRataAmounts
+  deriving DecidableEq, Repr
+
+/-- Art. 43(2), (3) and (5): what an institution other than the investigating institution enters on
+    the form when it first returns it. A postponed legislation: its periods only (para. 5). The
+    only other institution involved: periods, own amount and pro rata amounts, but without the
+    latter if the own amount can be given at once and the pro rata calculation takes appreciably
+    longer (para. 2). One of two or more other institutions: its periods, with its own amount if a
+    right exists on its periods alone and the amount can be given at once; the pro rata amounts
+    come in a second round, after the investigating institution has sent all the forms
+    (para. 3). -/
+def firstReturn43 (postponed onlyOther ownRightQuick proRataSlow : Bool) : List FormEntry :=
+  if postponed then [.periods]
+  else if onlyOther then
+    if ownRightQuick && proRataSlow then [.periods, .ownAmount]
+    else [.periods, .ownAmount, .proRataAmounts]
+  else if ownRightQuick then [.periods, .ownAmount] else [.periods]
+
+/-- Art. 43(5): a postponed legislation never enters amounts. -/
+theorem postponed_periods_only (o q p : Bool) : firstReturn43 true o q p = [.periods] := rfl
+
+/-- Art. 43(4): the investigating institution informs the others where Art. 40(2) of 1408/71, or
+    Art. 48(2) or (3) (periods of less than one year, `relieved`), applies. Art. 47(7) of 987/2009
+    is the same rule with Art. 46(2) and Art. 57(2) or (3) of 883/2004
+    (`PensionProcedure.shortPeriodsToReport`). -/
+def inform43_4 (art40_2 : Bool) (cs : List PensionClaim) : Bool :=
+  art40_2 || PensionProcedure.shortPeriodsToReport cs
+
+/-- Art. 44(1) to (3): the institutions to which the decision on the degree of invalidity goes in
+    turn: the investigating institution; if the conditions of its legislation other than the
+    degree of invalidity are not fulfilled, the institution of the last Member State; where
+    necessary, that of the first Member State. `subjectTo` is in chronological order. -/
+def referralOrder44 (investigating : MemberState) (subjectTo : List MemberState) :
+    List MemberState :=
+  investigating :: (subjectTo.getLast?.toList ++ subjectTo.head?.toList)
+
+/-- Art. 44: the only institution empowered to decide on the degree of invalidity where Art. 40(4)
+    of 1408/71 makes the decision binding: the first in the order of referral whose conditions of
+    entitlement are fulfilled (`eligible`, taking Art. 45 of 1408/71 into account). -/
+def decidingInstitution44 (eligible : MemberState → Bool) (investigating : MemberState)
+    (subjectTo : List MemberState) : Option MemberState :=
+  (referralOrder44 investigating subjectTo).find? eligible
+
+/-- Art. 44 against Art. 49(1) of 987/2009: the rule is that of 987/2009 with every legislation in
+    Annex VII: 574/72 starts with the investigating institution without any condition on its
+    legislation. -/
+theorem degree_without_annex (eligible : MemberState → Bool) (k : MemberState)
+    (l : List MemberState) :
+    decidingInstitution44 eligible k l =
+      PensionProcedure.decidingInstitution (fun _ => true) eligible k l := by
+  simp [decidingInstitution44, referralOrder44, PensionProcedure.decidingInstitution,
+    PensionProcedure.referralOrder, PensionProcedure.firstAuthorised]
+
+/-- Art. 44(1): an investigating institution whose conditions are fulfilled decides. -/
+theorem investigating_decides (eligible : MemberState → Bool) (k : MemberState)
+    (l : List MemberState) (h : eligible k = true) :
+    decidingInstitution44 eligible k l = some k := by
+  simp [decidingInstitution44, referralOrder44, h]
+
+/-! ## Provisional payments and advances (Arts. 45 and 49(1)) -/
+
+/-- The position of one institution concerned when the investigating institution establishes who
+    pays on a provisional basis. -/
+structure Position45 where
+  state : MemberState
+  /-- Art. 45(1) and (2): the benefit acquired under its legislation on its periods alone, if
+      any. -/
+  ownRight : Option Nat
+  deriving DecidableEq, Repr
+
+/-- What is paid before the decisions. -/
+inductive Provisional where
+  /-- Art. 45(1) to (3): benefits on a provisional basis. -/
+  | benefit (payer : MemberState) (amount : Nat)
+  /-- Art. 45(5): a recoverable advance from the investigating institution. -/
+  | advance (payer : MemberState) (amount : Nat)
+  | nothing
+  deriving DecidableEq, Repr
+
+/-- Art. 45(1), (2), (3) and (5): the single institution that pays before the decisions.
+    1. The investigating institution, if the claimant is entitled under its legislation without
+       foreign periods; it pays immediately.
+    2. Otherwise an institution under whose legislation a right is acquired on its own periods,
+       once informed; if several, the one that first informed the investigating institution
+       (`others` is in that order).
+    3. Otherwise, if a right is acquired under Art. 46(2) of 1408/71, a recoverable advance paid by
+       the investigating institution, as close as possible to the amount the claimant will
+       probably be awarded (`probableAward`, an input). -/
+def provisional45 (investigating : Position45) (others : List Position45)
+    (probableAward : Option Nat) : Provisional :=
+  match investigating.ownRight with
+  | some a => .benefit investigating.state a
+  | none =>
+    match others.find? (·.ownRight.isSome) with
+    | some p => .benefit p.state (p.ownRight.getD 0)
+    | none =>
+      match probableAward with
+      | some a => .advance investigating.state a
+      | none => .nothing
+
+/-- The institutions that pay before the decisions. -/
+def Provisional.payers : Provisional → List MemberState
+  | .benefit s _ => [s]
+  | .advance s _ => [s]
+  | .nothing => []
+
+/-- Art. 50(1) and (2) of 987/2009: every institution pays its independent benefit or an advance on
+    its pro rata benefit (`PensionProcedure.interimAmount`). -/
+def payers987 (ps : List (Position45 × Option Nat)) : List MemberState :=
+  (ps.filter fun p => decide (0 < PensionProcedure.interimAmount p.1.ownRight p.2)).map
+    (·.1.state)
+
+/-- Art. 45 against Art. 50 of 987/2009: under 574/72 at most one institution pays before the
+    decisions. -/
+theorem at_most_one_provisional_payer (i : Position45) (os : List Position45) (a : Option Nat) :
+    (provisional45 i os a).payers.length ≤ 1 := by
+  unfold provisional45
+  split
+  · simp [Provisional.payers]
+  · split
+    · simp [Provisional.payers]
+    · split <;> simp [Provisional.payers]
+
+/-- Art. 45(1): an investigating institution entitled on its own periods pays, whatever the
+    others. -/
+theorem investigating_pays_first (i : Position45) (a : Nat) (h : i.ownRight = some a)
+    (os : List Position45) (p : Option Nat) : provisional45 i os p = .benefit i.state a := by
+  simp [provisional45, h]
+
+/-- Art. 45(5): an advance is paid only by the investigating institution. -/
+theorem advance_by_investigating (i : Position45) (os : List Position45) (p : Option Nat)
+    (s : MemberState) (a : Nat) (h : provisional45 i os p = .advance s a) : s = i.state := by
+  unfold provisional45 at h
+  split at h
+  · simp at h
+  · split at h
+    · simp at h
+    · split at h
+      · simp at h
+        exact h.1.symm
+      · simp at h
+
+/-- Art. 45(4): the notice the paying institution gives the claimant. -/
+structure Notice45 where
+  /-- The measure is provisional. -/
+  provisional : Bool
+  /-- The measure is open to appeal. -/
+  appealOpen : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 45(4): the payment is always provisional and not open to appeal. Art. 50(1) and (3) of
+    987/2009: the payment of the independent benefit is provisional only if its amount might be
+    affected by the investigation, and the notice states any rights of appeal. Case 53/79 Damiani:
+    a national court may still grant interest under national law on benefits that should have been
+    paid under Art. 45(1). -/
+def notice45 : Notice45 := { provisional := true, appealOpen := false }
+
+/-- Art. 45(4) against Art. 50(1) of 987/2009: an independent benefit whose amount cannot be
+    affected is definitive under 987/2009, provisional under 574/72. -/
+theorem always_provisional (a : Nat) :
+    notice45.provisional = true ∧
+      PensionProcedure.independentPayment (some a) false = some (a, .definitive) :=
+  ⟨rfl, rfl⟩
+
+/-- Recovery out of arrears: the part of the arrears due from an institution that is set off
+    against the amount paid on a provisional basis or as an advance. Case 111/80 Fanara: no more
+    than what was actually paid; the rest of the arrears goes to the claimant (Art. 111 of 574/72,
+    cited, governs the recovery). -/
+def retainedFromArrears (paidBefore arrears : Nat) : Nat := min paidBefore arrears
+
+/-- Fanara: what the claimant receives of the arrears. -/
+def arrearsToClaimant (paidBefore arrears : Nat) : Nat := arrears - retainedFromArrears paidBefore arrears
+
+/-- Fanara: nothing beyond the amount paid before is kept, and the arrears are fully accounted
+    for. -/
+theorem fanara_bound (paid arrears : Nat) :
+    retainedFromArrears paid arrears ≤ paid ∧
+      retainedFromArrears paid arrears + arrearsToClaimant paid arrears = arrears := by
+  simp only [arrearsToClaimant, retainedFromArrears]
+  omega
+
+/-- Art. 49(1): the grounds of recalculation of 1408/71 to which Art. 45 applies mutatis
+    mutandis. -/
+inductive Recalculation49 where
+  /-- Art. 43(3) of 1408/71: benefits of the other institutions on conversion of type A
+      invalidity benefits into old-age benefits. -/
+  | art43_3
+  /-- Art. 43(4): recalculation of Art. 39 benefits. -/
+  | art43_4
+  /-- Art. 49(2): conditions of another legislation satisfied, or a postponed benefit claimed. -/
+  | art49_2
+  /-- Art. 49(3): conditions of a legislation no longer satisfied. -/
+  | art49_3
+  /-- Art. 51(2): altered method of determination or rules of calculation. -/
+  | art51_2
+  deriving DecidableEq, Repr
+
+/-- Art. 49(1): during a recalculation, provisional payment as under Art. 45. -/
+def provisionalDuringRecalculation (_g : Recalculation49) (investigating : Position45)
+    (others : List Position45) (probableAward : Option Nat) : Provisional :=
+  provisional45 investigating others probableAward
+
+/-- Art. 49(1): every ground keeps the single payer of Art. 45. -/
+theorem recalculation_single_payer (g : Recalculation49) (i : Position45) (os : List Position45)
+    (a : Option Nat) : (provisionalDuringRecalculation g i os a).payers.length ≤ 1 :=
+  at_most_one_provisional_payer i os a
+
 end EuLaw.Social.OldPensionProcedure

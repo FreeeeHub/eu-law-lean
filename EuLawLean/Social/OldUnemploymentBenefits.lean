@@ -743,7 +743,11 @@ theorem waived_nothing (s : Stay70) (actual : Nat) (h : s.method = .waived) :
 /-- Art. 71(1)(b)(ii), second and third sentences: a worker other than a frontier worker who has
     become entitled to benefits at the expense of the competent institution receives benefits
     under Art. 69 first; benefits of the State of residence are suspended for the months during
-    which he may claim under Art. 69 (assumption: the months of `exported69`). -/
+    which he may claim under Art. 69 (the literal text: the months of `exported69`). The Court
+    reads it more narrowly: the suspension applies only where the conditions of Art. 69 were
+    actually fulfilled and benefits were actually received in the last State (Case C-102/91
+    Knoch, point 6), which `OldUnemploymentFamilyProcedure.suspended84` models; this function is
+    an upper bound of that reading. -/
 def suspended71 (u : Unemployed71) (j : JobSearch69) : Nat :=
   if provision71 u == .bII && u.paidByCompetent then exported69 j else 0
 

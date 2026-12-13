@@ -67,8 +67,11 @@ The successor rules are in `EuLawLean/Social/SicknessBenefits.lean`, called on 1
 The two Regulations agree for the insured person himself: the same institution provides the
 benefits in kind, under the same legislation, on behalf of the same institution
 (`insured_worker_same`); the authorisation for treatment must be granted in the same cases
-(`mustGrant22_eq`); cash benefits, their calculation, substantial benefits in kind and the
-reimbursement between institutions follow the same rules (reused, not redefined). They differ:
+(`mustGrant22_eq`); cash benefits, their calculation and substantial benefits in kind follow the
+same rules (reused, not redefined). The refund between institutions has the same two methods,
+but the categories refunded by lump sums are not the same: Arts. 94 and 95 of Regulation 574/72
+apply to every creditor State, Art. 63 of Regulation 987/2009 only to the States of its Annex 3
+(`OldReimbursements`). They differ:
 * Art. 18 does not aggregate for the duration of the right, Art. 6 of 883/2004 does
   (`duration_aggregated_only_in_883`); 883/2004 has no four-month rule for seasonal workers
   (`seasonal_kept_only_in_1408`).
@@ -972,7 +975,9 @@ theorem remaining35_le (m h e : Nat) : remaining35 m h e true ≤ remaining35 m 
 /-- Art. 36(1) to (3): benefits in kind provided by the institution of one Member State on behalf
     of that of another are fully refunded, on proof of actual expenditure or by lump sums
     (para. 2, the procedure of Regulation 574/72), unless the Member States agree another method
-    or a waiver (para. 3). The methods and amounts are those of Art. 35 of 883/2004, reused. -/
+    or a waiver (para. 3). The two methods are those of Art. 35 of 883/2004, reused; which one
+    applies to a category of persons is an input here, decided by Arts. 93 to 95 of Regulation
+    574/72 (`OldReimbursements`) and not by Annex 3 of Regulation 987/2009. -/
 def claim36 (p : Provision) (m : Method) (cost : Nat) :
     Option (MemberState × MemberState × Nat) :=
   if p.provider != p.onBehalf then

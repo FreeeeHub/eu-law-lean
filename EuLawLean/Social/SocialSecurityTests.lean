@@ -212,6 +212,74 @@ def selfPosting : Posting :=
 #guard !postingQualifies .reformed selfPosting
 #guard postingQualifies .reformed { selfPosting with priorMonths := 3 }
 
+/-! ## Art. 14(5) to (12) of 987/2009 -/
+
+-- Paras. 5 and 7: work for one employer alternately in France and Germany is a multi-State
+-- activity if it is permanent (Art. 13), a posting if temporary (Art. 12).
+#guard normallyMultiState [.FR, .DE]
+#guard !normallyMultiState [.FR, .FR]
+#guard art14_7Rule true == .multiState
+#guard art14_7Rule false == .posting
+
+-- Para. 5b: the French resident of `frenchResident20` also does a marginal job in Belgium for a
+-- Belgian employer. Counted, it would make the employers' seats span Belgium and Germany and
+-- give the State of residence; disregarded, the German seat applies.
+def marginalBelgium : Employment :=
+  { state := .BE, employerSeat := .BE, timeShare := 3, payShare := 3 }
+#guard art13_1 .FR (marginalBelgium :: frenchResident20.employments) == .FR
+#guard art13_1Marginal (·.state == .BE) .FR (marginalBelgium :: frenchResident20.employments)
+  == .DE
+
+-- Para. 5a: a company registered in Luxembourg (letterbox) whose board decides and whose central
+-- administration works in Belgium has its seat in Belgium. Decisions in the Netherlands and
+-- administration in Germany: no answer in the text until 2028, then the overall assessment.
+#guard art14SeatOf .current [⟨.LU, false, false⟩, ⟨.BE, true, true⟩] none == some .BE
+#guard art14SeatOf .current [⟨.NL, true, false⟩, ⟨.DE, false, true⟩] (some .NL) == none
+#guard art14SeatOf .reformed [⟨.NL, true, false⟩, ⟨.DE, false, true⟩] (some .NL) == some .NL
+-- Old para. 5a, second subparagraph: a cabin crew member based in Dublin flying to several
+-- States is subject to Irish legislation until 1 November 2028; the rule is gone afterwards.
+#guard flightCrewHomeBase .current true .IE == some .IE
+#guard flightCrewHomeBase .reformed true .IE == none
+
+-- Para. 10: a determination made on 15 March 2029 looks at April 2029 to March 2030. Applying
+-- from 1 January 2029, it is reassessed from 1 January 2031; one applying from 2027 has no
+-- maximum duration.
+#guard projectionWindowStart ⟨2029, 3, 15⟩ == ⟨2029, 4, 1⟩
+#guard projectionWindowEnd ⟨2029, 3, 15⟩ == ⟨2030, 3, 31⟩
+#guard !determinationReassessmentDue ⟨2029, 1, 1⟩ ⟨2030, 12, 31⟩
+#guard determinationReassessmentDue ⟨2029, 1, 1⟩ ⟨2031, 1, 1⟩
+#guard !determinationReassessmentDue ⟨2027, 1, 1⟩ ⟨2035, 1, 1⟩
+
+-- Para. 11: a Portuguese resident works 60 % in Spain and 40 % in France for a company
+-- established in the United States (its Spanish branch recorded as seat): Portuguese
+-- legislation, where Art. 13(1)(b) alone would have given Spain.
+def usEmployer : List Employment :=
+  [{ state := .ES, employerSeat := .ES, timeShare := 60, payShare := 60 },
+   { state := .FR, employerSeat := .ES, timeShare := 40, payShare := 40 }]
+#guard art14_11 .PT usEmployer true == some .PT
+#guard art13_1NonEU .PT usEmployer true == .PT
+#guard art13_1NonEU .PT usEmployer false == .ES
+
+-- Para. 12: a person living in the United Kingdom works 60 % in Germany and 40 % in the
+-- Netherlands for two local employers. From 2 November 2028 the residence is deemed to be in
+-- Germany, whose legislation then applies (Art. 13(1)(a)); in 2026 the paragraph does not apply.
+-- (`residence` is a placeholder, ignored by `art14_12`.)
+def ukResident : Situation :=
+  { date := in2029, residence := .IE,
+    employments := [{ state := .DE, employerSeat := .DE, timeShare := 60, payShare := 60 },
+                    { state := .NL, employerSeat := .NL, timeShare := 40, payShare := 40 }] }
+#guard majorTimeState [(.DE, 60), (.NL, 40)] == some .DE
+#guard art14_12 ukResident [(.DE, 60), (.NL, 40)] == some .DE
+#guard art14_12 { ukResident with date := today } [(.DE, 60), (.NL, 40)] == none
+-- An equal split gives no major part.
+#guard art14_12 ukResident [(.DE, 50), (.NL, 50)] == none
+-- A self-employed translator living in Serbia works 30 % of the time in Italy and 70 % in
+-- Austria: Austrian legislation. (`residence` is a placeholder, ignored by `art14_12`.)
+def serbianResident : Situation :=
+  { date := in2029, residence := .IE,
+    selfEmployments := [{ state := .IT, share := 30 }, { state := .AT, share := 70 }] }
+#guard art14_12 serbianResident [(.IT, 30), (.AT, 70)] == some .AT
+
 /-! ## Art. 13(4a), new: work while receiving another State's unemployment benefits -/
 
 def workingUnemployed : Situation :=

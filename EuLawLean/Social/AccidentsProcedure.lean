@@ -1,4 +1,5 @@
 import EuLawLean.Social.SocialSecurity
+import EuLawLean.Social.SicknessProcedure
 import EuLawLean.Time.Reg1182_71
 
 /-!
@@ -20,7 +21,8 @@ Three provisions to which these articles refer were amended by Regulation (EU) 2
 later date of application (Art. 97, second paragraph):
 * Art. 33(1) applies Arts. 24 to 27 mutatis mutandis; the new Art. 26(4) applies from
   1 November 2026 (point (1)(e)), the new Art. 25(1) and (3) from 2 November 2028
-  (point (2)(g)). Those procedures belong to the sickness chapter and are not modelled here.
+  (point (2)(g)). Those procedures are modelled in `EuLawLean/Social/SicknessProcedure.lean`,
+  which this module imports; the version is selected by the date of the situation.
 * Art. 37(2) settles the advance payments "in accordance with the procedure provided for in
   Articles 72 and 73". The new Art. 72(1) and Art. 73 apply from 2 November 2028 (points (2)(q)
   and (r)). Until then Art. 73(1) in the version of `02009R0987-20180101` (unchanged since 2010)
@@ -35,8 +37,9 @@ from `EuLawLean/Time/Reg1182_71.lean`.
 ## What is modelled
 
 1. Art. 33: the procedure of Arts. 24 to 27 that applies to each rule of the basic Regulation
-   extended to accidents at work by its Art. 36(1) and (3); the information on special benefits
-   in kind (para. 2).
+   extended to accidents at work by its Art. 36(1) and (3), linked to the functions of
+   `SicknessProcedure` that model those procedures, with the stay (Art. 25(3)) and the examiner
+   (Art. 26(4)) by date; the information on special benefits in kind (para. 2).
 2. Art. 34: the legislation governing the declaration of an accident or disease that occurs in
    another Member State and its addressee, the notices between institutions, the inquiry after an
    accident while travelling to or from work, the report and who pays and bears its fees.
@@ -93,7 +96,7 @@ Assumptions (also stated at each definition):
 * Art. 41(2), with Art. 32(3): which Member States grant benefits in kind without conditions of
   insurance or activity is national law, an input.
 
-Not modelled: the procedures of Arts. 24 to 27 themselves (Art. 33(1)); the conditions of
+Not modelled: the conditions of
 entitlement and the amounts under national legislation; the rules of the basic Regulation that
 these articles apply (Arts. 36 to 43, in particular the Member State designated by Art. 38 and
 the supplement of Art. 39(b)), which are inputs; cash benefits while the occupational nature is
@@ -152,6 +155,64 @@ theorem procedureFor_injective (a b : BasicRule) (p : Procedure)
     (ha : procedureFor a = some p) (hb : procedureFor b = some p) : a = b := by
   cases a <;> cases b <;> simp only [procedureFor, Option.some.injEq, reduceCtorEq] at ha hb <;>
     subst ha <;> first | rfl | cases hb
+
+/-! ### The procedures applied (Art. 33(1)) -/
+
+/-! The procedures of Arts. 24 to 27 are modelled in `EuLawLean/Social/SicknessProcedure.lean`;
+Art. 33(1) applies them to benefits for accidents at work and occupational diseases. The
+functions there apply unchanged: `SicknessProcedure.documentValid` (Art. 24(2)),
+`SicknessProcedure.lawfulRoute` and `SicknessProcedure.stayReimbursement` (Art. 25(4) to (8)),
+`SicknessProcedure.mayRefuse` and `SicknessProcedure.authorised` (Art. 26(2)),
+`SicknessProcedure.certificateIssuer`, `SicknessProcedure.cashPayer`,
+`SicknessProcedure.examinations` and `SicknessProcedure.recognisedIncapacityDays` (Art. 27). The
+definitions below are those where "mutatis mutandis" or a date of application matters. The
+versions follow the date of the situation (`versionOn`): Art. 87b(5) of the basic Regulation,
+which keeps the earlier text for long-term care benefits applied for before 2 November 2028
+(`SicknessBenefits.chapterVersion`), concerns Title III, Chapter 1, not accidents at work. -/
+
+/-- Art. 33(1) with Art. 25(3): during a stay, benefits in kind for an accident at work or an
+    occupational disease are covered by Art. 19(1) of the basic Regulation (applied by its
+    Art. 36(1)) when they become necessary on medical grounds, to prevent a forced return to the
+    competent Member State before the end of the planned stay. Assumption: the need for long-term
+    care, added to Art. 25(3) from 2 November 2028, has no counterpart for accidents at work
+    (Art. 36 of the basic Regulation concerns benefits in kind, not long-term care). -/
+def accidentStayCovered (d : Date) (avoidsForcedReturn : Bool) : Bool :=
+  SicknessProcedure.coveredDuringStay (versionOn d) .medical avoidsForcedReturn
+
+/-- Art. 33(1) with Art. 25(3): the amendment applicable from 2 November 2028 changes nothing for
+    accidents at work: the same benefits are covered on every date. -/
+theorem accidentStay_same_every_date (d d' : Date) (b : Bool) :
+    accidentStayCovered d b = accidentStayCovered d' b := by
+  cases b <;> simp [accidentStayCovered, SicknessProcedure.coveredDuringStay]
+
+/-- Art. 33(1) with Art. 25(1): the document of the competent institution is presented to the
+    health care provider in the Member State of stay, under either version. -/
+theorem accident_document_to_health_care (d : Date) :
+    SicknessProcedure.presentsDocumentTo (versionOn d) .healthCare = true := rfl
+
+/-- Art. 33(1) with Art. 26(4), in the version applicable from 1 November 2026 (Art. 97, second
+    paragraph, point (1)(e)): who may examine a person requesting authorisation for scheduled
+    treatment of the consequences of an accident at work. -/
+def accidentExaminerAllowed (d : Date) (nationalLawAllowsQualified : Bool)
+    (e : SicknessProcedure.Examiner) : Bool :=
+  SicknessProcedure.examinerAllowed d nationalLawAllowsQualified e
+
+/-- Art. 33(1) with Art. 26(4): before 1 November 2026 only a doctor could examine an accident
+    victim requesting authorisation; from that date also a qualified person where national law or
+    practice allows it. -/
+theorem accident_qualified_examiner (b : Bool) :
+    accidentExaminerAllowed ⟨2026, 10, 31⟩ b .qualifiedPerson = false ∧
+      accidentExaminerAllowed ⟨2026, 11, 1⟩ b .qualifiedPerson = b := by
+  cases b <;> decide
+
+/-- Art. 33(1) with Art. 27(8) and Case C-45/90 Paletta I: the incapacity for work caused by an
+    accident at work, certified in the Member State of residence or stay, binds the competent
+    institution for accidents at work unless it has the person examined by a doctor of its choice
+    or abuse is found. -/
+theorem accident_certificate_binds (e : SicknessProcedure.IncapacityEvidence)
+    (ho : e.ownExaminationDays = none) (ha : e.abuseFound = false) :
+    SicknessProcedure.recognisedIncapacityDays e = e.certifiedDays :=
+  SicknessProcedure.bound_by_certificate e ho ha
 
 /-! ## Notices between institutions (Arts. 33(2), 34 and 35) -/
 

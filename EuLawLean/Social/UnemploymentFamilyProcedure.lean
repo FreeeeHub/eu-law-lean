@@ -61,7 +61,8 @@ This module reuses `MemberState`, `Version`, `versionOn`, `reformDate`, `dedup` 
    mutandis (para. 7).
 4. Art. 56, both versions: the duties of the person, the employment services and the
    institutions, and the priority of the obligations in the Member State providing the benefits.
-   Art. 56a: when and to whom it applies.
+   Art. 56a: when and to whom it applies, the Member States that cooperate (para. 1), access to
+   EURES and to cross-border support services (para. 2).
 5. Art. 57: Arts. 54 and 55 apply to special unemployment schemes for civil servants, Art. 56
    does not, and the competent institution pays as if the person resided in its territory.
 6. Former Art. 70: the time limit of the reimbursement request, its consequence, the payment time
@@ -131,10 +132,11 @@ only), the list of benefits of Art. 68b and Annex XIII, and the acquisition of a
 Art. 69(1). National law (amounts, conditions of entitlement, ceilings) is an input.
 
 Not modelled: the format and content of the documents set by the Administrative Commission
-(Art. 54a(3)), the agreements on procedures and time limits of Arts. 55(6) and 56a(1) (inputs),
-the duty to inform of Art. 55(3), the checks of Art. 55(5) beyond the information of the competent
-institution, the access to EURES of Art. 56a(2) (Regulation (EU) 2016/589), the list of orphans'
-benefits drawn up by the Administrative Commission (Art. 61), the recovery procedure of Art. 73
+(Art. 54a(3)), the content of the agreements on procedures and time limits of Arts. 55(6) and
+56a(1) (inputs), the duty to inform of Art. 55(3), the checks of Art. 55(5) beyond the
+information of the competent institution, the services offered by EURES under Regulation (EU)
+2016/589, the list of orphans' benefits drawn up by the Administrative Commission (Art. 61), the
+recovery procedure of Art. 73
 beyond its time limit, and Arts. 66(1) and 67(6) and (7) to which the former Art. 70 refers.
 -/
 
@@ -616,6 +618,61 @@ theorem art56_3_deleted (a : Bool) :
 theorem art56_informs_always :
     Art56Duty.competentInformsPerson ∈ art56Duties .reformed false := by
   simp [art56Duties]
+
+/-- Art. 56a: an unemployed person and the two Member States concerned. -/
+structure Art56aCase where
+  residence : MemberState
+  competent : MemberState
+  /-- Art. 56a(2): the person is an unemployed person referred to in Art. 65 of the basic
+      Regulation. -/
+  underArt65 : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 56a(1): the Member States whose competent authorities or competent institutions must
+    cooperate on the follow-up to the situation of an unemployed person who resides in a Member
+    State other than the competent Member State, and on other measures to facilitate the job
+    search. They "may agree" specific procedures and time limits (an option; the content of such
+    agreements is an input, like those of Art. 55(6)). Cooperation needs two Member States to
+    which Art. 56a applies on the date (`art56aBinds`); otherwise the list is empty. -/
+def art56aCooperatingStates (d : Date) (prolonged : Bool) (c : Art56aCase) : List MemberState :=
+  if c.residence == c.competent then []
+  else
+    match [c.competent, c.residence].filter (fun s => art56aBinds d s prolonged) with
+    | [a, b] => [a, b]
+    | _ => []
+
+/-- Art. 56a(2): the Member States concerned, in each of whose territories an unemployed person
+    referred to in Art. 65 of the basic Regulation must have access to the European network of
+    employment services (EURES, Regulation (EU) 2016/589). Assumption: the Member States
+    concerned are the competent Member State and the Member State of residence, to which Art. 56a
+    applies on the date. -/
+def euresAccessStates (d : Date) (prolonged : Bool) (c : Art56aCase) : List MemberState :=
+  if c.underArt65 then dedup ([c.competent, c.residence].filter fun s => art56aBinds d s prolonged)
+  else []
+
+/-- Art. 56a(2): access to the support services in cross-border regions in a Member State is due
+    there, "where available" (`available`, an input). -/
+def crossBorderSupportDue (d : Date) (prolonged : Bool) (c : Art56aCase)
+    (available : MemberState → Bool) (s : MemberState) : Bool :=
+  s ∈ euresAccessStates d prolonged c && available s
+
+/-- Art. 56a(2) concerns only the unemployed persons referred to in Art. 65 of the basic
+    Regulation. -/
+theorem eures_only_art65 (d : Date) (p : Bool) (c : Art56aCase) (h : c.underArt65 = false) :
+    euresAccessStates d p c = [] := by
+  simp [euresAccessStates, h]
+
+/-- Art. 97, third paragraph: during its timeframe, Luxembourg is never asked to cooperate under
+    Art. 56a(1), so no cooperation under that Article involves Luxembourg. -/
+theorem no_cooperation_with_luxembourg (d : Date) (p : Bool) (r : MemberState)
+    (hd : d ≤ luxembourgEnd p) :
+    art56aCooperatingStates d p ⟨r, .LU, true⟩ = [] := by
+  unfold art56aCooperatingStates
+  have h := art56a_not_luxembourg d p hd
+  split
+  · rfl
+  · simp only [List.filter_cons, h, List.filter_nil]
+    cases art56aBinds d r p <;> rfl
 
 /-! ## Special schemes for civil servants (Art. 57) -/
 

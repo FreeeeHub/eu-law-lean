@@ -412,6 +412,10 @@ import EuLawLean.Social.ImplementingGeneralProvisions
 import EuLawLean.Social.ImplementingGeneralProvisionsTests
 import EuLawLean.Social.ApplicableLegislationProcedure
 import EuLawLean.Social.ApplicableLegislationProcedureTests
+import EuLawLean.Social.OldImplementingProvisions
+import EuLawLean.Social.OldImplementingProvisionsTests
+import EuLawLean.Social.OldImplementingFinalProvisions
+import EuLawLean.Social.OldImplementingFinalProvisionsTests
 import EuLawLean.Social.WorkersFreeMovement
 import EuLawLean.Social.WorkersFreeMovementTests
 import EuLawLean.Social.CoordinationPrinciples
@@ -602,6 +606,8 @@ import EuLawLean.Social.TemporaryAgencyWork
 import EuLawLean.Social.TemporaryAgencyWorkTests
 import EuLawLean.Social.AccidentsProcedure
 import EuLawLean.Social.AccidentsProcedureTests
+import EuLawLean.Social.OldAccidentsProcedure
+import EuLawLean.Social.OldAccidentsProcedureTests
 import EuLawLean.Social.TemporaryWorkersOSH
 import EuLawLean.Social.TemporaryWorkersOSHTests
 import EuLawLean.Social.ThirdCountryNationalsSS

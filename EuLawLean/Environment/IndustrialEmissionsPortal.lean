@@ -759,11 +759,125 @@ def AnnualResourceUseReport.safeguardsMet (report : AnnualResourceUseReport)
           report.energy.any fun (field, entry) => field == source && entry.safeguardsMet nonnegative)
   rawMaterialMet && energyAndWaterMet
 
+/-- Art. 6(1)(e) and Decision (EU) 2026/2267, Annex IV: production-volume
+    metrics. Quantities use the measurement basis in Annex IV, including
+    metric-specific exclusions and any exceptions to its general rules. -/
+inductive ProductionVolumeUnit where
+  | usefulEnergyGJ | productTonnesOilEquivalent | productTonnes
+  | readyToUseSurfaceTreatmentTonnes | batteryCellTonnes | extractedMaterialTonnes
+  | incomingWasteTonnes | hydrogenTonnes | treatedWastewaterM3
+  | recoveredPhosphorusTonnes | livestockUnits
+  deriving DecidableEq, Repr
+
+/-- Art. 6(1)(e) and Decision (EU) 2026/2267, Annex IV, point 3: match each
+    leaf activity code to its required production metrics. Use the Annex III
+    spelling for A-3.5(a) and A-3.5(b). An unrecognised code has no assessment.
+    For F-1, elemental phosphorus is additionally reported if recovered
+    and attributable to the installation. -/
+def productionVolumeUnits (activity : String) (attributablePhosphorusRecovery : Bool) :
+    Option (List ProductionVolumeUnit) :=
+  match activity with
+  | "A-1.1" | "C-1" => some [.usefulEnergyGJ]
+  | "A-1.2" | "A-1.3" | "A-1.4(a)" | "A-1.4(b)" => some [.productTonnesOilEquivalent]
+  | "A-2.1" | "A-2.2" | "A-2.3(a)" | "A-2.3(aa)" | "A-2.3(b)" | "A-2.3(ba)"
+  | "A-2.3(c)" | "A-2.4" | "A-2.5(a)" | "A-2.5(b)" | "A-3.1(a)" | "A-3.1(b)"
+  | "A-3.1(c)" | "A-3.2" | "A-3.3" | "A-3.4" | "A-3.5(a)" | "A-3.5(b)"
+  | "A-4.1(a)" | "A-4.1(b)" | "A-4.1(c)" | "A-4.1(d)" | "A-4.1(e)" | "A-4.1(f)"
+  | "A-4.1(g)" | "A-4.1(h)" | "A-4.1(i)" | "A-4.1(j)" | "A-4.1(k)" | "A-4.2(a)"
+  | "A-4.2(b)" | "A-4.2(c)" | "A-4.2(d)" | "A-4.2(e)" | "A-4.3" | "A-4.4"
+  | "A-4.5" | "A-4.6" | "A-6.1(a)" | "A-6.1(b)" | "A-6.1(c)" | "A-6.2"
+  | "A-6.3" | "A-6.4(a)" | "A-6.4(b)(i)" | "A-6.4(b)(ii)" | "A-6.4(b)(iii)" | "A-6.4(c)"
+  | "A-6.7" | "A-6.8" | "A-6.9" | "A-6.10" | "G-1" | "H-1 a" => some [.productTonnes]
+  | "A-2.6" | "H-1 b" => some [.readyToUseSurfaceTreatmentTonnes]
+  | "A-2.7" => some [.batteryCellTonnes]
+  | "A-3.6" | "D-1" | "E-1" => some [.extractedMaterialTonnes]
+  | "A-5.1(a)" | "A-5.1(b)" | "A-5.1(c)" | "A-5.1(d)" | "A-5.1(e)" | "A-5.1(f)"
+  | "A-5.1(g)" | "A-5.1(h)" | "A-5.1(i)" | "A-5.1(j)" | "A-5.1(k)" | "A-5.2(a)"
+  | "A-5.2(b)" | "A-5.3(a)(i)" | "A-5.3(a)(ii)" | "A-5.3(a)(iii)" | "A-5.3(a)(iv)" | "A-5.3(a)(v)"
+  | "A-5.3(b)(i)" | "A-5.3(b)(ii)" | "A-5.3(b)(iii)" | "A-5.3(b)(iv)" | "A-5.4" | "A-5.5"
+  | "A-5.6" | "A-6.5" => some [.incomingWasteTonnes]
+  | "A-6.6" | "I-1" => some [.hydrogenTonnes]
+  | "A-6.11" => some [.treatedWastewaterM3]
+  | "B-1" | "B-2" | "B-3" => some [.livestockUnits]
+  | "F-1" => some (if attributablePhosphorusRecovery then
+      [.treatedWastewaterM3, .recoveredPhosphorusTonnes] else [.treatedWastewaterM3])
+  | _ => none
+
+/-- Art. 6(1)(e) and Decision (EU) 2026/2267, Annex IV, point 2(a) and (d):
+    one part of the year's output for the general product-tonnes metric.
+    The supplied net product mass includes inherent moisture, and excludes
+    packaging and containment. Use disjoint records to avoid double counting. -/
+structure AnnualProductOutput where
+  netTonnes : { amount : Rat // 0 ≤ amount }
+  viable : Bool
+  soldStoredOrUsedForFurtherProcessing : Bool
+
+/-- Decision (EU) 2026/2267, Annex IV, point 2: the ordinary total counts
+    only viable output sold, stored on site or used there for further processing. -/
+def totalViableProductTonnes (outputs : List AnnualProductOutput) : Rat :=
+  outputs.foldl (fun total output =>
+    if output.viable && output.soldStoredOrUsedForFurtherProcessing then
+      total + output.netTonnes.val
+    else total) 0
+
+/-- Decision (EU) 2026/2267, Annex IV, point 1(4): oil-equivalent tonnes
+    for the specified activities use 42 GJ per tonne of crude oil. -/
+def productTonnesOilEquivalent (energyGJ : Rat) : Rat :=
+  energyGJ / 42
+
+/-- Decision (EU) 2026/2267, Annex IV, point 1(5): count useful energy
+    delivered to the grid or final user. For a medium combustion plant
+    use unmarketed on-site consumption instead if the operator demonstrates
+    that useful energy is not delivered to those destinations. -/
+def usefulEnergyOutputGJ (deliveredGJ unmarketedOnSiteGJ : Rat)
+    (mediumCombustionPlant demonstratedNoDelivery : Bool) : Rat :=
+  if mediumCombustionPlant && demonstratedNoDelivery then unmarketedOnSiteGJ else deliveredGJ
+
+/-- Decision (EU) 2026/2267, Annex II, field 2.5: the operating-hours field
+    applies if at least one activity is outside the enumerated exclusions.
+    Take activities already subject to reporting for the year. -/
+def operatingHoursRequired (activities : List String) : Bool :=
+  activities.any fun code => !(["A-6.11", "B-1", "B-2", "B-3", "F-1", "G-1"].contains code)
+
+/-- Decision (EU) 2026/2267, Annex II, field 2.5: count the time during
+    which at least one technical unit operates. Supply disjoint intervals
+    with the units' states constant within each interval. -/
+def totalOperatingHours (intervals : List ({ hours : Rat // 0 ≤ hours } × List Bool)) : Rat :=
+  intervals.foldl (fun total (duration, operatingUnits) =>
+    if operatingUnits.any id then total + duration.val else total) 0
+
+/-- Decision (EU) 2026/2267, Annexes II and IV: one reported production
+    metric for an activity. The quantity is in the tagged unit. -/
+structure ProductionVolumeDatum where
+  activity : String
+  unit : ProductionVolumeUnit
+  quantity : ResourceQuantity
+
+/-- Art. 6(1)(e), Decision (EU) 2026/2267, Annexes II and IV: verify that
+    each applicable activity and metric is quantified or already available
+    to the competent authority. For newly supplied volumes, use the relevant
+    production statistics methodology when possible. Return an unresolved
+    assessment if one of the activity codes has no specified metric. -/
+def productionContextSafeguardsMet (activities : List String)
+    (attributablePhosphorusRecovery : Bool) (volumes : List ProductionVolumeDatum)
+    (hours : ResourceQuantity) (prodcomPossible prodcomUsed : Bool) : Option Bool := do
+  let required ← activities.mapM fun code =>
+    (productionVolumeUnits code attributablePhosphorusRecovery).map fun units => (code, units)
+  let nonnegative := fun value : Rat => decide (0 ≤ value)
+  return (required.all fun (code, units) =>
+    units.all fun unit =>
+      volumes.any fun volume =>
+        volume.activity == code && volume.unit == unit &&
+          volume.quantity.safeguardsMet nonnegative &&
+          (volume.quantity.alreadyAvailableToAuthority || !prodcomPossible || prodcomUsed)) &&
+    (!operatingHoursRequired activities || hours.safeguardsMet nonnegative)
+
 /-- Art. 6(1)(d)-(g): annual data accompanying releases and transfers.
     Use one entry per applicable resource field for the presence check.
     Use `AnnualResourceUseReport.safeguardsMet` for the detailed resource
     checks under Decision (EU) 2026/2267, Annexes V to VII. Context items
-    are additional to production volume and operating hours. -/
+    are additional to production volume and operating hours. Use
+    `productionContextSafeguardsMet` to check the metrics and exceptions. -/
 structure AnnualOperatorContext where
   applicableResourceData : List AnnualReportDatum
   productionVolume : AnnualReportDatum
@@ -777,9 +891,13 @@ structure AnnualOperatorContext where
   otherApplicableUnionLawStatuses : List AnnualReportDatum
   facilityIdentification : AnnualReportDatum
 
-/-- Art. 6(1)(d)-(g): check all required context data for the reporting year. -/
-def AnnualOperatorContext.safeguardsMet (record : AnnualOperatorContext) : Bool :=
-  (record.applicableResourceData ++ [record.productionVolume, record.operatingHours] ++
+/-- Art. 6(1)(d)-(g): check all required context data for the reporting year.
+    Determine whether operating hours apply using the reportable activities
+    and `operatingHoursRequired`. -/
+def AnnualOperatorContext.safeguardsMet (record : AnnualOperatorContext)
+    (hoursRequired : Bool := true) : Bool :=
+  (!hoursRequired || record.operatingHours.safeguardsMet) &&
+  (record.applicableResourceData ++ [record.productionVolume] ++
     record.additionalApplicableContext ++
     [record.etsDirectiveStatus, record.urbanWasteWaterDirectiveStatus,
       record.industrialEmissionsDirectiveStatus, record.sevesoDirectiveStatus,

@@ -205,6 +205,65 @@ private def resourceReport : AnnualResourceUseReport where
     [.gridElectricity]
 #guard ({} : AnnualResourceUseReport).safeguardsMet 2028 "G-1" ["B-1", "G-1"] false []
 
+-- Art. 6(1)(e) and Decision (EU) 2026/2267: the activity-specific
+-- metrics keep volume, operating hours and context distinct.
+#guard productionVolumeUnits "A-1.1" false == some [.usefulEnergyGJ]
+#guard productionVolumeUnits "A-1.4(b)" false == some [.productTonnesOilEquivalent]
+#guard productionVolumeUnits "A-2.7" false == some [.batteryCellTonnes]
+#guard productionVolumeUnits "A-3.5(a)" false == some [.productTonnes]
+#guard productionVolumeUnits "A-5.3(a)(v)" false == some [.incomingWasteTonnes]
+#guard productionVolumeUnits "A-6.6" false == some [.hydrogenTonnes]
+#guard productionVolumeUnits "A-6.11" true == some [.treatedWastewaterM3]
+#guard productionVolumeUnits "B-2" false == some [.livestockUnits]
+#guard productionVolumeUnits "D-1" false == some [.extractedMaterialTonnes]
+#guard productionVolumeUnits "F-1" false == some [.treatedWastewaterM3]
+#guard productionVolumeUnits "F-1" true == some [.treatedWastewaterM3, .recoveredPhosphorusTonnes]
+#guard productionVolumeUnits "H-1 b" false == some [.readyToUseSurfaceTreatmentTonnes]
+#guard productionVolumeUnits "A-3.5" false == none
+#guard productionVolumeUnits "Z-1" false == none
+#guard productTonnesOilEquivalent 63 == 3 / 2
+#guard usefulEnergyOutputGJ 100 20 false true == 100
+#guard usefulEnergyOutputGJ 100 20 true false == 100
+#guard usefulEnergyOutputGJ 0 20 true true == 20
+#guard totalViableProductTonnes
+  [⟨⟨5, by decide⟩, true, true⟩, ⟨⟨11, by decide⟩, true, false⟩,
+    ⟨⟨7, by decide⟩, false, true⟩, ⟨⟨2, by decide⟩, true, true⟩] == 7
+#guard !operatingHoursRequired ["A-6.11", "B-1", "B-2", "B-3", "F-1", "G-1"]
+#guard operatingHoursRequired ["F-1", "C-1"]
+#guard totalOperatingHours
+  [(⟨5, by decide⟩, [true, true]), (⟨2, by decide⟩, [false, false]),
+    (⟨Rat.mk' 3 2, by decide⟩, [false, true])] == 13 / 2
+
+private def treatedWaterVolume : ProductionVolumeDatum :=
+  ⟨"F-1", .treatedWastewaterM3, {suppliedQuantity := some 100}⟩
+private def recoveredPhosphorus : ProductionVolumeDatum :=
+  ⟨"F-1", .recoveredPhosphorusTonnes, {suppliedQuantity := some 1}⟩
+private def combustionOutput : ProductionVolumeDatum :=
+  ⟨"C-1", .usefulEnergyGJ, {suppliedQuantity := some 100}⟩
+private def combustionHours : ResourceQuantity := {suppliedQuantity := some 20}
+
+#guard productionContextSafeguardsMet ["F-1"] false [treatedWaterVolume] {} true true ==
+  some true
+#guard productionContextSafeguardsMet ["F-1"] true [treatedWaterVolume] {} true true ==
+  some false
+#guard productionContextSafeguardsMet ["F-1"] true [treatedWaterVolume, recoveredPhosphorus]
+  {} true true == some true
+#guard productionContextSafeguardsMet ["F-1"] false [treatedWaterVolume] {} true false ==
+  some false
+#guard productionContextSafeguardsMet ["F-1"] false [treatedWaterVolume] {} false false ==
+  some true
+#guard productionContextSafeguardsMet ["F-1"] false
+  [{ treatedWaterVolume with quantity := { alreadyAvailableToAuthority := true } }]
+  {} true false == some true
+#guard productionContextSafeguardsMet ["C-1"] false [combustionOutput] {} true true ==
+  some false
+#guard productionContextSafeguardsMet ["C-1"] false [combustionOutput] combustionHours true true ==
+  some true
+#guard productionContextSafeguardsMet ["C-1", "F-1"] false [combustionOutput] combustionHours
+  true true == some false
+#guard productionContextSafeguardsMet ["C-1", "unknown"] false [combustionOutput] combustionHours
+  true true == none
+
 private def operatorContext : AnnualOperatorContext where
   applicableResourceData := [suppliedToAuthority, heldByAuthority]
   productionVolume := suppliedToAuthority
@@ -221,6 +280,8 @@ private def operatorContext : AnnualOperatorContext where
 #guard operatorContext.safeguardsMet
 #guard !({ operatorContext with applicableResourceData := [{}] }).safeguardsMet
 #guard !({ operatorContext with operatingHours := {} }).safeguardsMet
+#guard ({ operatorContext with operatingHours := {} }).safeguardsMet
+  (operatingHoursRequired ["F-1", "G-1"])
 #guard !({ operatorContext with otherApplicableUnionLawStatuses := [{}] }).safeguardsMet
 
 #guard rawMaterialsActSafeguardsMet ⟨2025, 12, 31⟩ true true true true false false

@@ -1939,3 +1939,5 @@ import EuLawLean.Transport.AccompaniedDriving
 import EuLawLean.Transport.AccompaniedDrivingTests
 import EuLawLean.Transport.UkrainianDriverDocuments
 import EuLawLean.Transport.UkrainianDriverDocumentsTests
+import EuLawLean.Migration.QualificationDirective2004
+import EuLawLean.Migration.QualificationDirective2004Tests

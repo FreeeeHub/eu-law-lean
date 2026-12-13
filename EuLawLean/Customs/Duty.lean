@@ -20,11 +20,12 @@ Implementing Regulation (EU) 2026/2163 (CN 2027), text retrieved from CELLAR on
   per hectolitre (40 % vol at € 1/% vol/hl gives € 40/hl); a minimum "MIN" is compared with the
   duty so calculated and the higher is applied.
 * Section I.B.8: a maximum "MAX" means that the duty calculated shall not exceed it.
-* Section II.D: flat rate of 2,5 % ad valorem for goods in consignments sent by one private
-  individual to another or in travellers' personal luggage, not of a commercial nature, of an
-  intrinsic value not exceeding € 700 per consignment or per traveller; not for goods whose rate
-  is "free", nor for Chapter 24 goods exceeding the limits of Art. 27 or 41 of Regulation (EC)
-  No 1186/2009.
+* Section II.D.1-3: the EUR 700 ceiling concerns the intrinsic value of goods subject to
+  import duty per private consignment or traveller. A timely request for ordinary duties
+  affects the whole importation. The same rules appear in both annual texts:
+  <https://eur-lex.europa.eu/eli/reg_impl/2025/1926/oj/eng> (CN 2026) and
+  <https://eur-lex.europa.eu/eli/reg_impl/2026/2163/oj/eng> (CN 2027). The model uses euro
+  amounts. National currency conversion and rounding options in II.D.4-5 are outside its scope.
 
 ## Model and arithmetic
 
@@ -153,15 +154,86 @@ def Rates.amount (r : Rates) (t : Treatment) (q : Quantity) : Nat :=
 
 /-! ## Standard rate (Section II.D) -/
 
-/-- Section II.D.1: the flat 2,5 % rate applies to a non-commercial consignment between private
-    individuals or to travellers' luggage, of intrinsic value at most € 700, if the schedule rate
-    of the goods is not "free" and no Chapter 24 limit is exceeded. -/
-def standardRateApplies (nonCommercial : Bool) (intrinsicValue : Nat) (scheduleFree : Bool)
-    (tobaccoOverLimit : Bool) : Bool :=
-  nonCommercial && intrinsicValue ≤ 70000 && !scheduleFree && !tobaccoOverLimit
+/-- Section II.D.1-2. Consignments are sent by one private individual to another. For luggage,
+    private use includes gifts. The purpose conditions apply to all the goods together. -/
+inductive ImportChannel where
+  | privateConsignment (exclusivelyForConsigneeOrFamily sentWithoutPayment : Bool)
+  | personalLuggage (exclusivelyForTravellerFamilyOrGifts : Bool)
+  | other
+  deriving DecidableEq, Repr
 
-/-- Section II.D.1: 2,5 % ad valorem. -/
+/-- Section II.D.3. Timing of a request from the person entitled, relative to the application
+    of the flat rate. An unauthorised request is not a request from that person. -/
+inductive OrdinaryDutyRequest where
+  | none | beforeFlatAssessment | afterFlatAssessment
+  deriving DecidableEq, Repr
+
+/-- Section II.D.1-3. One consignment or the entire importation of one traveller. The
+    commercial-interest finding considers both the nature and quantity of the goods. -/
+structure FlatRateImport where
+  channel : ImportChannel
+  occasional : Bool
+  noCommercialInterest : Bool
+  request : OrdinaryDutyRequest := .none
+  deriving Repr
+
+/-- Section II.D.2(a)-(b). Only consignments between private individuals must be sent free
+    of payment. The traveller can have paid for the goods carried in personal luggage. -/
+def FlatRateImport.nonCommercial (i : FlatRateImport) : Bool :=
+  i.occasional && i.noCommercialInterest && match i.channel with
+    | .privateConsignment privateUse sentWithoutPayment => privateUse && sentWithoutPayment
+    | .personalLuggage privateUse => privateUse
+    | .other => false
+
+/-- Section II.D.1, 3. First determine which goods actually bear import duty, applying
+    any available relief (including Regulation 1186/2009, Arts. 25-27 and 41). For goods
+    still dutiable, the schedule's "free" notation and excess Chapter 24 quantities under
+    Arts. 27 or 41 exclude those goods from flat-rate assessment. -/
+inductive LineLiability where
+  | dutyFree
+  | dutiable (scheduleFree : Bool := false) (chapter24OverLimit : Bool := false)
+  deriving DecidableEq, Repr
+
+/-- Section II.D.1, 3. Amounts in euro cents. Intrinsic value tests the ceiling. Customs
+    value is the base of the ad valorem duty. Appropriate ordinary import duties are supplied
+    after applying the applicable treatment, including any relevant equivalent-effect or
+    agricultural charges under II.D.3. Split lines at changes in liability or relief. -/
+structure FlatRateLine where
+  intrinsicValue : Nat
+  customsValue : Nat
+  ordinaryImportDuty : Nat
+  liability : LineLiability
+  deriving Repr
+
+/-- Section II.D.1. Sum the intrinsic values of all dutiable goods, including goods which
+    must themselves take their ordinary tariff. Duty-free goods do not consume the ceiling. -/
+def dutiableIntrinsicValue (lines : List FlatRateLine) : Nat :=
+  (lines.map fun l => if l.liability == .dutyFree then 0 else l.intrinsicValue).sum
+
+/-- Section II.D.1-3. Shared gate for the whole consignment or traveller's luggage, before
+    any exclusions specific to a line. The euro ceiling is inclusive. -/
+def FlatRateImport.mayUseFlatRate (i : FlatRateImport) (lines : List FlatRateLine) : Bool :=
+  i.nonCommercial && i.request != .beforeFlatAssessment && dutiableIntrinsicValue lines ≤ 70000
+
+/-- Section II.D.1. The standard duty is 2.5% ad valorem. -/
 def standardRate : Duty := adv 250
+
+/-- Section II.D.1, 3. Apply the result of the common eligibility check to each line.
+    Ordinary import duties are also applied to excess Chapter 24 goods, where other goods
+    in the same importation can qualify for the flat rate. -/
+def FlatRateLine.assessedDuty (l : FlatRateLine) (mayUseFlatRate : Bool) : Nat :=
+  match l.liability with
+  | .dutyFree => 0
+  | .dutiable scheduleFree excess =>
+    if mayUseFlatRate && !scheduleFree && !excess then
+      standardRate.amount { value := l.customsValue }
+    else l.ordinaryImportDuty
+
+/-- Section II.D.1-3. Assess all lines of one consignment or one traveller together.
+    Requesting ordinary duties for an item precludes choosing the flat rate for the rest. -/
+def assessFlatRateImport (i : FlatRateImport) (lines : List FlatRateLine) : List Nat :=
+  let mayUse := i.mayUseFlatRate lines
+  lines.map (fun l => l.assessedDuty mayUse)
 
 /-! ## Theorems -/
 
@@ -232,11 +304,23 @@ theorem ergaOmnes_autonomous (r : Rates) (q : Quantity) (a : Duty) (ha : r.auton
     (hlt : a.num q ≤ r.conventional.num q) : r.ergaOmnesNum q = a.num q := by
   unfold Rates.ergaOmnesNum; simp only [ha]; omega
 
-/-- Section II.D: never above € 700 of intrinsic value. -/
-theorem standardRate_value {nc : Bool} {v : Nat} {fr t : Bool}
-    (h : standardRateApplies nc v fr t = true) : v ≤ 70000 := by
-  unfold standardRateApplies at h
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-  exact h.1.1.2
+/-- Section II.D.1. An importation admitted to the flat-rate scheme is within the ceiling
+    based on the dutiable goods. -/
+theorem standardRate_value {i : FlatRateImport} {lines : List FlatRateLine}
+    (h : i.mayUseFlatRate lines = true) : dutiableIntrinsicValue lines ≤ 70000 := by
+  simpa [FlatRateImport.mayUseFlatRate] using (Bool.and_eq_true_iff.mp h).2
+
+/-- Section II.D.3. A timely request applies ordinary duties to every dutiable line and
+    preserves the admission of duty-free goods. -/
+theorem timely_request_applies_to_all (i : FlatRateImport) (lines : List FlatRateLine)
+    (h : i.request = .beforeFlatAssessment) :
+    assessFlatRateImport i lines =
+      lines.map (fun l => if l.liability == .dutyFree then 0 else l.ordinaryImportDuty) := by
+  unfold assessFlatRateImport
+  simp only [FlatRateImport.mayUseFlatRate, h, bne_self_eq_false, Bool.and_false,
+    Bool.false_and]
+  apply List.map_congr_left
+  intro l _
+  cases hl : l.liability <;> simp [FlatRateLine.assessedDuty, hl]
 
 end EuLaw.Customs.Duty

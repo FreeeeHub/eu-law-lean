@@ -140,9 +140,12 @@ def descend (lines : List Heading) (g : Goods) : Nat → Nat → Nat
       let c := candidates (lines.filter (·.parent == cur)) g
       if c.length = 0 then cur else descend lines g fuel (gir3c (gir3b g (gir3a g c)))
 
-/-- GIR 1 to 6: heading, then subheadings (depth at most 4 levels). -/
+/-- GIR 1 to 6: heading, then subdivisions level by level. In an acyclic nomenclature with
+    unique node identifiers a path uses at most the number of supplied lines. Unnumbered
+    groups count as levels (e.g. the eight dashes of CN 2204 21 11 in the 2026 and 2027
+    schedules). -/
 def classifyFull (headings lines : List Heading) (g : Goods) : Nat :=
-  descend lines g 4 (classify headings g)
+  descend lines g lines.length (classify headings g)
 
 /-! ## Lemmas on `maxBy` -/
 

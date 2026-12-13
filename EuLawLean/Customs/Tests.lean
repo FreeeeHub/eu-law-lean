@@ -164,6 +164,28 @@ def bodyShell : Goods :=
 /- The body shell is not covered by 8703; in reality heading 8707 (bodies) covers it. -/
 #guard classify ch87 bodyShell == 8707
 
+/-! ## GIR 6: CN 2204 21 11, eight levels underneath heading 2204 -/
+
+/-- The single relevant branch for a 75 cl bottle of still white Alsace PDO wine, 12.5%
+    vol. Unnumbered groups have local identifiers. The final choice has a Bordeaux sibling. -/
+private def stillWineLines : List Heading :=
+  [ line 1 2204 (fun g => has g "other wine"),
+    line 220421 1 (fun g => has g "at most two litres"),
+    line 3 220421 (fun g => has g "still"),
+    line 4 3 (fun g => has g "produced in EU"),
+    line 5 4 (fun g => g.alcohol ≤ 150),
+    line 6 5 (fun g => has g "PDO"),
+    line 7 6 (fun g => has g "white"),
+    line 22042111 7 (fun g => has g "Alsace"),
+    line 22042112 7 (fun g => has g "Bordeaux") ]
+
+private def stillAlsace : Goods :=
+  { description := "Alsace PDO white wine in a 75 cl bottle", alcohol := 125,
+    tags := ["other wine", "at most two litres", "still", "produced in EU", "PDO", "white",
+      "Alsace"] }
+
+#guard classifyFull [line 2204 0 (fun _ => true)] stillWineLines stillAlsace == 22042111
+
 /-! ## Duties on CN 2027 lines -/
 
 open CN2027 in
@@ -258,11 +280,54 @@ private def rateEvidence : UCC.Financing :=
 
 end
 
-/- Section II.D: a traveller bringing goods worth EUR 600, not of a commercial nature: 2,5 %,
-    EUR 15. Above EUR 700 the flat rate does not apply. -/
-#guard standardRateApplies true 60000 false false &&
-  standardRate.amount { value := 60000 } == 1500
-#guard !standardRateApplies true 80000 false false
+/-! ## Section II.D: the flat rate for one private consignment or traveller -/
+
+private def traveller : FlatRateImport := ⟨.personalLuggage true, true, true, .none⟩
+private def giftParcel : FlatRateImport := ⟨.privateConsignment true true, true, true, .none⟩
+
+/-- 7114 11 00: a silver vase worth EUR 600 with ordinary duty of 2%. -/
+private def silverVase : FlatRateLine := ⟨60000, 60000, 1200, .dutiable false false⟩
+private def secondGift : FlatRateLine := ⟨10000, 10000, 600, .dutiable false false⟩
+private def freeGoods : FlatRateLine := ⟨40000, 40000, 0, .dutyFree⟩
+
+-- The entitled person's prior request changes the duties on both goods, in opposite
+-- directions. A request made only after assessment does not displace the flat rate under D.3.
+#guard assessFlatRateImport traveller [silverVase, secondGift] == [1500, 250]
+#guard assessFlatRateImport { traveller with request := .beforeFlatAssessment }
+  [silverVase, secondGift, freeGoods] == [1200, 600, 0]
+#guard assessFlatRateImport { traveller with request := .afterFlatAssessment }
+  [silverVase, secondGift] == [1500, 250]
+
+-- The dutiable intrinsic value is exactly EUR 700, although EUR 400 of duty-free goods
+-- travel with it. An extra cent on the dutiable consignment takes every item off the flat rate.
+#guard dutiableIntrinsicValue [silverVase, secondGift, freeGoods] == 70000
+#guard assessFlatRateImport giftParcel [silverVase, secondGift, freeGoods] == [1500, 250, 0]
+#guard assessFlatRateImport giftParcel [silverVase, {secondGift with intrinsicValue := 10001},
+  freeGoods] == [1200, 600, 0]
+-- Transport included in customs value changes the assessment, not the intrinsic-value ceiling.
+#guard assessFlatRateImport giftParcel [{silverVase with customsValue := 62000}, secondGift] ==
+  [1550, 250]
+
+-- Goods charged under their own rules still count towards the dutiable-value ceiling.
+#guard assessFlatRateImport giftParcel [silverVase,
+  {secondGift with liability := .dutiable false true}] == [1500, 600]
+#guard assessFlatRateImport giftParcel [silverVase,
+  {secondGift with liability := .dutiable false true, intrinsicValue := 10001}] == [1200, 600]
+#guard assessFlatRateImport giftParcel [silverVase,
+  {secondGift with liability := .dutiable true false}] == [1500, 600]
+
+-- A paid private-to-private parcel, a regular sender, and a business sender fail D.2.
+-- The personal-luggage alternative permits purchased gifts.
+#guard assessFlatRateImport {giftParcel with channel := .privateConsignment true false}
+  [silverVase] == [1200]
+#guard assessFlatRateImport {giftParcel with occasional := false} [silverVase] == [1200]
+#guard assessFlatRateImport {giftParcel with channel := .other} [silverVase] == [1200]
+#guard assessFlatRateImport {giftParcel with channel := .privateConsignment false true}
+  [silverVase] == [1200]
+#guard assessFlatRateImport {traveller with channel := .personalLuggage false}
+  [silverVase] == [1200]
+#guard assessFlatRateImport {traveller with noCommercialInterest := false} [silverVase] == [1200]
+#guard assessFlatRateImport traveller [silverVase] == [1500]
 
 /-! ## Customs debt and CN version (UCC Arts. 77, 85) -/
 

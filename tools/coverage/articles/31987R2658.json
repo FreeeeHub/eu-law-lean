@@ -15,13 +15,12 @@
       "16",
       "17"
     ],
-    "covered": [
+    "covered": [],
+    "note": "Ordinary CN/TARIC codes (Art. 3(1)-(2)) and the annual CN (Art. 12(1)) are modelled. Additional codes (Art. 3(3)), electronic dissemination and laboratory coordination (Art. 12(2)-(3)) are outside scope. Annex I classification and duty rules do not count towards article coverage.",
+    "partly": [
+      "1",
       "3",
       "12"
-    ],
-    "note": "Annex I (GIR, duties) is modelled in Customs/GIR, Duty, CN2027 but annexes are not articles.",
-    "partly": [
-      "1"
     ],
     "version": "01987R2658-20260101"
   }

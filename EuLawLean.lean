@@ -267,6 +267,8 @@ import EuLawLean.Consumer.TextileLabelling
 import EuLawLean.Consumer.TextileLabellingTests
 import EuLawLean.Social.SocialSecurity
 import EuLawLean.Social.SocialSecurityTests
+import EuLawLean.Social.OldApplicableLegislation
+import EuLawLean.Social.OldApplicableLegislationTests
 import EuLawLean.Social.PensionProcedure
 import EuLawLean.Social.PensionProcedureTests
 import EuLawLean.Social.PeriodConversion

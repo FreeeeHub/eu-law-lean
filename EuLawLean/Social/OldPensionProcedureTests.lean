@@ -225,7 +225,8 @@ def dePos : Position45 := { state := .DE, ownRight := some 410 }
 -- Art. 51(1): a Belgian invalidity pensioner residing in the Netherlands is checked by the Dutch
 -- institution; Voeten and Beckers: the Belgian institution checks him itself only after asking
 -- it, or on his free waiver.
-#guard checkingInstitution51 .BE .NL == .NL
+#guard checkingInstitution51 .BE .NL == some .NL
+#guard checkingInstitution51 .BE .BE == none
 #guard !ownCheckAllowed51 false false
 #guard ownCheckAllowed51 false true
 
@@ -238,7 +239,9 @@ def dePos : Position45 := { state := .DE, ownRight := some 410 }
 #guard nextTransfer57 5000 5000 4600 == 4600
 -- Art. 56(2): a transfer of residence stops payment by the paying body.
 #guard !continuePayment56 false true
--- Art. 59, Scaletta: four months between transfer and notice, conditions met: all four due.
-#guard monthsDue59 [true, true, true, true] true == 4
+-- Art. 59, Scaletta: transfer in month 10, notice in month 14, conditions met throughout: the
+-- four months are due; with the conditions not met in month 12, three.
+#guard monthsDue59 (fun _ => true) 10 14 == 4
+#guard monthsDue59 (fun k => k != 12) 10 14 == 3
 
 end EuLaw.Social.OldPensionProcedureTests

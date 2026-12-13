@@ -67,8 +67,7 @@ Differences from Regulation 987/2009 proved below or shown in the tests: the con
 that of the person's working week, not of the scheme, and weeks and months are converted through
 the person's own days, not the six-day scheme (`five_day_weeks_months_differ`,
 `seven_day_weeks_months_differ`; equal for the six-day week, `six_day_weeks_months_agree`); a full
-year does not stay a full year (`full_year_not_kept`); hours are converted; fractions of units other
-than months are rounded by the converting legislation, not always up; both coinciding compulsory
+year does not stay a full year (`full_year_not_kept`); hours are converted; both coinciding compulsory
 periods count under double affiliation (`double_affiliation_differs`); a claimant residing in a
 Member State whose legislation applied to him submits the claim there and has no choice of the
 last State (`no_choice_of_last_state`); the date of the claim has no derogation for undisclosed
@@ -78,7 +77,8 @@ decided by the investigating institution without the condition of Annex VII
 (`degree_without_annex`); the summarized statement is in the claimant's own language as of right;
 the insurance history is due one year before pensionable age, where 987/2009 gives no figure.
 Where the rules are the same, the module reuses the functions of `PensionProcedure` and proves the
-equality.
+equality. For fractions of units other than months, 574/72 sets no rule where Art. 13(1)(e) of
+987/2009 always rounds up (`rounding_matters` shows what the choice changes).
 
 Arithmetic: periods in whole units, amounts in natural numbers (for example cents). Divisions in
 amounts round down.
@@ -127,10 +127,18 @@ of judgments interpreting 31972R0574):
   any time; failure to notify, or late notification, cannot entail the loss of the benefits due
   between the transfer of residence and the date the institution learns of it, if the conditions
   were still fulfilled.
-* Case 176/78 Schaap, 5 April 1979, interpreted Art. 46(2) of the 1972 wording, under which the
-  amounts corresponding to voluntary periods were left out of the comparison of Art. 46(3) of
-  1408/71. The consolidated Art. 46 says the opposite (the comparison is made "bearing the
-  aforesaid increase in mind"), so the judgment is not followed for the version modelled.
+* Case 176/78 Schaap, 5 April 1979, interpreted Art. 46(2) of the wording of Regulation (EEC)
+  No 878/73, under which the amounts corresponding to voluntary periods were not taken into account
+  "for the purposes of Article 46(3)" of 1408/71, then a ceiling on the total of the benefits: the
+  voluntary amounts stayed outside the ceiling for every case of Art. 46(3), so that the worker is
+  not deprived of the benefit of those periods (grounds 10 and 11). The consolidated Art. 46 refers
+  to a differently worded Art. 46(3), the choice of the higher amount, and includes the increase in
+  that comparison; both versions protect the voluntary periods, and the judgment is cited for that
+  purpose only.
+* Case C-275/91 Iacobelli, 3 February 1993: Art. 46(1), second subparagraph, of 1408/71 and
+  Art. 36(4) do not prevent an institution to which a claim for invalidity pension was referred
+  from awarding an old-age pension instead, which the worker preferred and for which he waived the
+  invalidity pension.
 
 Case 116/80 Celestre (Arts. 15 and 46 exclude less favourable national rules on overlapping
 periods) is consistent with the model. No judgment in the CELLAR metadata interprets Arts. 37 to 39,
@@ -161,6 +169,10 @@ periods) is consistent with the model. No judgment in the CELLAR metadata interp
   Art. 36 (`none`).
 * Art. 45(5): the amount of the recoverable advance is the amount the claimant will probably be
   awarded under Art. 46(2) of 1408/71, an input.
+* Art. 35(1): the English text says the date on which sickness cash benefits "ceased to be
+  granted"; the French text says "la date de l'expiration de la période d'octroi", as the French
+  text of Art. 45(2) of 987/2009, whose English text says "the expiry date of the period for
+  awarding these benefits". The French reading is followed: the same rule.
 * Arts. 54 and 55: "not later than 20 days before" and "ten days before" the due date are counted
   in calendar days backwards from the due date; Regulation 1182/71 governs periods counted forward
   from an event and is not used.
@@ -487,10 +499,10 @@ def institution35 (applicableAtIncapacity residence submittedTo : MemberState) :
   PensionProcedure.typeAInstitution applicableAtIncapacity residence submittedTo
 
 /-- Art. 35(1): the date of submission to the institution of residence is the date of submission to
-    the first institution; if sickness cash benefits were granted, the date on which they ceased
-    to be granted is, where appropriate, the date of the claim. Art. 45(2) of 987/2009 speaks of
-    the expiry date of the period for awarding them, the French texts "la date à laquelle a pris
-    fin le service" and "la date d'expiration de la période d'octroi"; both are an input date here
+    the first institution; if sickness cash benefits were granted, the expiry date of the period
+    for granting them is, where appropriate, the date of the claim. The English text says "the date
+    on which such cash benefits ceased to be granted"; the French text ("la date de l'expiration de
+    la période d'octroi") is that of Art. 45(2) of 987/2009, and is followed: the same rule
     (`PensionProcedure.typeASubmissionDate`). -/
 def date35 (claimDate : Date) (cashBenefitsCeased : Option Date) : Date :=
   PensionProcedure.typeASubmissionDate claimDate cashBenefitsCeased
@@ -960,10 +972,10 @@ theorem voluntary_kept (i : Option Nat) (t own tot v : Nat) : v ≤ award46 i t 
   Nat.le_trans (PensionProcedure.voluntary_le_withVoluntary t own tot v) (Nat.le_max_right _ _)
 
 /-- Art. 46, third paragraph: the increase can decide the comparison. With an independent benefit
-    of 500, a pro rata benefit of 450 and an increase of 80, the person receives 530, not 500. The
-    1972 wording left the voluntary amounts out of the comparison (Case 176/78 Schaap), which would
-    have given 500 plus nothing. -/
-theorem increase_in_comparison : award46 (some 500) 900 1 2 80 = 530 := by decide
+    of 500, a pro rata benefit of 450 and an increase of 80, the person receives 530; compared
+    without the increase, the independent benefit of 500 would be the higher. -/
+theorem increase_in_comparison :
+    award46 (some 500) 900 1 2 80 = 530 ∧ max 500 (proRata 900 1 2) = 500 := by decide
 
 /-- Art. 47 and Art. 46a(3)(c) of 1408/71: the institution of each Member State calculates the part
     of its benefit that corresponds to periods of voluntary or optional continued insurance, which
@@ -1076,9 +1088,10 @@ theorem history_window : historyDue50 true 769 780 = true ∧ historyDue50 true 
     a recipient (in particular of the benefits of points (a) to (f)) staying or residing in a
     Member State other than that of the institution responsible for payment: the institution of the
     place of stay or residence, at the request of the paying institution, under its own
-    procedures. -/
-def checkingInstitution51 (payer placeOfStay : MemberState) : MemberState :=
-  if placeOfStay == payer then payer else placeOfStay
+    procedures. `none`: the recipient is in the State of the paying institution, outside
+    Art. 51. -/
+def checkingInstitution51 (payer placeOfStay : MemberState) : Option MemberState :=
+  if placeOfStay == payer then none else some placeOfStay
 
 /-- Art. 51(1), Case C-279/97 Voeten and Beckers: the paying institution carries out its own checks
     of a recipient residing elsewhere only after asking the institution of residence, unless the
@@ -1102,12 +1115,6 @@ def reportDue51 (working meansAboveLimit : Bool) : Bool := working || meansAbove
     the resumption. -/
 def exchangeDue52 (rightRecovered : Bool) (residence competent : MemberState) : Bool :=
   rightRecovered && residence != competent
-
-/-- Art. 51(1): a recipient living in the State of the paying institution is checked by it; one
-    living elsewhere by the institution of the place of stay or residence. -/
-theorem checking_by_place (p q : MemberState) : checkingInstitution51 p q = q := by
-  unfold checkingInstitution51
-  split <;> simp_all
 
 /-! ## Payment of benefits (Arts. 53 to 59) -/
 
@@ -1166,13 +1173,25 @@ def paidToRecipient58 (amount expenses : Nat) (allowedByLaw : Bool) : Nat :=
   if allowedByLaw then amount - expenses else amount
 
 /-- Art. 59, Case 261/84 Scaletta: the notification of a transfer of residence may be made in any
-    form and at any time; a missing or late notification does not cost the months between the
-    transfer and the date the institution learns of it, if the conditions were fulfilled. Each
-    entry of `conditionsFulfilled` is one month of that interval. -/
-def monthsDue59 (conditionsFulfilled : List Bool) (_notifiedLate : Bool) : Nat :=
-  (conditionsFulfilled.filter id).length
+    form and at any time; a missing or late notification does not cost the benefits due between
+    the transfer and the date the institution learns of it, if the conditions were fulfilled. The
+    months due in that interval: months are numbered, `transfer` is the month of the transfer,
+    `notified` that of the notification, `fulfilled k` says whether the conditions were fulfilled
+    in month `k`. The reading the Court rejected paid nothing before the notification. -/
+def monthsDue59 (fulfilled : Nat → Bool) (transfer notified : Nat) : Nat :=
+  ((List.range (notified - transfer)).filter fun k => fulfilled (transfer + k)).length
 
-/-- Art. 59, Scaletta: a late notification loses nothing. -/
-theorem late_notice_no_loss (l : List Bool) : monthsDue59 l true = monthsDue59 l false := rfl
+/-- Art. 59, Scaletta: where the conditions were fulfilled throughout, every month between the
+    transfer and the notification is due, where the rejected reading gave none. -/
+theorem late_notice_no_loss (fulfilled : Nat → Bool) (h : ∀ k, fulfilled k = true)
+    (transfer notified : Nat) : monthsDue59 fulfilled transfer notified = notified - transfer := by
+  simp only [monthsDue59, h]
+  rw [List.filter_eq_self.mpr (fun _ _ => rfl), List.length_range]
+
+/-- Art. 59, Scaletta: never more months than the interval. -/
+theorem monthsDue59_le (fulfilled : Nat → Bool) (transfer notified : Nat) :
+    monthsDue59 fulfilled transfer notified ≤ notified - transfer := by
+  unfold monthsDue59
+  exact Nat.le_trans (List.length_filter_le _ _) (by simp)
 
 end EuLaw.Social.OldPensionProcedure

@@ -26,11 +26,18 @@ open EuLaw.Time EuLaw.Social EuLaw.Social.SocialSecurity EuLaw.Social.OldSicknes
 #guard requester .art21 == some .placeOfStay
 -- A pensioner staying abroad (Art. 31): the document comes from the institution of residence.
 #guard issuer .art31 == .residence
+-- The same holiday in 2003: the statement (form E 111) went to the institution of the place of
+-- stay, which obtained it itself when missing; from 1 June 2004 the card goes to the doctor.
+#guard holderOn ⟨2003, 8, 1⟩ .art21 == .institution .placeOfStay
+#guard fallbackOn ⟨2003, 8, 1⟩ .art21 == .receiverObtains
+#guard holderOn ⟨2005, 8, 1⟩ .art21 == .careProvider
+-- Registration in the State of residence did not change.
+#guard holderOn ⟨2003, 8, 1⟩ .art17 == .institution .placeOfResidence
 -- Art. 16: the statement of periods comes from the State of the last legislation; the competent
 -- institution obtains it if the person does not.
 #guard issuer .art16 == .lastLegislation
 #guard requester .art16 == some .competent
--- A pension claimant without the statement of Art. 28: the text gives no fallback, whereas
+-- A pension claimant without the statement of Art. 28: the text is silent, whereas
 -- Art. 24(1) and (3) of Regulation 987/2009 lets the institution of residence request it.
 #guard requester .art28 == none
 #guard claimantRequester987 == some .placeOfResidence
@@ -132,6 +139,18 @@ def dutchDoctor : Finding := { first := ⟨2009, 3, 2⟩, last := ⟨2009, 3, 13
 -- The same result under Art. 27(6) and (8) of Regulation 987/2009.
 #guard bindingFinding987 lateCase.residenceFinding none == bindingFinding lateCase
 
+-- Art. 26(4) and (5): an unemployed person from Belgium seeking work in France falls ill on
+-- Wednesday 1 October 2008 and sends the certificate to the French sickness institution by
+-- Monday 6 October (the third day is a Saturday); it receives it on Friday 3 October and must
+-- notify the Belgian institutions by Tuesday 7 October (two working days, Art. 3(5) of
+-- Regulation 1182/71).
+def jobSeeker : Events :=
+  { commenced := ⟨2008, 10, 1⟩, applied := ⟨2008, 10, 1⟩, examined := ⟨2008, 10, 1⟩,
+    certificateReceived := ⟨2008, 10, 3⟩, conditionsCeased := ⟨2008, 10, 1⟩,
+    aware := ⟨2008, 10, 1⟩ }
+#guard deadline [] jobSeeker .unemployedCertificate == (⟨2008, 10, 6⟩ : Date).toDays
+#guard deadline [] jobSeeker .unemployedNotice == (⟨2008, 10, 7⟩ : Date).toDays
+
 -- Art. 24: a tourist falling ill in Spain submits only the certificate where the competent law
 -- requires one, and no notification of having ceased work; a worker posted there who must
 -- notify the cessation does.
@@ -206,8 +225,8 @@ def costly : CostlyBenefit := { cost := 5000, threshold := 1000, noticeSent := �
 #guard version34 ⟨2001, 9, 1⟩ == .v2001
 
 -- A German insured person on holiday in Spain in 2008 whose card the doctor refused pays 150;
--- the Spanish rates give 100, the German rates 120; ceiling 1000 (the figure of Decision No 176
--- recited in Bosch, para. 4).
+-- the Spanish rates give 100, the German rates 120; ceiling 1000 (illustrative: the figure of
+-- Decision No 176 of 1999 recited in Bosch, para. 4, not checked for 2008).
 def holiday : StayExpenses :=
   { incurred := 150, atStayRates := some 100, atOwnRates := 120, ownRatesAllow := true,
     ceiling := 1000, formalitiesNotCompleted := true }

@@ -62,7 +62,10 @@ No 118/97). Three amendments matter here, each checked in the amending act on CE
 
 1. Certified statements and documents (Arts. 16, 17, 19a, 21, 22, 23, 25 to 31): to whom they are
    presented, which institution issues them, and what happens when the person does not present
-   them (`Formality`, `holder`, `issuer`, `fallback`). The institution that issues a stay
+   them (`Formality`, `holder`, `issuer`, `fallback`), in the text in force from 1 June 2004
+   and, for the stay documents of Arts. 21, 26(1) and 31, in the earlier text, where the
+   statement went to the institution of stay (`holderOn`, `fallbackOn`). The institution that
+   issues a stay
    document for members of the family residing in a Member State other than that of the insured
    person (Art. 23, second paragraph) is that of their residence, which is also the institution
    on whose behalf the benefits are provided (`familyIssuer_onBehalf`).
@@ -73,7 +76,8 @@ No 118/97). Three amendments matter here, each checked in the amending act on CE
 3. Art. 25: the members of the family resident in another Member State counted for the cash
    benefits (Art. 23(3) of the Regulation) once proved by the statement or civil status documents.
 4. Cash benefits (Arts. 18, 24 and 26(4) to (7)): the three-day time limits computed under
-   Regulation (EEC, Euratom) No 1182/71, the documents required, the binding effect of the
+   Regulation (EEC, Euratom) No 1182/71 from the event each runs from (`ThreeDayAct`,
+   `deadline`), the documents required, the binding effect of the
    findings of the institution of residence, the decision on fitness to resume work taken on
    behalf of the competent institution (Art. 18(4)), the extension decided by the competent
    institution (Art. 26(6)).
@@ -114,10 +118,12 @@ They differ:
   the costs. Art. 34 has no direct refund by the institution of the place of stay (Art. 25(4) of
   987/2009, `no_stay_institution_route`); Art. 34(4) needs the expenses to stay under the ceiling
   fixed by the Administrative Commission, Art. 25(6) does not (`ceiling_differs`);
-* the institution refunding a pensioner and issuing his stay document is that of the place of
-  residence; under Arts. 25(1) and (5) of 987/2009 with Art. 27(4) of Regulation (EC) No 883/2004
-  it is the competent institution bearing the cost (`pensioner_refunder_differs`);
-* a pension claimant who does not present the statement of Art. 28 has no fallback in the text;
+* the institution refunding a pensioner (and issuing his stay document, Art. 31(1)) is that of
+  the place of residence; under Arts. 25(1) and (5) of 987/2009 with Art. 27(4) of Regulation
+  (EC) No 883/2004 it is the competent institution bearing the cost
+  (`pensioner_refunder_differs`). This compares the institution that pays the person, not the
+  final burden, which the refunds between institutions (Arts. 93 to 95, not modelled) may shift;
+* for a pension claimant who does not present the statement of Art. 28 the text is silent;
   under Art. 24(1) and (3) of 987/2009 the institution of residence may request the document
   (`claimant_fallback_differs`);
 * Arts. 19 and 25 have no counterpart in Arts. 22 to 32 of 987/2009.
@@ -152,9 +158,9 @@ Operative parts read on CELLAR on 13 December 2026:
 * Case C-156/01 Van der Duin, 3 July 2003 (CELEX 62001CJ0156): the authorisation of Art. 22(1)(c)
   of the Regulation for a pensioner registered under Art. 28 is issued by the institution of the
   place of residence (point 2), cited for Art. 22(3) of 574/72.
-No judgment interpreting Arts. 25 to 32 of 987/2009 other than Art. 26 (Case C-777/18 WO) was
-found. The searches found no judgment on Arts. 16, 17, 19, 19a, 21, 23 to 30, 32 and 33 of
-574/72.
+In the interpretation metadata of CELLAR no judgment interprets Arts. 25 to 32 of 987/2009 other
+than Art. 26 (Case C-777/18 WO), nor Arts. 16, 17, 19, 19a, 21, 23 to 30, 32 and 33 of 574/72;
+the judgments that only cite 574/72 were not all screened.
 
 ## Assumptions (also stated at each definition)
 
@@ -353,10 +359,36 @@ theorem stay_documents_to_provider (f : Formality) (h : holder f = .careProvider
     the person or of the institution of the place of residence. -/
 def claimantRequester987 : Option Institution := some .placeOfResidence
 
-/-- Art. 28 of 574/72 provides no fallback for a pension claimant; Art. 24(1) and (3) of
+/-- Art. 28 of 574/72 is silent on a pension claimant without the statement; Art. 24(1) and (3) of
     Regulation 987/2009 let the institution of residence request the document. -/
 theorem claimant_fallback_differs : requester .art28 = none ∧ claimantRequester987 ≠ none := by
   decide
+
+/-- Arts. 21(1), 26(1) and 31(1) in the version in force until 31 May 2004
+    (`01972R0574-20031111`): the statement was presented to the institution of the place of stay
+    (for Art. 26(1), the sickness institution of the place where the unemployed person had gone),
+    which obtained it from the issuer if the person did not present it. The other procedures did
+    not change on 1 June 2004 as far as holder and fallback go. -/
+def holderOn (d : Date) (f : Formality) : Holder :=
+  if decide (d < reg631Date) && holder f == .careProvider then .institution .placeOfStay
+  else holder f
+
+/-- The fallback on the date: see `holderOn`. -/
+def fallbackOn (d : Date) (f : Formality) : Fallback :=
+  if decide (d < reg631Date) && holder f == .careProvider then .receiverObtains else fallback f
+
+/-- Before 1 June 2004 a stay statement went to the institution of the place of stay, which
+    obtained it itself when missing; since then the document goes to the care provider. -/
+theorem stay_statement_before_2004 (d : Date) (f : Formality) (hd : d < reg631Date)
+    (h : holder f = .careProvider) :
+    holderOn d f = .institution .placeOfStay ∧ fallbackOn d f = .receiverObtains := by
+  simp [holderOn, fallbackOn, hd, h]
+
+/-- From 1 June 2004 `holderOn` and `fallbackOn` are the current text. -/
+theorem holderOn_from_2004 (d : Date) (f : Formality) (hd : reg631Date ≤ d) :
+    holderOn d f = holder f ∧ fallbackOn d f = fallback f := by
+  have : ¬ d < reg631Date := fun h' => absurd (Nat.lt_of_lt_of_le h' hd) (Nat.lt_irrefl _)
+  simp [holderOn, fallbackOn, this]
 
 /-- Art. 23, second paragraph, with Art. 22(3), second subparagraph, of the Regulation: for the
     members of the family residing in a Member State other than that of the insured person, the
@@ -543,6 +575,51 @@ def threeDayLimit (hol : List Date) (event : Date) : Nat :=
 /-- The act done on `done` respects the three-day limit running from `event`. -/
 def inThreeDays (hol : List Date) (event done : Date) : Bool :=
   decide (done.toDays ≤ threeDayLimit hol event)
+
+/-- The events of a case of incapacity from which the three days run. -/
+structure Events where
+  commenced : Date
+  /-- The day the person applied to the institution of residence (Art. 18(3)). -/
+  applied : Date
+  /-- The day of the medical examination (Art. 18(3)). -/
+  examined : Date
+  /-- The day the sickness institution of the place where an unemployed person has gone received
+      the certificate (Art. 26(5)). -/
+  certificateReceived : Date
+  /-- The day the conditions of Art. 69(1) of the Regulation ceased (Art. 26(2)). -/
+  conditionsCeased : Date
+  /-- The day the institution of residence became aware of a hospitalisation (Art. 17(6)). -/
+  aware : Date
+  deriving DecidableEq, Repr
+
+/-- The event from which each three-day limit runs (see `ThreeDayAct`). -/
+def ThreeDayAct.event (e : Events) : ThreeDayAct → Date
+  | .application | .unemployedCertificate => e.commenced
+  | .examination => e.applied
+  | .report => e.examined
+  | .unemployedNotice => e.certificateReceived
+  | .conditionsCeased => e.conditionsCeased
+  | .hospitalisation => e.aware
+
+/-- The last day for an act. -/
+def deadline (hol : List Date) (e : Events) (a : ThreeDayAct) : Nat :=
+  threeDayLimit hol (a.event e)
+
+/-- Art. 26(4), read as running from the commencement: the unemployed person has the same three
+    days as an employed person under Art. 18(1). -/
+theorem unemployed_same_days (hol : List Date) (e : Events) :
+    deadline hol e .unemployedCertificate = deadline hol e .application := rfl
+
+/-- Art. 18(3): the report is due no earlier than six days after the application when the
+    examination takes the full three days. -/
+theorem report_after_application (hol : List Date) (e : Events)
+    (hx : e.examined.toDays = deadline hol e .examination) :
+    e.applied.toDays + 6 ≤ deadline hol e .report := by
+  have h1 : e.applied.toDays + 3 ≤ deadline hol e .examination :=
+    Reg1182_71.days_le_periodEnd hol e.applied 3
+  have h2 : e.examined.toDays + 3 ≤ deadline hol e .report :=
+    Reg1182_71.days_le_periodEnd hol e.examined 3
+  omega
 
 /-- Regulation 1182/71: the three days never end before the third day after the event. -/
 theorem threeDayLimit_ge (hol : List Date) (event : Date) :
@@ -999,8 +1076,9 @@ theorem pensioner_refund_by_residence (p : PensionersSickness.Pensioner) (home s
     exact h.symm
 
 /-- A pensioner residing in Italy without a right there, with a French pension, staying in Spain:
-    the Italian institution issues the document and refunds under 574/72, the French one under
-    Regulation 987/2009. -/
+    the Italian institution refunds under 574/72, the French one under Regulation 987/2009. This
+    compares the institution that pays the person, not the final burden: the refunds between
+    institutions (Arts. 93 to 95 of 574/72, not modelled) may pass the Italian cost on. -/
 theorem pensioner_refunder_differs :
     ∃ p : PensionersSickness.Pensioner, pensionerRefunder p .IT .ES true false false = some .IT ∧
       pensionerRefunder987 p .IT = some .FR :=

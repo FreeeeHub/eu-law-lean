@@ -156,8 +156,8 @@ Operative parts read on CELLAR on 13 December 2026:
   78 without limit to an amount, but keeps the entitlement, where appropriate, to the benefits
   other than those family allowances (the increases of pensions in respect of children) at the
   cost of the competent State; that carve-out is not modelled. The reading of a suspension up to
-  the overlapping amount (`Suspension79.upToOverlap`) is available and gives the result of Art. 68(2)
-  of 883/2004 (`upToOverlap_eq_art68`).
+  the overlapping amount (`Suspension79.upToOverlap`) is available and gives the result of
+  Art. 68(2) of 883/2004 (`upToOverlap_eq_art68`).
 * Art. 79(1)(b): the national rule linking the benefit to the amount of the pension or to the
   periods is an input (`rule`).
 * Art. 69(2) of 883/2004 is read as covering increases of pensions in respect of children as well

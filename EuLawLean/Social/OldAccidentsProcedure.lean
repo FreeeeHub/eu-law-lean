@@ -30,7 +30,7 @@ Two amendments matter here, each read in the amending act on CELLAR:
   publication, 28 April 2006, its Art. 3) deleted Art. 60(5) and (6), replaced Art. 62 and
   Art. 63(2) and replaced "Articles 20 and 21" by "Article 21" in Art. 66(1), to extend to
   accidents at work the simplification made for sickness by Regulation (EC) No 631/2004 from
-  1 June 2004 (its recital 1). The earlier text was read in the consolidations
+  1 June 2004 (recital 1 of Regulation 629/2006). The earlier text was read in the consolidations
   `01972R0574-20031111` (English and French) and `01972R0574-20050209`. Both texts are modelled
   with the cut-off date (`oldTextInForce`): the hospitalisation notice and the prior notice of
   costly benefits (Art. 60(5) and (6)), and the old Art. 62 (presumption for workers in
@@ -137,8 +137,9 @@ They differ:
 
 Operative parts read on CELLAR on 13 December 2026. In the interpretation metadata of CELLAR no
 judgment interprets Arts. 60 to 79 of 574/72; among the judgments that CELLAR records as citing
-one of them with an article reference, only Rindone cites Art. 61. The Advocates General cite
-Art. 67(3) (Deghillage), Art. 72 (Villano and Barion) and Art. 75(2) (Farrauto).
+one of them with an article reference, only Rindone cites Art. 61; CELLAR records the opinions
+of the Advocates General in Deghillage, Villano and Barion and Farrauto as citing Arts. 67(3), 72
+and 75(2) (the opinions were not read, the judgments were).
 * Case 22/86 Rindone, 12 March 1987 (CELEX 61986CJ0022): the operative part reads Art. 18(1) to
   (5); ground 14 says that "the content of Articles 18 and 61" is the same. Its reading (binding
   findings even when the time limits were not kept) is applied to Art. 61 (`bindingFinding61`).
@@ -149,7 +150,8 @@ Art. 67(3) (Deghillage), Art. 72 (Villano and Barion) and Art. 75(2) (Farrauto).
   Art. 57(1) recognises a diagnosis made in another Member State; consistent with the forwarding
   of the medical findings under Art. 67(3)(a).
 * Case 66/74 Farrauto, 18 February 1975 (CELEX 61974CJ0066), on Art. 56(2) of Regulation No 4,
-  the predecessor of Art. 75(2): a decision notified "directly" is notified without an
+  the corresponding provision before Art. 75(2) (same "directly", same copy to the liaison body
+  of the State of residence): a decision notified "directly" is notified without an
   intermediary, and despatch by post meets that condition (`Channel75`).
 
 ## Assumptions (also stated at each definition)

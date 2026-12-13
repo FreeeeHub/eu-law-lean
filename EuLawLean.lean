@@ -1973,3 +1973,5 @@ import EuLawLean.Programmes.ISF
 import EuLawLean.Programmes.ISFTests
 import EuLawLean.CivilJustice.ECodex
 import EuLawLean.CivilJustice.ECodexTests
+import EuLawLean.CriminalProcedure.LawEnforcementInfoExchange
+import EuLawLean.CriminalProcedure.LawEnforcementInfoExchangeTests

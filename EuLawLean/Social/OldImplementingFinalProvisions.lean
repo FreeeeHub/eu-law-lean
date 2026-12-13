@@ -1,0 +1,479 @@
+import EuLawLean.Social.OldImplementingProvisions
+import EuLawLean.Social.OldCoordinationPrinciples
+import EuLawLean.Social.ImplementingFinalProvisions
+
+/-!
+# Miscellaneous, transitional and final provisions of Regulation (EEC) No 574/72
+
+DOCSTRING-PLACEHOLDER
+-/
+
+namespace EuLaw.Social.OldImplementingFinalProvisions
+
+open EuLaw.Time EuLaw.Social.SocialSecurity
+
+/-! ## Seasonal workers (Art. 108) -/
+
+/-- Art. 108: the evidence an employed person produces to prove seasonal work. -/
+inductive SeasonalEvidence where
+  /-- The contract of employment stamped by the employment services of the Member State of
+      work. -/
+  | stampedContract
+  /-- The certificate of the institution of the country of employment, issued on a claim for
+      benefits on the information supplied by the person. -/
+  | certificate
+  | none
+  deriving DecidableEq, Repr
+
+/-- Art. 108: the seasonal nature of the work is proved by the stamped contract where a seasonal
+    contract was concluded in the Member State of work; otherwise by the certificate of the
+    institution of that State. -/
+def seasonalWorkProven (contractConcludedThere : Bool) : SeasonalEvidence → Bool
+  | .stampedContract => contractConcludedThere
+  | .certificate => !contractConcludedThere
+  | .none => false
+
+/-- Art. 108 with Art. 1(c) of Regulation 1408/71 (`OldCoordinationPrinciples.SeasonalFacts`):
+    the status of seasonal worker is established when the facts of Art. 1(c) hold and the seasonal
+    nature of the work is proved as Art. 108 requires. -/
+def seasonalStatus (s : OldCoordinationPrinciples.SeasonalFacts) (contractConcludedThere : Bool)
+    (e : SeasonalEvidence) : Bool :=
+  s.seasonal && seasonalWorkProven contractConcludedThere e
+
+/-- Art. 108 cannot extend Art. 1(c): work for more than eight months is not seasonal whatever
+    the evidence. -/
+theorem evidence_not_enough (s : OldCoordinationPrinciples.SeasonalFacts) (c : Bool)
+    (e : SeasonalEvidence) (h : 8 < s.months) : seasonalStatus s c e = false := by
+  simp [seasonalStatus, OldCoordinationPrinciples.not_seasonal_over_eight s h]
+
+/-! ## Payment of contributions by the employed person (Art. 109) -/
+
+/-- An employment, for Art. 109 and Art. 21(2) of Regulation 987/2009. -/
+structure Employment109 where
+  /-- The Member State in whose territory the employed person is employed. -/
+  employmentState : MemberState
+  /-- The Member State whose legislation applies. -/
+  competent : MemberState
+  /-- The Member States where the employer has a place of business. -/
+  placesOfBusiness : List MemberState
+  deriving DecidableEq, Repr
+
+/-- Art. 109: an employer with no place of business in the Member State in whose territory the
+    employed person is employed may agree with the employed person that the latter assumes the
+    employer's obligations as to the payment of contributions; the employer notifies the competent
+    institution (or the designated institution) of the arrangement. -/
+def arrangement109 (e : Employment109) : Bool := !e.placesOfBusiness.contains e.employmentState
+
+/-- Art. 21(2) of Regulation 987/2009: the same arrangement, for an employer with no place of
+    business in the Member State whose legislation is applicable. -/
+def arrangement987 (e : Employment109) : Bool := !e.placesOfBusiness.contains e.competent
+
+/-- Art. 21(2) of Regulation 987/2009 in the terms of `ApplicableLegislationProcedure.payer`. -/
+theorem arrangement987_payer (e : Employment109) (seat : MemberState) :
+    ApplicableLegislationProcedure.payer ⟨seat, e.placesOfBusiness.contains e.competent⟩ true =
+      (if arrangement987 e then .employeeOnBehalf else .employer) := by
+  unfold arrangement987
+  cases e.placesOfBusiness.contains e.competent <;> rfl
+
+/-- Arts. 109 and 21(2) agree when the person works in the competent Member State. -/
+theorem art109_agrees (e : Employment109) (h : e.employmentState = e.competent) :
+    arrangement109 e = arrangement987 e := by
+  simp [arrangement109, arrangement987, h]
+
+/-- Art. 109 against Art. 21(2): the reference State differs. A worker posted from Germany to
+    France by an employer established only in Germany, German legislation remaining applicable:
+    the arrangement is possible under 574/72 (no place of business in France), not under 987/2009
+    (a place of business in the competent State). The other way round, a person residing and
+    partly working in Belgium, subject to Belgian legislation, employed in Luxembourg by an
+    undertaking established only there. -/
+theorem art109_differs :
+    arrangement109 ⟨.FR, .DE, [.DE]⟩ = true ∧ arrangement987 ⟨.FR, .DE, [.DE]⟩ = false ∧
+      arrangement109 ⟨.LU, .BE, [.LU]⟩ = false ∧ arrangement987 ⟨.LU, .BE, [.LU]⟩ = true := by
+  decide
+
+/-! ## Overpayments (Arts. 110 to 112) -/
+
+/-- Art. 110: where the institution that provided benefits takes action against a person who
+    received benefits not due, the institution of the place of residence of that person (or the
+    institution designated by the competent authority of the Member State of residence) lends its
+    good offices. The Member State whose institution helps; `none` if the person resides in the
+    creditor's own State. Arts. 75 to 85 of Regulation 987/2009 replace the good offices by
+    requests for information, notification and recovery (`CrossBorderRecovery`). -/
+def goodOffices (creditor residence : MemberState) : Option MemberState :=
+  if creditor = residence then none else some residence
+
+/-- Art. 111(1) and (2): an institution that overpaid invalidity, old-age or survivors' benefits
+    when awarding or reviewing them under Chapter 3 of Title III of Regulation 1408/71 may ask the
+    institution of another Member State paying corresponding benefits to deduct the overpayment
+    from the arrears it pays; what cannot be deducted from the arrears follows para. 2, a deduction
+    from the amounts it pays, if the legislation of the creditor allows the request
+    (`requestAllowed`) and within the limits of the legislation of the paying institution
+    (`RecoveryAndOffsetting.Means`, reused). The amount transferred to the creditor. -/
+def art111Pension (requestAllowed : Bool) (undue : Nat) (m : RecoveryAndOffsetting.Means) :
+    Nat :=
+  min undue m.arrears + (if requestAllowed then min (undue - m.arrears) m.ongoingDeductible else 0)
+
+/-- Art. 111(2): any other overpayment, deducted from the amounts the other institution pays,
+    under the conditions and within the limits of both legislations. The same rule as Art. 72(1)
+    of Regulation 987/2009 (`RecoveryAndOffsetting.art72_1Deduction`). -/
+def art111_2 (requestAllowed : Bool) (undue : Nat) (m : RecoveryAndOffsetting.Means) : Nat :=
+  RecoveryAndOffsetting.art72_1Deduction requestAllowed undue m
+
+/-- Art. 111(3): a body that gave assistance during a period of entitlement to benefits under the
+    legislation of another Member State, and is legally entitled to reclaim those benefits, may
+    ask for the deduction of the assistance; for a family member, from the amounts paid for that
+    family member. The same rule as Art. 72(3) of Regulation 987/2009. -/
+def art111_3 (entitledToReclaim concurrentEntitlement : Bool) (assistance : Nat)
+    (m : RecoveryAndOffsetting.Means) : Nat :=
+  RecoveryAndOffsetting.art72_3Deduction entitledToReclaim concurrentEntitlement assistance m
+
+/-- Art. 111(1) and (2) together: when the creditor's legislation allows the request, a pension
+    overpayment is recovered from arrears and ongoing payments as far as they go, as any other
+    overpayment. -/
+theorem art111Pension_eq (undue : Nat) (m : RecoveryAndOffsetting.Means) :
+    art111Pension true undue m = RecoveryAndOffsetting.offsetAmount undue m := by
+  simp only [art111Pension, RecoveryAndOffsetting.offsetAmount, ↓reduceIte]
+  omega
+
+/-- Art. 111(1) against Art. 72(2) of Regulation 987/2009: 574/72 never recovers less from a
+    pension overpayment. Art. 72(2) uses arrears only, and only if the creditor communicates the
+    amount within two months; Art. 111(1) has no time limit and passes the remainder to para. 2. -/
+theorem art111_ge_art72_2 (hol : List Date) (c : RecoveryAndOffsetting.PensionArrearsCase)
+    (r : Bool) (o : Nat) :
+    c.transferred hol ≤ art111Pension r c.undue ⟨c.arrears, o⟩ := by
+  simp only [RecoveryAndOffsetting.PensionArrearsCase.transferred, art111Pension]
+  split <;> omega
+
+/-- Art. 112: an overpayment, made directly or through another institution. -/
+structure Overpayment where
+  /-- Recovery by deduction under Art. 111 is possible. -/
+  offsetPossible : Bool
+  /-- Recovery from the recipient under the legislation of the institution is possible (Case
+      199/88 Cabras: Art. 111 is only an option, and the institution may recover directly). -/
+  directRecoveryPossible : Bool
+  /-- The payment not due results from fraud. -/
+  fraud : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 112: where recovery has become impossible, the amounts remain finally chargeable to the
+    institution that made the payment, save where it results from fraud. Recovery is impossible
+    only if neither deduction nor direct recovery is possible (Cabras: the lack of arrears in
+    another Member State does not make recovery impossible). -/
+def finallyChargeable (o : Overpayment) : Bool :=
+  !o.offsetPossible && !o.directRecoveryPossible && !o.fraud
+
+/-- Case 199/88 Cabras, point 2: an institution that overpaid during a recalculation, where the
+    other institution holds no arrears, does not bear the overpayment if it can recover it from
+    the recipient. -/
+theorem cabras (fraud : Bool) : finallyChargeable ⟨false, true, fraud⟩ = false := by
+  simp [finallyChargeable]
+
+/-- Art. 112: a fraudulent payment never remains finally chargeable to the institution. -/
+theorem fraud_not_chargeable (o : Overpayment) (h : o.fraud = true) :
+    finallyChargeable o = false := by
+  simp [finallyChargeable, h]
+
+/-! ## International transport (Art. 113) -/
+
+/-- Art. 113: benefits in kind provided to a person employed in international transport. -/
+inductive TransportCase where
+  /-- Para. 1: provided by the institution of the place of stay on the presumption of
+      Art. 20(1) or 62(1) of the implementing Regulation, the competent institution not
+      recognising the right. -/
+  | rightNotRecognised
+  /-- Para. 2: provided on presentation of the certified statement of Art. 20(1) or 62(1) to a
+      person who had not applied before to the institution of the place of stay and is not
+      entitled. -/
+  | certifiedStatement
+  deriving DecidableEq, Repr
+
+/-- The institution that refunds the institution of the place of stay. -/
+inductive Refunder where
+  | competentInstitution
+  /-- The institution shown as competent in the certified statement, or another institution
+      designated by the competent authority. -/
+  | shownCompetentOrDesignated
+  deriving DecidableEq, Repr
+
+/-- Art. 113(1) and (2): who refunds. Para. 3: the same institution debits the recipient with the
+    value of the benefits not due and notifies the debit to the Audit Board. -/
+def refunder113 : TransportCase → Refunder
+  | .rightNotRecognised => .competentInstitution
+  | .certifiedStatement => .shownCompetentOrDesignated
+
+/-- Art. 113(1) to (3): the institution of the place of stay is always refunded in full and the
+    recipient debited with the same amount. The amounts (refund, debit). -/
+def settle113 (value : Nat) : Nat × Nat := (value, value)
+
+/-! ## Provisional benefits in a dispute (Art. 114) -/
+
+/-- Art. 114: the subject of the dispute between the institutions or authorities of two or more
+    Member States. -/
+inductive DisputeSubject where
+  /-- Which legislation applies under Title II of Regulation 1408/71. -/
+  | legislation
+  /-- Which institution should provide the benefits. -/
+  | institution
+  deriving DecidableEq, Repr
+
+/-- A dispute under Art. 114. -/
+structure Dispute114 where
+  subject : DisputeSubject
+  concerned : List MemberState
+  residence : MemberState
+  /-- The Member State of the institution to which the claim was first submitted. -/
+  firstSubmitted : MemberState
+  /-- The person could claim benefits if there were no dispute. -/
+  entitledAbsentDispute : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 114: the person provisionally receives the benefits of the legislation of the institution
+    of the place of residence or, if not residing in one of the Member States concerned, of the
+    institution to which the claim was first submitted, whatever the subject of the dispute. -/
+def art114 (d : Dispute114) : Option MemberState :=
+  if d.entitledAbsentDispute then
+    some (if d.residence ∈ d.concerned then d.residence else d.firstSubmitted)
+  else none
+
+/-- Art. 114 and Art. 6(2) of Regulation 987/2009 give the same provisional benefits
+    (`ImplementingGeneralProvisions.provisionalBenefits`). -/
+theorem art114_eq_art6_2 (d : Dispute114) :
+    art114 d = ImplementingGeneralProvisions.provisionalBenefits
+      ⟨d.concerned, d.residence, d.firstSubmitted, d.entitledAbsentDispute⟩ := rfl
+
+/-- Art. 114 against Art. 6(1) of Regulation 987/2009 in a dispute on the applicable legislation:
+    a person residing in France and working only in Luxembourg, France and Luxembourg disagreeing.
+    Under 574/72 the person provisionally receives French benefits (residence); under 987/2009 the
+    person is provisionally subject to Luxembourg legislation (Art. 6(1)(a), the only State of
+    activity). -/
+theorem art114_vs_art6_1 :
+    art114 ⟨.legislation, [.FR, .LU], .FR, .LU, true⟩ = some .FR ∧
+      ImplementingGeneralProvisions.provisionalLegislation ⟨[.FR, .LU], .FR, [.LU], .LU⟩ =
+        .LU := by
+  decide
+
+/-! ## Medical examinations (Art. 115) -/
+
+/-- The procedure followed by the institution of the place of stay or residence. -/
+inductive ExamProcedure where
+  /-- The procedure of the legislation it administers. -/
+  | ownLegislation
+  /-- The procedure the competent institution indicates on request. -/
+  | askCompetent
+  deriving DecidableEq, Repr
+
+/-- Art. 115: the institution of the place of stay or residence that carries out a medical
+    examination under Art. 87 of Regulation 1408/71 follows the procedures of its own legislation;
+    in their absence it asks the competent institution which procedures to apply. Art. 87(1) of
+    Regulation 987/2009 keeps the first rule, adds that the debtor institution informs it of any
+    special requirements, and has no fallback. -/
+def art115 (ownProcedures : Bool) : ExamProcedure :=
+  if ownProcedures then .ownLegislation else .askCompetent
+
+/-- Art. 115: the examining Member State is the one of the place of stay or residence when it is
+    not the competent one, as under Art. 87(1) of Regulation 987/2009
+    (`ImplementingFinalProvisions.examiningState`, reused). -/
+theorem examining_state (c : ImplementingFinalProvisions.Check) (s : MemberState)
+    (h : ImplementingFinalProvisions.examiningState c = some s) : s = c.stayState :=
+  (ImplementingFinalProvisions.examiningState_other c s h).1
+
+/-! ## Agreements of Annex 5 (Arts. 116 and 121) -/
+
+/-- Art. 121(2): the day preceding 1 October 1972. -/
+def dayBefore1October1972 : Date := ⟨1972, 9, 30⟩
+
+/-- Arts. 116 and 121: an agreement between Member States or their competent authorities. -/
+inductive Agreement where
+  /-- Art. 116(1): an agreement under Art. 92(2) of Regulation 1408/71 (recovery of
+      contributions), to be entered in Annex 5. -/
+  | contributions
+  /-- Art. 116(2): an agreement for the implementation of Art. 51 of Regulation 1408/71,
+      concluded before. -/
+  | revalorisation
+  /-- Art. 121(1): an agreement supplementing the administrative procedure. -/
+  | supplementary
+  /-- Art. 121(2): a similar agreement in force on 30 September 1972 (with the date from which it
+      was in force). -/
+  | preexisting (inForceFrom : Date)
+  deriving DecidableEq, Repr
+
+/-- Arts. 116 and 121: the agreement applies under the implementing Regulation if it is entered
+    in Annex 5; an agreement of Art. 121(2) must also have been in force on 30 September 1972.
+    Assumption: an agreement of Art. 116(1) or Art. 121(1) not yet entered in Annex 5 has no effect
+    under the implementing Regulation (the text says it "shall be entered", "are listed"). -/
+def agreementApplies (a : Agreement) (inAnnex5 : Bool) : Bool :=
+  match a with
+  | .preexisting f => decide (f ≤ dayBefore1October1972) && inAnnex5
+  | _ => inAnnex5
+
+/-- Art. 121(2) and Art. 9(3) of Regulation 987/2009
+    (`ImplementingGeneralProvisions.oldAgreementContinues`): an agreement in force since before
+    1 October 1972 and listed in Annex 5 to 574/72 and in Annex 1 to 987/2009 runs on under both
+    Regulations. -/
+theorem agreement_chain (f : Date) (hf : f ≤ dayBefore1October1972) :
+    agreementApplies (.preexisting f) true = true ∧
+      ImplementingGeneralProvisions.oldAgreementContinues f true true = true := by
+  have h2 : f ≤ ImplementingGeneralProvisions.dayBeforeEntryIntoForce :=
+    Nat.le_trans hf (by decide)
+  simp [agreementApplies, ImplementingGeneralProvisions.oldAgreementContinues, hf, h2]
+
+/-! ## Electronic data processing (Arts. 117 to 117c) -/
+
+/-- The bodies of Title VIa. -/
+inductive Actor where
+  | administrativeCommission
+  | technicalCommission
+  | memberStates
+  | europeanCommission
+  deriving DecidableEq, Repr
+
+/-- The tasks of Title VIa. -/
+inductive Task where
+  /-- Art. 117(1): adapting the models of documents, routing channels and transmission
+      procedures to new data processing techniques. -/
+  | adaptModels
+  /-- Art. 117(2): ensuring the general application of the adapted models and procedures. -/
+  | ensureApplication
+  /-- Art. 117a(1), first subparagraph: furthering the use of telematic services. -/
+  | furtherTelematics
+  /-- Art. 117a(1), second subparagraph: supporting activities of common interest. -/
+  | supportCommonInterest
+  /-- Art. 117a(2): adopting the common architecture rules (security, standards). -/
+  | architectureRules
+  /-- Art. 117b(1): managing a Member State's own part of the telematic services, under the
+      Community rules on the protection of personal data. -/
+  | manageOwnPart
+  /-- Art. 117b(2): laying down the operation of the common part. -/
+  | operateCommonPart
+  /-- Art. 117c(1): setting up the Technical Commission and its methods and composition. -/
+  | setUpTechnicalCommission
+  /-- Art. 117c(2): gathering documents, studies, reports and opinions, other tasks referred. -/
+  | technicalWork
+  deriving DecidableEq, Repr
+
+/-- Title VIa: who does what. -/
+def responsible : Task → Actor
+  | .adaptModels | .ensureApplication | .architectureRules | .operateCommonPart
+  | .setUpTechnicalCommission => .administrativeCommission
+  | .furtherTelematics | .manageOwnPart => .memberStates
+  | .supportCommonInterest => .europeanCommission
+  | .technicalWork => .technicalCommission
+
+/-- Art. 117c(1): the Technical Commission delivers reports and a reasoned opinion before the
+    decisions taken pursuant to Arts. 117, 117a and 117b; Art. 117(1) and 117a(2) add that the
+    Administrative Commission acts on its proposals. The decisions concerned. -/
+def needsTechnicalOpinion : Task → Bool
+  | .adaptModels | .ensureApplication | .architectureRules | .operateCommonPart => true
+  | _ => false
+
+/-- Art. 117c(1): a decision of the Administrative Commission under Title VIa is properly taken
+    only after the reasoned opinion of the Technical Commission. -/
+def decisionProper (t : Task) (opinionDelivered : Bool) : Bool :=
+  !needsTechnicalOpinion t || opinionDelivered
+
+/-- Art. 117c(1): every decision that needs the opinion of the Technical Commission is one of the
+    Administrative Commission. -/
+theorem opinion_for_commission (t : Task) (h : needsTechnicalOpinion t = true) :
+    responsible t = .administrativeCommission := by
+  cases t <;> simp_all [needsTechnicalOpinion, responsible]
+
+/-! ## Transitional provisions for pensions (Arts. 118 to 119a) -/
+
+/-- Art. 118: 1 October 1972, the date of implementation for employed persons (the later date of
+    implementation in a Member State is an input of the functions below). -/
+def employedDate : Date := ⟨1972, 10, 1⟩
+
+/-- Art. 119: 1 July 1982, the date of implementation for self-employed persons (Regulation (EEC)
+    No 1390/81). -/
+def selfEmployedDate : Date := ⟨1982, 7, 1⟩
+
+/-- Art. 119a: 1 January 1987, the date from which the last part of Art. 15(1)(a) (Regulation
+    (EEC) No 3811/86) applies. -/
+def date3811 : Date := ⟨1987, 1, 1⟩
+
+/-- Arts. 118(1), 119(1) and 119a(1): a claim for a contingency that arose before the date
+    `inForce`, not awarded before it, for benefits due for an earlier period, gives rise to a
+    double award: before that date under the Regulation (or the agreements between the Member
+    States) in its previous form, from that date under the Regulation, the person keeping the
+    previous amount if higher. The rule is the one of Art. 94(1) of Regulation 987/2009, reused
+    (`PensionProcedure.doubleAward` and `PensionProcedure.transitionalAmount`). The monthly amount
+    due. `none`: no double award. -/
+def transitional (inForce contingency month : Date) (awardedBefore benefitsDueBefore : Bool)
+    (previousRules newRules : Nat) : Option Nat :=
+  if PensionProcedure.doubleAward inForce contingency awardedBefore benefitsDueBefore then
+    some (PensionProcedure.transitionalAmount inForce month previousRules newRules)
+  else none
+
+/-- Arts. 118(1) and 119(1): the double award never lowers the pension below the previous
+    rules. -/
+theorem transitional_no_loss (i c m : Date) (a b : Bool) (o n x : Nat)
+    (h : transitional i c m a b o n = some x) : o ≤ x := by
+  unfold transitional at h
+  split at h
+  · cases h; exact PensionProcedure.transitional_no_loss i m o n
+  · cases h
+
+/-- Arts. 118(2) and 119(2): the automatic reassessment of benefits awarded before the date may
+    not reduce them (`PensionProcedure.reassessed`, as Art. 94(2) of 987/2009). Art. 119a(2) has
+    no such clause: the reassessment is "in accordance with the provisions of the Regulation"
+    (assumption: the amount under the Regulation, even if lower; the reservation "without
+    prejudice to the provisions of Article 3", also in the French text, is not modelled). -/
+def reassessed (guarantee : Bool) (awarded underRegulation : Nat) : Nat :=
+  if guarantee then PensionProcedure.reassessed awarded underRegulation else underRegulation
+
+/-- Art. 119a(2) against Arts. 118(2) and 119(2): only the latter protect the amount awarded. -/
+theorem reassessment_119a_may_reduce :
+    reassessed false 500 450 = 450 ∧ reassessed true 500 450 = 500 := by
+  decide
+
+/-- Art. 119a(4): the end of the year from 1 January 1987 for the request of Art. 119a(3)
+    (Regulation 1182/71, as for Art. 87(6) of 883/2004 in `OldPensionCoordination.reviewDeadline`,
+    assumption). -/
+def revisionDeadline (hol : List Date) : Date := Reg1182_71.periodEndDate hol date3811 (.years 1)
+
+/-- Art. 119a(3) to (5): the effect of a request to revise a pension awarded before 1 January 1987
+    in the light of Regulation 3811/86. Within one year: rights from 1 January 1987, or from the
+    date of entitlement to the pension if later, without forfeiture or limitation. Later: from the
+    date of the request, national rules on forfeiture and limitation applying, unless more
+    favourable national provisions (`OldPensionCoordination.lateReviewFrom`, reused). The type of
+    the request and of the effect are those of Art. 87(5) to (7) of Regulation 883/2004. -/
+def revision119a (hol : List Date) (r : OldPensionCoordination.ReviewRequest) (entitlement : Date) :
+    Option ThirdCountryNationalsSS.Effect :=
+  if !r.pensionBefore then none
+  else if r.lodged.toDays ≤ (revisionDeadline hol).toDays then
+    some ⟨if date3811 < entitlement then entitlement else date3811, false⟩
+  else some ⟨OldPensionCoordination.lateReviewFrom date3811 r, true⟩
+
+/-- Art. 119a(4) and (5) against Art. 87(6) and (7) of Regulation 883/2004
+    (`OldPensionCoordination.reviewEffect`): the same structure with one year instead of two. A
+    request lodged on 1 June 1988 is late under Art. 119a, but would be in time under a two-year
+    rule from the same date. -/
+theorem one_year_not_two :
+    let r : OldPensionCoordination.ReviewRequest := ⟨true, ⟨1988, 6, 1⟩, none⟩
+    revision119a [] r ⟨1980, 1, 1⟩ = some ⟨⟨1988, 6, 1⟩, true⟩ ∧
+      OldPensionCoordination.reviewEffect [] date3811 r = some ⟨date3811, false⟩ := by
+  decide
+
+/-! ## Students and the Annexes (Arts. 120 and 122) -/
+
+/-- Art. 120: the implementing Regulation applies by analogy to students, where appropriate, with
+    the exception of Arts. 10 and 10a. -/
+def appliesToStudents (article : String) : Bool := !(["10", "10a"].contains article)
+
+/-- Art. 120 is consistent with Chapter 7 of Regulation 1408/71: a student has no right under
+    Art. 73 (`OldFamilyBenefits.art73Applies`), and the overlap rules of Arts. 10 and 10a that
+    implement it do not apply to him. -/
+theorem students_no_family_overlap :
+    appliesToStudents "10" = false ∧ appliesToStudents "10a" = false ∧
+      OldFamilyBenefits.art73Applies .student = false := by
+  decide
+
+/-- Art. 122: the Annexes are amended by a Commission Regulation at the request of the Member
+    State or Member States concerned or their competent authorities, after the unanimous opinion of
+    the Administrative Commission. Art. 92 of Regulation 987/2009 instead allowed the amendment of
+    its Annexes 1 to 5 at the request of the Administrative Commission, until its deletion on
+    1 November 2026. -/
+def annexAmendmentProper (requestedByMemberStates unanimousOpinion : Bool) : Bool :=
+  requestedByMemberStates && unanimousOpinion
+
+end EuLaw.Social.OldImplementingFinalProvisions

@@ -68,9 +68,9 @@ that of the person's working week, not of the scheme, and weeks and months are c
 the person's own days, not the six-day scheme (`five_day_weeks_months_differ`,
 `seven_day_weeks_months_differ`; equal for the six-day week, `six_day_weeks_months_agree`); a full
 year does not stay a full year (`full_year_not_kept`); hours are converted; both coinciding
-compulsory periods count under double affiliation (`double_affiliation_differs`); a claimant residing in a
-Member State whose legislation applied to him submits the claim there and has no choice of the
-last State (`no_choice_of_last_state`); the date of the claim has no derogation for undisclosed
+compulsory periods count under double affiliation (`double_affiliation_differs`); a claimant
+residing in a Member State whose legislation applied to him submits the claim there and has no
+choice of the last State (`no_choice_of_last_state`); the date of the claim has no derogation for undisclosed
 periods (`no_late_disclosure_derogation`); a single institution pays provisionally, and the
 payment is not open to appeal (`at_most_one_provisional_payer`); the degree of invalidity is
 decided by the investigating institution without the condition of Annex VII

@@ -349,15 +349,19 @@ theorem lateReviewFrom_le (start : Date) (r : ReviewRequest)
 inductive PensionItem where
   /-- An invalidity, old-age or survivor's pension. -/
   | pension
-  /-- An increase in or supplement to a pension in respect of children. -/
+  /-- An increase in or supplement to a pension in respect of children, other than one of an
+      insurance scheme for accidents at work and occupational diseases (Art. 77(1)). -/
   | childIncrease
-  /-- An orphan's pension. -/
+  /-- An orphan's pension to be granted under Chapter 8: the deceased was at any time covered
+      by a scheme listed in Annex VIII (Art. 78a), and the pension is not one of a special
+      scheme for civil servants (Art. 79a(1)). Any other orphan's pension is a `pension`. -/
   | orphansPension
   deriving DecidableEq, Repr
 
 /-- Art. 44(1) and (3): the chapter determines the rights to benefits, except increases in or
-    supplements to pensions in respect of children and orphans' pensions, which are granted
-    under Chapter 8. -/
+    supplements to pensions in respect of children and the orphans' pensions "to be granted in
+    accordance with the provisions of Chapter 8". Which orphans' pensions those are is decided
+    by Arts. 78a and 79a (`OldFamilyBenefits.chapterOf`). -/
 def inChapter3 : PensionItem → Bool
   | .pension => true
   | .childIncrease | .orphansPension => false

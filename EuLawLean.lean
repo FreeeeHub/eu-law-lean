@@ -1441,6 +1441,8 @@ import EuLawLean.Social.MinimumWages
 import EuLawLean.Social.MinimumWagesTests
 import EuLawLean.Social.FamilyBenefits
 import EuLawLean.Social.FamilyBenefitsTests
+import EuLawLean.Social.OldFamilyBenefits
+import EuLawLean.Social.OldFamilyBenefitsTests
 import EuLawLean.Social.OccupationalSafety
 import EuLawLean.Social.OccupationalSafetyTests
 import EuLawLean.Social.PPEUse

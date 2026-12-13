@@ -320,6 +320,8 @@ import EuLawLean.InternalMarket.MarketSurveillance
 import EuLawLean.InternalMarket.MarketSurveillanceTests
 import EuLawLean.InternalMarket.SwissInsurance
 import EuLawLean.InternalMarket.SwissInsuranceTests
+import EuLawLean.InternalMarket.SwissInsuranceImplementation
+import EuLawLean.InternalMarket.SwissInsuranceImplementationTests
 import EuLawLean.InternalMarket.MeasuringInstruments
 import EuLawLean.InternalMarket.MeasuringInstrumentsTests
 import EuLawLean.InternalMarket.PressureEquipment

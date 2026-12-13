@@ -1,5 +1,6 @@
 import EuLawLean.Time.Reg1182_71
 import EuLawLean.Environment.EnvironmentalInformation
+import EuLawLean.Environment.IndustrialEmissions
 import EuLawLean.Environment.Waste
 import EuLawLean.Institutions.Comitology
 
@@ -649,6 +650,57 @@ def WasteTransferReport.safeguardsMet (record : WasteTransferReport)
           record.siteName.safeguardsMet && record.siteAddress.safeguardsMet)))
   | _ => none
 
+/-- Arts. 6(2) and 7(1), Decision (EU) 2026/2267, Art. 4(1) and (3):
+    distinguish an installation outside the Portal scope from an in-scope
+    installation whose first reporting year cannot be determined yet. -/
+inductive PortalReportingStart where
+  | firstYear (year : Nat) | outside | unresolved
+  deriving DecidableEq, Repr
+
+/-- Decision (EU) 2026/2267, Art. 4(1) and (3): the postponed years apply
+    only to in-scope pig or poultry installations outside the IED as it
+    stood on 3 August 2024. The other cases begin in 2027. Supply installed
+    capacity in thousandths of an LSU. Historical IED scope is a finding
+    about the Directive version, so a present-day herd cannot settle it. -/
+inductive PortalInstallationScope where
+  | outside
+  | otherInScope
+  | pigOrPoultryInScope (coveredByIEDOn3August2024 : Option Bool)
+      (capacityMilliLsu : Option Nat)
+  deriving DecidableEq, Repr
+
+/-- Decision (EU) 2026/2267, Art. 4(3): reuse the IED model's unweighted LSU
+    coefficients for capacity. The operator supplies the historical scope
+    finding separately. The herd facts represent installed capacity. -/
+def PortalInstallationScope.forHerd (herd : IndustrialEmissions.Herd)
+    (coveredByIEDOn3August2024 : Option Bool) : PortalInstallationScope :=
+  .pigOrPoultryInScope coveredByIEDOn3August2024 (some herd.totalMilliLsu)
+
+/-- Arts. 6(2) and 7(1), Decision (EU) 2026/2267, Art. 4(1) and (3):
+    this is the reporting year, not the later year of submission. The
+    600 LSU tier takes precedence over the 400 LSU tier. The fixed Portal
+    reporting years are independent of later changes to the IED calendar. -/
+def PortalInstallationScope.reportingStart : PortalInstallationScope → PortalReportingStart
+  | .outside => .outside
+  | .otherInScope | .pigOrPoultryInScope (some true) _ => .firstYear 2027
+  | .pigOrPoultryInScope (some false) (some capacity) =>
+    .firstYear (if 600_000 ≤ capacity then 2030 else if 400_000 ≤ capacity then 2031 else 2032)
+  | .pigOrPoultryInScope _ _ => .unresolved
+
+/-- Art. 7(1) and Decision (EU) 2026/2267, Art. 4(1) and (3):
+    determine whether a reporting year is covered by the installation's
+    administrative and thematic reporting schedule. -/
+def PortalReportingStart.reportRequired (start : PortalReportingStart) (year : Nat) :
+    Option Bool :=
+  match start with
+  | .firstYear first => some (decide (first ≤ year))
+  | .outside => some false
+  | .unresolved => none
+
+/-- Art. 6(1)(d) and Decision (EU) 2026/2267, Art. 4(2) and Annex V:
+    raw-material reporting has its own first mandatory reporting year. -/
+def rawMaterialsFirstReportingYear : Nat := 2028
+
 /-- Art. 6(1)(d) and Decision (EU) 2026/2267, Annex V, Table 1: the
     reportable raw-material fields. The quantities are annual installation
     totals, in tonnes, assessed on the basis defined in that Annex. -/
@@ -663,7 +715,7 @@ inductive RawMaterialField where
     Reporting is optional for 2027 and mandatory from 2028. -/
 def requiredRawMaterialField (reportingYear : Nat) (mainActivity : String) :
     Option RawMaterialField :=
-  if reportingYear < 2028 then none
+  if reportingYear < rawMaterialsFirstReportingYear then none
   else
     match mainActivity with
     | "A-3.4" => some .blastFurnaceSlag
@@ -982,6 +1034,18 @@ theorem firstYearEqualThresholdStatusRequired (firstYear : Nat)
     memberStateStatusReportRequired .equal firstYear firstYear frequency priorStatus =
       some true := by
   simp [memberStateStatusReportRequired]
+
+/-- Arts. 6(2) and 7(1), Decision (EU) 2026/2267, Arts. 4 and 6:
+    apply the installation's first reporting year to the Member State's
+    non-exceedance declaration. Use the ordinary operator route, since
+    Art. 6(11) excludes paragraph 2 on the facility-only route. -/
+def scheduledMemberStateStatusReportRequired (installation : PortalInstallationScope)
+    (status : ThresholdStatus) (reportingYear : Nat) (frequency : BelowThresholdFrequency)
+    (priorStatus : Option ThresholdStatus) : Option Bool :=
+  match installation.reportingStart with
+  | .firstYear first => memberStateStatusReportRequired status reportingYear first frequency priorStatus
+  | .outside => some false
+  | .unresolved => none
 
 /-- Art. 6(2), second subparagraph: a return to the threshold triggers a new
     status report even where the Member State chose the reduced frequency. -/

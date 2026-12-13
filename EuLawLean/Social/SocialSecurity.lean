@@ -87,13 +87,26 @@ Assumptions (also stated at each definition):
 
 Not modelled: Art. 11(2), (4) and (5) (cash benefits, vessels, flight crew), Art. 14(5a), (10)
 to (12) of 987/2009 (registered office, 24-month reassessment, non-EU residence and employers),
-procedures (A1 attestations, Arts. 15 to 21 of 987/2009), Art. 16(2), Art. 65a(3) of the
-previous text (export with extension up to the end of entitlement) and the specific
-Danish, Luxembourg and other national rules in the Annexes. The rest of the pensions chapter
-(Arts. 50, 52(2), (4) and (5), 53 to 56, 57(4), 58 and 59) is in
-`EuLawLean/Social/PensionCoordination.lean`; Arts. 60a to 64a (aggregation, competence,
-reference salary, residence rules and the rest of Art. 64) are in
-`EuLawLean/Social/UnemploymentBenefits.lean`.
+Art. 16(2), Art. 65a(3) of the previous text (export with extension up to the end of
+entitlement) and the specific Danish, Luxembourg and other national rules in the Annexes. The
+transitional period of Art. 87b(4), first and second subparagraphs, is in
+`EuLawLean/Social/CoordinationPrinciples.lean` (see `applicableLegislation`).
+
+Other parts of the two Regulations are modelled in other modules of `EuLawLean/Social/`:
+* Regulation 883/2004: Art. 1 and Art. 15 in `CoordinationDefinitions`; Arts. 2 to 5, 7 to 10,
+  14, 66 and 87 to 87b in `CoordinationPrinciples`; sickness benefits in `SicknessBenefits`
+  (Arts. 17 to 21 and 31 to 35) and `PensionersSickness` (Arts. 22 to 30); invalidity in
+  `Invalidity`; accidents at work and death grants in `AccidentsAtWork`; the rest of the
+  pensions chapter (Arts. 50, 52(2), (4) and (5), 53 to 56, 57(4), 58 and 59) in
+  `PensionCoordination` and `PensionSpecialSchemes`; Arts. 60a to 64a (aggregation, competence,
+  reference salary, residence rules and the rest of Art. 64) in `UnemploymentBenefits`; family
+  benefits and special non-contributory cash benefits in `FamilyBenefits`; Title IV and
+  Arts. 88 to 91 in `AdministrativeCommission`; Title V in `CoordinationCooperation`.
+* Regulation 987/2009: Title I in `ImplementingGeneralProvisions`; Title II (Arts. 15 to 21,
+  procedures and A1 attestations) in `ApplicableLegislationProcedure`; Title III in
+  `SicknessProcedure`, `AccidentsProcedure`, `PensionProcedure` and
+  `UnemploymentFamilyProcedure`; Title IV in `Reimbursements`, `RecoveryAndOffsetting` and
+  `CrossBorderRecovery`; Title V in `ImplementingFinalProvisions`.
 -/
 
 namespace EuLaw.Social.SocialSecurity

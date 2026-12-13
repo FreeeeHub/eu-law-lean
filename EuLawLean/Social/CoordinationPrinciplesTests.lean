@@ -391,7 +391,8 @@ def postedIn2029 : Situation :=
 #guard familyVersion ⟨2028, 11, 1⟩ == .current
 
 -- Unemployment: a frontier worker who claimed on 1 October 2028 stays under the old Chapter 6 in
--- 2029, while `art65Version`, which looks at the date of the situation, gives the new one.
+-- 2029; one who claimed in 2029 (by default `claimDate` is the date of the situation) gets the
+-- new one.
 def frontierWorker : UnemployedPerson :=
   { date := in2029, residence := .FR, competent := .BE, kind := .wholly, frontierWorker := true }
 #guard art65Version frontierWorker == .reformed

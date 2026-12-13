@@ -83,7 +83,7 @@ Fetched from CELLAR and read in their operative parts:
   otherwise the decision is discretionary and is an input. `mustGrant` applies Art. 20(2) of
   883/2004 alone: Art. 26(2) of Regulation (EC) No 987/2009 allows a refusal to a person who does
   not reside in the competent State when the same treatment can be given in time in the
-  competent State itself, which is not modelled.
+  competent State itself; that ground is modelled in `EuLawLean/Social/SicknessProcedure.lean`.
 * Art. 20(1), new: authorisation is sought for benefits in kind under Art. 1, point (va)(i), that
   is medical care. From 2 November 2028 travel to receive long-term care benefits in kind is
   outside Art. 20; the model then applies Art. 19(1), which covers benefits in kind which become
@@ -105,12 +105,15 @@ Fetched from CELLAR and read in their operative parts:
 National law is an input: who is insured or a member of the family (Art. 1(c) and (i)), what is
 in the basket of benefits, the time limits, the amounts. The lists of the Administrative
 Commission (Arts. 19(2), 33(2), 33a(1), former Art. 34(2)) and the Member States that use fixed
-amounts (Art. 35(2), Annex 3 to Regulation 987/2009) are inputs, as is Annex XII. Not modelled:
-Arts. 22 to 30 (pension claimants and pensioners), Art. 34(3) in its new version (priority rules
-of Art. 68(1)), Art. 10, the implementing rules of Regulation 987/2009 (Arts. 22 to 32 and 62 to
-69, including Art. 26(7), which codifies the complementary reimbursement for authorised
-treatment), Directive 2011/24/EU on patients' rights in cross-border healthcare, and the
-adaptations of Annex III for the EEA EFTA States and Switzerland. The entry for the United
+amounts (Art. 35(2), Annex 3 to Regulation 987/2009) are inputs here, as is Annex XII. Not
+modelled: Art. 34(3) in its new version (priority rules of Art. 68(1)) and the adaptations of
+Annex III for the EEA EFTA States and Switzerland. Modelled in other modules of
+`EuLawLean/Social/`: Arts. 22 to 30 (pension claimants and pensioners) in `PensionersSickness`;
+Art. 10 in `CoordinationPrinciples`; the implementing rules of Regulation 987/2009, Arts. 22 to
+32 (including Art. 26(7), which codifies the complementary reimbursement for authorised
+treatment) in `SicknessProcedure` and Arts. 62 to 69 and Annex 3 in `Reimbursements`; Directive
+2011/24/EU on patients' rights in cross-border healthcare in
+`EuLawLean/Health/CrossBorderHealthcare.lean`. The entry for the United
 Kingdom in Annex III has no counterpart in `MemberState`, and Annex III before 1 May 2014 (the
 entries ended by Art. 87(10a)) is not modelled.
 -/
@@ -429,7 +432,7 @@ def availableInTime (r : Request) : Bool :=
     among the benefits of the State of residence and cannot be given there within a medically
     justifiable time limit. This is Art. 20(2) of 883/2004 alone: Art. 26(2) of Regulation
     987/2009 also allows a refusal when the treatment can be given in time in the competent
-    State, which is not modelled. -/
+    State, which is modelled in `EuLawLean/Social/SicknessProcedure.lean`. -/
 def mustGrant (r : Request) : Bool := r.inBasket && !availableInTime r
 
 /-- Art. 20(1) and (2): the authorisation is granted if it must be, or if the competent
@@ -604,7 +607,7 @@ theorem average_ignores_foreign (competent : MemberState) (first last : Nat)
 inductive Section where
   /-- Section 1: Arts. 17 to 21. -/
   | insuredPersons
-  /-- Section 2: Arts. 23 to 30 (not modelled here). -/
+  /-- Section 2: Arts. 23 to 30 (modelled in `PensionersSickness`). -/
   | pensioners
   deriving DecidableEq, Repr
 

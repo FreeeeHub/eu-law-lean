@@ -6,7 +6,8 @@ import EuLawLean.Statistics.ESSPROS
 ELI: https://eur-lex.europa.eu/eli/reg/2011/263/oj/eng
 OJ L 71, 18 March 2011, p. 4. In force. The text used on 13 December 2026 is CELEX
 32011R0263, retrieved from CELLAR: the act has never been amended and CELLAR has no
-consolidated version of it (it only records its incorporation into the EEA Agreement).
+consolidated version of it (it only links the act to two EEA Joint Committee decisions,
+CELEX 22011D0107 and 22023D0641, which cite it).
 
 The act implements Arts. 5(2) and 7(3) of Regulation (EC) No 458/2007 (ESSPROS), modelled in
 `EuLawLean/Statistics/ESSPROS.lean`. That module already holds the two figures of Art. 1
@@ -56,8 +57,8 @@ and their types (`Risk`, `BenefitForm`, `Intervention`, `Instrument`, `SpecificU
   benefits in kind, levies of another kind and levies paid by someone else are not deducted.
 * Annex III point 1: Eurostat publishes by Member State only after aggregation across schemes,
   even if the Member State agrees to full dissemination (points 3 and 4 concern specific users
-  only). Whether a liable benefit is liable is an input: liable is not the same as bearing a
-  positive levy.
+  only). Whether a benefit is liable to taxes or social contributions is an input: liable is
+  not the same as bearing a positive levy.
 
 ## Not modelled
 
@@ -332,8 +333,9 @@ def groupTotals (items : List (Nat × Nat)) : Nat × Nat :=
   ((items.map Prod.fst).sum, (items.map Prod.snd).sum)
 
 /-- Annex I points 3.1 to 3.3: the average rate of a group is the sum of the levies divided by
-    the sum of gross benefits, so the formula applied to the group equals the sum of the net
-    amounts of its benefits. -/
+    the sum of gross benefits. Gross benefits of the group less its levies equal the sum of the
+    amounts net of levies of its benefits; with `net_eq_restricted`, the formula applied with the
+    exact weighted group rate therefore gives the sum over the benefits. -/
 theorem group_additive (items : List (Nat × Nat)) (h : ∀ p ∈ items, p.1 ≤ p.2) :
     (groupTotals items).2 - (groupTotals items).1 = (items.map (fun p => p.2 - p.1)).sum := by
   induction items with

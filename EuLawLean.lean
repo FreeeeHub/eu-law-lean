@@ -1324,6 +1324,8 @@ import EuLawLean.Sanctions.AmericasTests
 import EuLawLean.Sanctions.Russia833
 import EuLawLean.Sanctions.Russia833Tests
 import EuLawLean.Security.Firearms
+import EuLawLean.Security.InternalSecurityFund
+import EuLawLean.Security.InternalSecurityFundTests
 import EuLawLean.Security.FirearmsDirective
 import EuLawLean.Security.FirearmsDirectiveTests
 import EuLawLean.Security.CriticalEntities

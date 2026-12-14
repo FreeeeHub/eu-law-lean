@@ -272,4 +272,13 @@ def certANoHs : Certificate := ⟨.sectionA, none⟩
 #guard evaluationBy == ⟨2033, 6, 5⟩
 #guard (Penalties.adequate ⟨true, true, false⟩) == false
 
+-- Art. 5(2): Piraeus to Ancona needs the agreement of Greece and Italy.
+#guard !({ endA := "GR", endB := "IT", endAMemberState := true, endBMemberState := true, agreedByBothEnds := false } : SeaAreaAgreement).valid true
+-- Dover to Calais after 2020 with no agreement possible: France may set the values.
+#guard ({ endA := "FR", endB := "UK", endAMemberState := true, endBMemberState := false, agreedByBothEnds := false } : SeaAreaAgreement).valid false
+-- Art. 5(3): an update without reasons breaches the duty.
+#guard !({ notifiedToCommission := true, reasonsGiven := false } : ListUpdate).compliant
+-- Art. 10: Annex amendments for IMO developments.
+#guard delegatedAmendmentAllowed true .internationalDevelopments
+
 end EuLaw.Transport.RoRoStabilityTests

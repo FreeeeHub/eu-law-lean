@@ -944,4 +944,61 @@ def contribution (eligible rate : Nat) : Nat := eligible * rate / 100
 def minContributionMeets (contributionAmt eligiblePublic : Nat) : Bool :=
   decide (20 * eligiblePublic ≤ 100 * contributionAmt)
 
+/-! ## Cohesion Fund Regulation 1300/2013: establishment, indicators and transition (Arts. 1, 5, 6) -/
+
+/-- CF Art. 1(1): the Cohesion Fund is established to strengthen economic, social and
+    territorial cohesion in the interest of sustainable development; Art. 1(2): the Regulation
+    sets its tasks and the scope of its support under the Investment for growth and jobs goal
+    (CPR Art. 89). The Fund supports no other goal. -/
+inductive Goal where
+  | investmentForGrowthAndJobs | europeanTerritorialCooperation
+  deriving DecidableEq, Repr
+
+def cfSupportsGoal : Goal → Bool
+  | .investmentForGrowthAndJobs => true
+  | .europeanTerritorialCooperation => false
+
+/-- CF Art. 5(1): the kinds of indicator used. -/
+inductive IndicatorKind where
+  | commonOutput | programmeSpecificOutput | programmeSpecificResult
+  deriving DecidableEq, Repr
+
+/-- CF Art. 5(2) and (3): an indicator's baseline and target. -/
+structure Indicator where
+  kind : IndicatorKind
+  baseline : Nat
+  /-- The baseline uses the latest available data (result indicators). -/
+  latestData : Bool
+  targetYear : Nat
+  /-- Cumulative quantified target (output indicators). -/
+  cumulativeQuantified : Bool
+  deriving DecidableEq, Repr
+
+/-- CF Art. 5(2): output indicators have a zero baseline and a cumulative quantified target for
+    2023; Art. 5(3): result indicators use the latest data and a 2023 target, quantitative or
+    qualitative. -/
+def Indicator.valid (i : Indicator) : Bool :=
+  match i.kind with
+  | .commonOutput | .programmeSpecificOutput =>
+      i.baseline == 0 && i.targetYear == indicatorTargetYear && i.cumulativeQuantified
+  | .programmeSpecificResult => i.latestData && i.targetYear == indicatorTargetYear
+
+/-- CF Art. 5(4): delegated acts may amend the Annex I list of common output indicators only, to
+    ensure effective assessment of progress. -/
+def cfIndicatorDelegationAllowed (amendsAnnexICommonOutputs justified : Bool) : Bool :=
+  amendsAnnexICommonOutputs && justified
+
+/-- CF Art. 6(1): assistance approved under Regulation 1084/2006 (operational programmes and major
+    projects), including its modification or cancellation, stays under that Regulation until
+    closure; Art. 6(2): applications made or approved under it remain valid. -/
+def cfGoverningAct (approvedUnder1084 : Bool) : String :=
+  if approvedUnder1084 then "Regulation (EC) No 1084/2006" else "Regulation (EU) No 1300/2013"
+
+def applicationUnder1084Valid (madeOrApproved : Bool) : Bool := madeOrApproved
+
+/-- CF Art. 5(2): a non-zero baseline is never valid for an output indicator. -/
+theorem output_baseline_zero (i : Indicator) (h1 : i.kind = .commonOutput) (h2 : i.baseline ≠ 0) :
+    i.valid = false := by
+  simp [Indicator.valid, h1, h2]
+
 end EuLaw.Regional.Funds2014

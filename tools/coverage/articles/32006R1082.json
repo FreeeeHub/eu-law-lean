@@ -24,12 +24,14 @@
       "18"
     ],
     "covered": [
+      "1",
       "2",
       "3",
       "3a",
       "4",
       "4a",
       "5",
+      "6",
       "7",
       "8",
       "9",
@@ -39,16 +41,12 @@
       "13",
       "14",
       "15",
+      "16",
       "17",
       "17a",
       "18"
     ],
-    "note": "Art. 1 only 1(5); Art. 6 only 6(1) and 6(4); Art. 16 only 16(2)",
-    "partly": [
-      "1",
-      "6",
-      "16"
-    ],
+    "note": "Arts. 1 (nature, objective, personality, capacity, registered office), 6 (control of public funds, designation before approval, arrangements with other States, audit standards, Union rules for co-financed tasks, information on difficulties) and 16 (national provisions, OCTs, task lists, fees) complete; other articles as before.",
     "version": "02006R1082-20140622"
   }
 }

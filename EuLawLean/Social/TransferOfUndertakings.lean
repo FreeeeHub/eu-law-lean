@@ -50,8 +50,8 @@ The Directive codified Directive 77/187/EEC as amended by Directive 98/50/EC, wh
   the controlling-undertaking excuse, the fallback of direct information to employees.
 * Arts. 10, 12 and 13: dates (review, repeal, entry into force computed with the Treaty rule).
 
-Not modelled: Art. 5(4) (prevention of misuse), Art. 8 (more favourable provisions), Art. 9
-(judicial process), Art. 11 (communication of texts), Art. 14 (addressees).
+Art. 5(4) (prevention of misuse), Art. 8 (more favourable provisions), Art. 9
+(judicial process), Art. 11 (communication of texts), Art. 14 (addressees): simple checks.
 
 ## Assumptions
 
@@ -1008,5 +1008,35 @@ theorem fallback_needs_information (o : Options) (p : Party) (f : InfoFacts)
     (h : f.hasRepresentatives = false) (hn : f.noRepresentativesThroughNoFault = true)
     (hg : f.given = .nothing) : complies o p f = false := by
   simp [complies, h, hn, fallbackOk, hg, Information.complete, Information.nothing]
+
+/-! ## Arts. 5(4), 8, 9, 11 and 14 -/
+
+/-- Art. 5(4): proceedings misused to deprive employees of their rights do not count as the
+    insolvency of Art. 5 (the Member State's preventive measures, read as their effect). -/
+def Insolvency.effective (i : Insolvency) (misused : Bool) : Insolvency :=
+  if misused then Insolvency.solvent else i
+
+/-- Art. 5(4): a misused proceeding never removes the protection of Arts. 3 and 4. -/
+theorem misuse_keeps_protection (o : Options) (i : Insolvency) :
+    arts3and4Apply o (i.effective true) = true := by
+  simp [Insolvency.effective, arts3and4Apply, Insolvency.liquidation, Insolvency.solvent]
+
+/-- Art. 8: the Directive is a floor: national law, collective or social partner agreements may
+    give employees more, never less. Levels of protection are compared as numbers. -/
+def protectionApplied (directiveLevel nationalLevel : Nat) : Nat :=
+  max directiveLevel nationalLevel
+
+theorem art8_floor (d n : Nat) : d ≤ protectionApplied d n := Nat.le_max_left d n
+
+/-- Art. 9: employees and their representatives who consider themselves wronged may pursue
+    their claims by judicial process, possibly after recourse to other authorities. -/
+def judicialRouteAvailable (claimant : String) (_afterOtherRecourse : Bool) : Bool :=
+  claimant == "employee" || claimant == "representative"
+
+/-- Art. 11: the Member State communicates its texts in the field to the Commission. -/
+def art11Met (textsCommunicated : Bool) : Bool := textsCommunicated
+
+/-- Art. 14: the Directive is addressed to the Member States. -/
+def addressees : String := "Member States"
 
 end EuLaw.Social.TransferOfUndertakings

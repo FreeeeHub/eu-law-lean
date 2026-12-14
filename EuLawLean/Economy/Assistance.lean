@@ -1066,4 +1066,65 @@ def art35NoOpinionBars : Bool := false
 /-- Art. 11 of 32002R0332: Regulation (EEC) No 1969/88 is repealed. -/
 def art11Repealed : String := "Regulation (EEC) No 1969/88"
 
+namespace EFSM
+
+/-! ### Operations, costs, administration and review (Arts. 6 to 9) -/
+
+/-- Art. 6(1): borrowing and lending are in euro. -/
+def operationCurrency : String := "EUR"
+
+/-- Art. 6(3): funds raised but not yet disbursed. -/
+structure UndisbursedFunds where
+  /-- Kept on a dedicated cash or securities account handled under off-budget rules. -/
+  dedicatedAccount : Bool
+  /-- Used for nothing but EFSM assistance. -/
+  onlyForAssistance : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 6(3): the Commission may borrow only once the Council has decided the loan, and must
+    keep undisbursed funds apart. -/
+def borrowingLawful (councilDecided : Bool) (f : UndisbursedFunds) : Bool :=
+  councilDecided && f.dedicatedAccount && f.onlyForAssistance
+
+/-- Art. 6(5) and (6): refinancing or restructuring at the beneficiary's request where the
+    interest rate can be improved; the Economic and Financial Committee is kept informed. -/
+def refinancingAllowed (requestedByBeneficiary rateImprovable efcInformed : Bool) : Bool :=
+  requestedByBeneficiary && rateImprovable && efcInformed
+
+/-- Art. 6(2) and (4): instalment characteristics are negotiated between the beneficiary and
+    the Commission; an early repayment option exercised is executed by the Commission. -/
+def instalmentTermsSetBy : String := "beneficiary Member State and Commission"
+
+/-- Art. 7: the beneficiary bears the Union's costs of concluding and carrying out each
+    operation: the amount it repays for an operation. -/
+def amountDue (principal interest unionCosts : Nat) : Nat := principal + interest + unionCosts
+
+/-- Art. 8(1) to (3): administration of the loan. -/
+structure Administration where
+  /-- Art. 8(1): Commission arrangements with the ECB. -/
+  ecbArrangements : Bool
+  /-- Art. 8(2): special account with the national central bank. -/
+  ncbSpecialAccount : Bool
+  /-- Art. 8(3): Court of Auditors and Commission (OLAF) audits allowed in the beneficiary. -/
+  auditsAllowed : Bool
+  deriving DecidableEq, Repr
+
+def Administration.ok (a : Administration) : Bool :=
+  a.ecbArrangements && a.ncbSpecialAccount && a.auditsAllowed
+
+/-- Art. 8(2): the transfer is on time if made on or before the fourteenth TARGET2 business day
+    before the due date. -/
+def transferOnTime (hol : List Date) (due made : Date) : Bool :=
+  decide (made ≤ transferDay hol due)
+
+/-- Art. 9(1): reports every six months after the first, where appropriate (`k = 0` first). -/
+def reportDeadline (k : Nat) : Date := inForce.addMonths (6 * (k + 1))
+
+/-- Art. 9(2): an amending proposal leaves decisions already adopted valid. -/
+def decisionStillValid (adoptedBeforeAmendment : Bool) : Bool := adoptedBeforeAmendment
+
+theorem reportDeadline_zero : reportDeadline 0 = firstReportDeadline := rfl
+
+end EFSM
+
 end EuLaw.Economy.Assistance

@@ -97,6 +97,8 @@ import EuLawLean.Trade.SwissAgreement1972
 import EuLawLean.Trade.SwissAgreement1972Tests
 import EuLawLean.Transport.InfrastructureSupport
 import EuLawLean.Transport.InfrastructureSupportTests
+import EuLawLean.Transport.InfrastructureSupport1986
+import EuLawLean.Transport.InfrastructureSupport1986Tests
 import EuLawLean.Consumer.Dir2011_83
 import EuLawLean.GDPR.Breach
 import EuLawLean.GDPR.LawfulBasis

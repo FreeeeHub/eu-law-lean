@@ -69,8 +69,8 @@ and the mediation rule of Art. 11 of 93/83), `OfficialJournal.entryIntoForce` (A
   conclusion. "Expire after that date" is read as strictly after the switch date.
 * Member States are ISO codes, as in `InfoSoc.memberStates`; the EEA extension is not modelled.
 
-Not modelled: Art. 1 (subject matter) beyond this docstring; the exact content of national
-transpositions and of the options of Arts. 7 and 8(2), taken as parameters.
+Art. 1 (subject matter) is modelled as the three objects of the Directive. Not modelled: the
+exact content of national transpositions and of the options of Arts. 7 and 8(2), taken as parameters.
 -/
 
 namespace EuLaw.Copyright.OnlineBroadcasting
@@ -523,5 +523,30 @@ theorem expiring_before_switch_exempt (concluded expiry onDate : Date)
     art3Applies concluded expiry onDate = false := by
   have : ¬ ancillarySwitch < expiry := fun h' => Nat.lt_irrefl _ (Nat.lt_of_lt_of_le h' he)
   simp [art3Applies, subjectToNewRule, hc, this]
+
+/-! ## Subject matter (Art. 1) -/
+
+/-- Art. 1: the three objects of the Directive, which aims to enhance cross-border access to
+    more television and radio programmes by facilitating rights clearance. -/
+inductive Object where
+  /-- Online services ancillary to the broadcast of certain types of programmes (Art. 3). -/
+  | ancillaryOnlineServices
+  /-- Retransmission of television and radio programmes (Arts. 4 to 7). -/
+  | retransmission
+  /-- Transmission through direct injection (Art. 8). -/
+  | directInjection
+  deriving DecidableEq, Repr
+
+/-- Art. 1: the operative articles that carry out each object. -/
+def Object.articles : Object → List Nat
+  | .ancillaryOnlineServices => [3]
+  | .retransmission => [4, 5, 6, 7]
+  | .directInjection => [8]
+
+/-- Art. 1: the rules on rights clearance are Arts. 3 to 8, each serving exactly one object. -/
+theorem objects_cover_arts3to8 :
+    (Object.articles .ancillaryOnlineServices ++ Object.articles .retransmission ++
+      Object.articles .directInjection) = [3, 4, 5, 6, 7, 8] := rfl
+
 
 end EuLaw.Copyright.OnlineBroadcasting

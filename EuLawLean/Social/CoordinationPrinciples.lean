@@ -139,7 +139,7 @@ Arithmetic: amounts are natural numbers (for example cents), periods are whole m
 
 Art. 1 (definitions) beyond points (x) (pre-retirement and early old-age benefits); Art. 3(4)
 (shipowners' obligations); the content of Annexes II, III, X and XI; the export periods of
-Arts. 64, 64a and 65 themselves; Art. 9(2) "necessary publicity"; Art. 87(10b) (a review of
+Arts. 64, 64a and 65 themselves; Art. 87(10b) (a review of
 Annex III by 31 October 2014, spent) and Art. 87(11) (information); the rules of Regulation
 (EEC) No 1408/71 that Art. 87(8) and (9) keep in application.
 
@@ -1519,5 +1519,31 @@ theorem old_claim_old_version (claim : Date) (m : MemberState) (p a : Bool)
 /-- Art. 87b(7): Chapter 8 of Title III in its version before 1 November 2026 continues to apply
     to family benefits for children born before 2 November 2028. -/
 def familyVersion (birth : Date) : Version := versionOn birth
+
+/-! ## Declarations: amendments and publicity (Art. 9, completed) -/
+
+/-- Art. 9(1): substantive amendments to a declaration are notified like the declaration itself;
+    Art. 9(2): the notifications are given the necessary publicity. -/
+structure DeclarationRecord where
+  notification : Notification
+  /-- A substantive amendment to an earlier declaration. -/
+  isSubstantiveAmendment : Bool
+  /-- Art. 9(2): made public (on the Commission's website, in practice). -/
+  published : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 9: a declaration or a substantive amendment is complete when it is in order on its date
+    and has been given the necessary publicity. -/
+def DeclarationRecord.complete (d : Date) (r : DeclarationRecord) : Bool :=
+  notificationInOrder d r.notification && r.published
+
+/-- Art. 9(1): an amendment is held to the same requirements as the original declaration. -/
+theorem amendment_same_requirements (d : Date) (n : Notification) (p : Bool) :
+    (DeclarationRecord.mk n true p).complete d = (DeclarationRecord.mk n false p).complete d := rfl
+
+/-- Art. 9(2): an unpublished declaration is not complete. -/
+theorem unpublished_incomplete (d : Date) (n : Notification) (a : Bool) :
+    (DeclarationRecord.mk n a false).complete d = false := by
+  simp [DeclarationRecord.complete]
 
 end EuLaw.Social.CoordinationPrinciples

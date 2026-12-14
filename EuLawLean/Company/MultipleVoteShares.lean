@@ -319,4 +319,70 @@ def addressed (target : String) : Bool := target == "Member States"
 /-- Art. 9: a Member State is an addressee. -/
 theorem addressed_member_state : addressed "Member States" = true := rfl
 
+/-! ## Definitions and the content of the disclosure (Arts. 2 and 5(3)) -/
+
+/-- Art. 2(1): a company is a legal entity of a type listed in Annex II to Directive 2017/1132
+    which may under national law issue shares and seek admission of its shares to an MTF. -/
+def isCompany (annexIIType mayIssueShares maySeekMTFAdmission : Bool) : Bool :=
+  annexIIType && mayIssueShares && maySeekMTFAdmission
+
+/-- Art. 2(4) to (6): the trading venues, defined by Art. 4(1), points (21), (22) and (12), of
+    Directive 2014/65/EU. An SME growth market is an MTF registered as such. -/
+inductive Venue where
+  | regulatedMarket
+  | smeGrowthMarket
+  | otherMTF
+  deriving DecidableEq, Repr
+
+/-- Art. 2(5), (6): an SME growth market is an MTF. -/
+def Venue.isMTF : Venue → Bool
+  | .regulatedMarket => false
+  | _ => true
+
+/-- Art. 5(1) and (2): which paragraph governs the disclosure, by venue; a regulated market is
+    outside Art. 5(1) and (2). -/
+def Venue.paragraph : Venue → Option Nat
+  | .smeGrowthMarket => some 1
+  | .otherMTF => some 2
+  | .regulatedMarket => none
+
+theorem regulatedMarket_outside_art5 : Venue.regulatedMarket.paragraph = none := rfl
+
+/-- Art. 5(3)(a)(i) to (iii): the facts disclosed for each class, including classes not admitted
+    to trading. Shares are counted in units, capital in hundredths of a percent. -/
+structure ClassDisclosure where
+  admittedToTrading : Bool
+  rightsAndObligationsStated : Bool
+  shareOfCapitalBp : Nat
+  totalVotes : Nat
+  deriving DecidableEq, Repr
+
+/-- Art. 5(3): the content of the information, points (a) to (d). -/
+structure DisclosureContent where
+  /-- Point (a): one entry per class of shares. -/
+  classes : List ClassDisclosure
+  /-- Point (a): the number of classes in the share structure. -/
+  classCount : Nat
+  /-- Point (b): restrictions on transfer, including known shareholder agreements. -/
+  transferRestrictionsStated : Bool
+  /-- Point (c): restrictions on voting rights, including known shareholder agreements. -/
+  votingRestrictionsStated : Bool
+  /-- Point (d): the identity of holders above 5 % of the voting rights (names only for natural
+      persons), and of those voting on their behalf. -/
+  aboveThresholdHoldersIdentified : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 5(3): the information is complete when every class, admitted or not, is described with
+    its rights, share of capital and votes, and points (b) to (d) are given. -/
+def DisclosureContent.complete (d : DisclosureContent) : Bool :=
+  d.classes.length == d.classCount && d.classes.all (·.rightsAndObligationsStated) &&
+    d.transferRestrictionsStated && d.votingRestrictionsStated &&
+    d.aboveThresholdHoldersIdentified
+
+/-- Art. 5(3)(a): leaving out a class that is not admitted to trading makes the disclosure
+    incomplete. -/
+theorem missing_class_incomplete (b v h : Bool) :
+    (DisclosureContent.mk [] 1 b v h).complete = false := by
+  simp [DisclosureContent.complete]
+
 end EuLaw.Company.MultipleVoteShares

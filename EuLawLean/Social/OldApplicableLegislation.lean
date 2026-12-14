@@ -162,8 +162,8 @@ Title I (another module); Regulation (EEC) No 574/72 (E 101 procedure, criteria 
 activity, Annex 10), except the binding effect of the certificate as the Court read it;
 the last sentence of Art. 13(2)(e) (the person called up retains the status of employed or
 self-employed person); the exclusion of family allowances from the option of Art. 16(3), which
-is stated but not applied to a branch; Art. 14d(2) (contribution rates of the self-employed
-under the legislation of the State of self-employment, a matter of national law); the date on
+is stated but not applied to a branch; the self-employed contribution rates themselves under
+Art. 14d(2) (national law; the "as if" rule is modelled); the date on
 which a legislation ceases to apply (Art. 10b of Regulation 574/72, an input); whether a
 national scheme is compulsory or voluntary, admits overlapping, offers a pension scheme to a
 self-employed person or exempts working pensioners (inputs); the history of the amendments of
@@ -1101,5 +1101,19 @@ def titleIIUnion (r : Reading87_8) (hol : List Date) (old : OldSituation) (new :
     `OldPensionCoordination` are the same, 1 May 2010. -/
 theorem application_dates_agree :
     CoordinationPrinciples.generalApplication = OldPensionCoordination.application883 := rfl
+
+/-- Art. 14d(2): a person in the situation of Art. 14c(b) (employed in one State and
+    self-employed in another, subject to both legislations under Annex VII) is treated, when the
+    State of self-employment fixes the rate of the self-employed contributions, as if the paid
+    employment were pursued in that State. The rate itself is national law (an input), given as
+    a function of whether employment is pursued in the State. -/
+def art14d2Rate (rateGivenDomesticEmployment : Bool → Nat) (art14cb : Bool)
+    (employmentInThatState : Bool) : Nat :=
+  rateGivenDomesticEmployment (art14cb || employmentInThatState)
+
+/-- Art. 14d(2): under Art. 14c(b) the rate is the one for a person also employed in the State of
+    self-employment, wherever the employment actually is. -/
+theorem art14d2_as_if_domestic (r : Bool → Nat) (e : Bool) : art14d2Rate r true e = r true := by
+  simp [art14d2Rate]
 
 end EuLaw.Social.OldApplicableLegislation

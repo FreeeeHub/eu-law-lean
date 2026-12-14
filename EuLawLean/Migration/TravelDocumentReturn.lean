@@ -1,4 +1,5 @@
 import EuLawLean.Time.Calendar
+import EuLawLean.Migration.Return
 
 /-!
 # European travel document for return: Regulation (EU) 2016/1953
@@ -173,5 +174,22 @@ theorem delegation_from_entry : delegationFrom = entryIntoForce := by decide
 
 /-- Art. 9: entry into force after publication. -/
 theorem published_before_entry : published < entryIntoForce := by decide
+
+/-! ## Definitions (Art. 2) -/
+
+/-- Art. 2(1): a third-country national as defined in Art. 3(1) of Directive 2008/115/EC. -/
+abbrev isThirdCountryNational := EuLaw.Migration.Return.isThirdCountryNational
+
+/-- Art. 2(2): return as defined in Art. 3(3) of Directive 2008/115/EC. -/
+abbrev isReturn := EuLaw.Migration.Return.isReturn
+
+/-- Art. 2(3): a return decision as defined in Art. 3(4) of Directive 2008/115/EC. -/
+abbrev isReturnDecision := EuLaw.Migration.Return.Decision.isReturnDecision
+
+/-- Art. 2: the definitions are those of the Return Directive, so a decision that does not
+    impose an obligation to return cannot ground a European travel document for return. -/
+theorem returnDecision_needs_obligation (a b : Bool) :
+    isReturnDecision ⟨a, b, false⟩ = false := by
+  cases a <;> cases b <;> rfl
 
 end EuLaw.Migration.TravelDocumentReturn

@@ -43,8 +43,9 @@ Regulation is not modelled here: `governing` only says which act governs at a da
   of border cases (Art. 2(2)(a)) and of return as a criminal-law sanction or extradition
   (Art. 2(2)(b)); free movement beneficiaries excluded (Art. 2(3)); the minimum guarantees kept
   for persons excluded under Art. 2(2)(a) (Art. 4(4)).
-* Art. 3 (partly): the definitions used (return decision, risk of absconding, voluntary
-  departure, vulnerable persons) appear as the inputs of the model.
+* Art. 1: subject matter. Art. 3: all nine definitions (third-country national, illegal stay,
+  return and its destinations, return decision, removal, entry ban, risk of absconding,
+  voluntary departure, vulnerable persons). Art. 4(1) to (3): more favourable provisions.
 * Art. 5: best interests of the child, family life, state of health, non-refoulement.
 * Art. 6: the obligation to issue a return decision and its exceptions: permit of another
   Member State (Art. 6(2)), take-back under bilateral agreements existing on 13 January 2009
@@ -71,8 +72,7 @@ Regulation is not modelled here: `governing` only says which act governs at a da
   Art. 13(4)); Art. 21: replacement of Arts. 23 and 24 of the Schengen Convention; Art. 22:
   entry into force on 13 January 2009.
 
-Not modelled: Art. 1 (subject matter), Art. 4(1) to (3) (more favourable provisions, beyond the
-reading that national law may grant more), Art. 23 (addressees).
+Art. 23 (addressees) is modelled at the end of the module.
 
 ## Case law (texts read from CELLAR on 11 December 2026)
 
@@ -1116,5 +1116,134 @@ theorem elDridi (o : ScopeOptions) (p : Person) (h : inScope o p = true) :
 /-- Art. 23 of 32008L0115: the act is addressed to the Member States, which are bound by it;
     individuals are reached through the national measures. -/
 def art23Addressees : List String := ["Member States"]
+
+/-! ## Subject matter, definitions and more favourable provisions (Arts. 1, 3 and 4) -/
+
+/-- Art. 1: the Directive sets common standards and procedures for returning illegally staying
+    third-country nationals, in accordance with fundamental rights and international law,
+    including refugee protection. Its object is the person of Art. 2(1) and (3)
+    (`Person.covered`), and the guarantee of non-refoulement is never removed (Art. 5 and
+    Art. 4(4)(b)). -/
+def subjectMatter (p : Person) : Bool := p.covered
+
+/-- Art. 3(1): a third-country national is neither a Union citizen (Art. 20(1) TFEU, then
+    Art. 17(1) EC) nor a person enjoying the Union right of free movement (Art. 2(5) of the
+    Schengen Borders Code). -/
+def isThirdCountryNational (unionCitizen freeMovement : Bool) : Bool :=
+  !unionCitizen && !freeMovement
+
+/-- Art. 3(1): a family member of a Union citizen who enjoys free movement is not a
+    third-country national within the Directive, whatever their nationality. -/
+theorem freeMovement_not_tcn (u : Bool) : isThirdCountryNational u true = false := by
+  cases u <;> rfl
+
+/-- Art. 3(2): illegal stay is the presence on the territory of a third-country national who
+    does not fulfil, or no longer fulfils, the entry conditions of Art. 6 of the Schengen Borders
+    Code (formerly Art. 5) or other conditions for entry, stay or residence. -/
+def isIllegalStay (tcn present fulfilsEntryConditions fulfilsStayConditions : Bool) : Bool :=
+  tcn && present && !(fulfilsEntryConditions && fulfilsStayConditions)
+
+/-- Art. 3(3): where a person returns to. -/
+inductive Destination where
+  | countryOfOrigin
+  /-- Under Union or bilateral readmission agreements or other arrangements. -/
+  | transitUnderAgreement
+  /-- Another third country chosen voluntarily, which will accept the person. -/
+  | otherThirdCountry
+  deriving DecidableEq, Repr
+
+/-- Art. 3(3): return, whether voluntary or enforced, to one of the three destinations; the
+    third indent needs both the person's voluntary decision and acceptance. -/
+def isReturn (d : Destination) (voluntarilyChosen accepted : Bool) : Bool :=
+  match d with
+  | .countryOfOrigin => true
+  | .transitUnderAgreement => true
+  | .otherThirdCountry => voluntarilyChosen && accepted
+
+/-- Art. 3(3): an enforced transfer to a third country of the authorities' choice, which is
+    neither the country of origin nor a transit country under an agreement, is not a return. -/
+theorem not_return_imposed_third_country (a : Bool) :
+    isReturn .otherThirdCountry false a = false := rfl
+
+/-- Art. 3(4): a return decision is an administrative or judicial decision or act declaring the
+    stay illegal and imposing or stating an obligation to return. Art. 3(5): removal is the
+    enforcement of that obligation, the physical transportation out of the Member State.
+    Art. 3(6): an entry ban accompanies a return decision and runs for a specified period. -/
+structure Decision where
+  administrativeOrJudicial : Bool
+  declaresStayIllegal : Bool
+  imposesObligationToReturn : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 3(4). -/
+def Decision.isReturnDecision (d : Decision) : Bool :=
+  d.administrativeOrJudicial && d.declaresStayIllegal && d.imposesObligationToReturn
+
+/-- Art. 3(6): an entry ban needs an accompanying return decision and a specified period. -/
+def isEntryBan (accompanying : Decision) (periodSpecified : Bool) : Bool :=
+  accompanying.isReturnDecision && periodSpecified
+
+/-- Art. 3(6): an indefinite ban is not an entry ban within the Directive (see also
+    Art. 11(2)). -/
+theorem entryBan_needs_period (d : Decision) : isEntryBan d false = false := by
+  simp [isEntryBan]
+
+/-- Art. 3(5): removal presupposes an obligation to return and is the physical transportation
+    out of the Member State. -/
+def isRemoval (obligationToReturn physicallyTransportedOut : Bool) : Bool :=
+  obligationToReturn && physicallyTransportedOut
+
+/-- Art. 3(7): a risk of absconding needs reasons in the individual case based on objective
+    criteria defined by law (Al Chodor, C-528/15, on the same wording in Regulation 604/2013). -/
+def riskOfAbsconding (criteriaDefinedByLaw individualReasons : Bool) : Bool :=
+  criteriaDefinedByLaw && individualReasons
+
+/-- Art. 3(7): without criteria laid down in law there is no risk of absconding. -/
+theorem no_risk_without_law (r : Bool) : riskOfAbsconding false r = false := rfl
+
+/-- Art. 3(8): voluntary departure is compliance within the time limit fixed in the return
+    decision. -/
+def isVoluntaryDeparture (deadline departed : Date) : Bool := decide (departed ≤ deadline)
+
+/-- Art. 3(9): the categories of vulnerable persons, a closed list. -/
+inductive Vulnerable where
+  | minor | unaccompaniedMinor | disabled | elderly | pregnantWoman
+  | singleParentWithMinorChildren | victimOfSeriousViolence
+  deriving DecidableEq, Repr
+
+/-- Art. 3(9): seven categories. -/
+def vulnerableCategories : List Vulnerable :=
+  [.minor, .unaccompaniedMinor, .disabled, .elderly, .pregnantWoman,
+    .singleParentWithMinorChildren, .victimOfSeriousViolence]
+
+theorem vulnerableCategories_length : vulnerableCategories.length = 7 := rfl
+
+/-- Art. 4(1) to (3): sources of more favourable provisions, each as a level of protection
+    (higher is more favourable). -/
+structure FavourableSources where
+  /-- Art. 4(1)(a), (b): agreements of the Union or of Member States with third countries. -/
+  agreement : Option Nat
+  /-- Art. 4(2): the Union immigration and asylum acquis. -/
+  acquis : Option Nat
+  /-- Art. 4(3): national provisions, which count only if compatible with the Directive. -/
+  national : Option Nat
+  nationalCompatible : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 4(1) to (3): the Directive is without prejudice to more favourable provisions; the
+    level applied is the highest of the Directive's own and the more favourable sources, an
+    incompatible national provision being disregarded. -/
+def appliedLevel (directive : Nat) (s : FavourableSources) : Nat :=
+  let n := if s.nationalCompatible then s.national.getD 0 else 0
+  max directive (max (s.agreement.getD 0) (max (s.acquis.getD 0) n))
+
+/-- Art. 4: the protection applied never falls below the Directive. -/
+theorem appliedLevel_ge (d : Nat) (s : FavourableSources) : d ≤ appliedLevel d s :=
+  Nat.le_max_left _ _
+
+/-- Art. 4(3): a more favourable national rule incompatible with the Directive does not count. -/
+theorem incompatible_national_ignored :
+    appliedLevel 5 ⟨none, none, some 9, false⟩ = 5 ∧
+      appliedLevel 5 ⟨none, none, some 9, true⟩ = 9 := by decide
 
 end EuLaw.Migration.Return

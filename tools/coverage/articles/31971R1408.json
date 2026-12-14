@@ -132,6 +132,7 @@
       "98"
     ],
     "covered": [
+      "1",
       "2",
       "3",
       "4",
@@ -150,6 +151,7 @@
       "14a",
       "14b",
       "14c",
+      "14d",
       "14e",
       "14f",
       "15",
@@ -260,11 +262,7 @@
       "97",
       "98"
     ],
-    "note": "every title modelled, one module per title or chapter (Arts. 1 and 14d partly); act repealed by Art. 90 of Reg 883/2004, residual application modelled",
-    "partly": [
-      "1",
-      "14d"
-    ],
+    "note": "every title modelled, one module per title or chapter; act repealed by Art. 90 of Reg 883/2004, residual application modelled",
     "version": "01971R1408-20080707"
   }
 }

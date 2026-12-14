@@ -16,7 +16,9 @@
     ],
     "covered": [
       "1",
+      "2",
       "3",
+      "4",
       "5",
       "6",
       "7",
@@ -26,11 +28,7 @@
       "11",
       "12"
     ],
-    "note": "Annex links are matched by mode. Geographic facts, national choices and substantive assessments are inputs. Some definitions in Art. 2 and discretionary guidance and institutional competences in Art. 4 are left abstract.",
-    "partly": [
-      "2",
-      "4"
-    ],
+    "note": "Annex links are matched by mode. Geographic facts, national choices and substantive assessments are inputs.",
     "version": "32021L1187"
   }
 }

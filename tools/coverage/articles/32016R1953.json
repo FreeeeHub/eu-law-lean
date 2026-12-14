@@ -13,6 +13,7 @@
     ],
     "covered": [
       "1",
+      "2",
       "3",
       "4",
       "5",
@@ -20,10 +21,6 @@
       "7",
       "8",
       "9"
-    ],
-    "note": "Art. 2 definitions are referenced from Directive 2008/115/EC, not redefined",
-    "partly": [
-      "2"
     ],
     "version": "32016R1953"
   }

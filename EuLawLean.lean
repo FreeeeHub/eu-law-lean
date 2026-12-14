@@ -545,6 +545,8 @@ import EuLawLean.Environment.PRTR
 import EuLawLean.Environment.PRTRTests
 import EuLawLean.Environment.FurImports
 import EuLawLean.Environment.FurImportsTests
+import EuLawLean.Environment.ScrapMetalEndOfWaste
+import EuLawLean.Environment.ScrapMetalEndOfWasteTests
 import EuLawLean.Environment.NatureRestoration
 import EuLawLean.Environment.NatureRestorationTests
 import EuLawLean.Environment.Nitrates

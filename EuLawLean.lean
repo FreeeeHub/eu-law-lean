@@ -2265,3 +2265,5 @@ import EuLawLean.Environment.EnvironmentalCrime
 import EuLawLean.Environment.EnvironmentalCrimeTests
 import EuLawLean.Programmes.UkraineLoanMechanism
 import EuLawLean.Programmes.UkraineLoanMechanismTests
+import EuLawLean.Trade.ForcedLabour
+import EuLawLean.Trade.ForcedLabourTests

@@ -562,6 +562,8 @@ import EuLawLean.Environment.WildlifeTrade
 import EuLawLean.Environment.WildlifeTradeTests
 import EuLawLean.Finance.AIFMD
 import EuLawLean.Finance.AIFMDTests
+import EuLawLean.Finance.FundMarketing
+import EuLawLean.Finance.FundMarketingTests
 import EuLawLean.Finance.AMLA
 import EuLawLean.Finance.AMLATests
 import EuLawLean.Institutions.AccessToDocuments

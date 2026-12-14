@@ -549,6 +549,8 @@ import EuLawLean.Environment.ScrapMetalEndOfWaste
 import EuLawLean.Environment.ScrapMetalEndOfWasteTests
 import EuLawLean.Environment.LeadScreening
 import EuLawLean.Environment.LeadScreeningTests
+import EuLawLean.Environment.EnvironmentalAccounts
+import EuLawLean.Environment.EnvironmentalAccountsTests
 import EuLawLean.Environment.NatureRestoration
 import EuLawLean.Environment.NatureRestorationTests
 import EuLawLean.Environment.Nitrates

@@ -675,4 +675,53 @@ theorem ess_committee :
     to the Council (Regulation 182/2011, Art. 13(1)(c)). -/
 def originalCouncilMonths : Nat := 3
 
+/-! ## Subject matter, Art. 2(a), the core classification and the procedures (Arts. 1 to 3, 8) -/
+
+/-- Art. 1: ESSPROS provides (a) a methodological framework of common standards, definitions,
+    classifications and accounting rules, and (b) time limits for transmission. -/
+inductive Provision where
+  | methodologicalFramework | transmissionTimeLimits
+  deriving DecidableEq, Repr
+
+/-- Art. 1(a): the four elements of the framework. -/
+inductive FrameworkElement where
+  | standards | definitions | classifications | accountingRules
+  deriving DecidableEq, Repr
+
+/-- Art. 2(a): "Community statistics" as in Art. 2 of Regulation 322/97, now "European
+    statistics" under Art. 3(1) and Art. 28(2) of Regulation 223/2009: statistics developed,
+    produced and disseminated within the European Statistical System. -/
+def isEuropeanStatistics (producedWithinESS : Bool) : Bool := producedWithinESS
+
+/-- Art. 3(1): the core system covers expenditure and receipts at scheme level, following the
+    ESSPROS classification (the classification itself is Annex I and manual data). -/
+inductive Flow where
+  | expenditure | receipts
+  deriving DecidableEq, Repr
+
+/-- Art. 3(1): a core transmission is complete when, for every scheme, both flows are given in
+    detail. -/
+def coreComplete (schemes : List Nat) (provided : Nat → Flow → Bool) : Bool :=
+  schemes.all (fun s => provided s .expenditure && provided s .receipts)
+
+/-- Art. 3(1): data are collected from reference year 2008. Art. 3(2): two modules, pension
+    beneficiaries and net social protection benefits, are added to the core. -/
+def firstCoreYear : Nat := 2008
+
+inductive Module where
+  | pensionBeneficiaries | netBenefits
+  deriving DecidableEq, Repr
+
+/-- Art. 8(3): regulatory procedure with scrutiny (Art. 5a(1) to (4) of Decision 1999/468/EC):
+    with a favourable committee opinion, Parliament (by a majority of its members) or the Council
+    (by qualified majority) may oppose within three months; without it, the Council decides and
+    Parliament may still oppose. The measure is adopted when no institution opposes. -/
+def scrutinyAdopted (committeeFavourable parliamentOpposes councilOpposes
+    councilApprovesWithoutOpinion : Bool) : Bool :=
+  if committeeFavourable then !parliamentOpposes && !councilOpposes
+  else councilApprovesWithoutOpinion && !parliamentOpposes
+
+theorem parliament_veto (c a : Bool) : scrutinyAdopted c true false a = false := by
+  cases c <;> cases a <;> rfl
+
 end EuLaw.Statistics.ESSPROS

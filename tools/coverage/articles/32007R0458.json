@@ -12,18 +12,17 @@
       "9"
     ],
     "covered": [
+      "1",
+      "2",
+      "3",
       "4",
       "5",
       "6",
       "7",
+      "8",
       "9"
     ],
-    "note": "Art. 1 states the purpose. Art. 2(b)-(f) modelled, Art. 2(a) assumed. Art. 3 covers aggregate cells, updates, revisions and deadlines, not the detailed core classification. Art. 8 covers committee succession and procedure selection, not the internal steps. Annex II counts distinct persons per cell. National disclosure rules are outside scope.",
-    "partly": [
-      "2",
-      "3",
-      "8"
-    ],
+    "note": "Annex II counts distinct persons per cell. The detailed core classification is manual data. National disclosure rules are outside scope.",
     "version": "32007R0458"
   }
 }

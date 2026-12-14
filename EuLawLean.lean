@@ -374,6 +374,8 @@ import EuLawLean.CriminalProcedure.Eurojust
 import EuLawLean.CriminalProcedure.EurojustTests
 import EuLawLean.CriminalProcedure.JITCollaborationPlatform
 import EuLawLean.CriminalProcedure.JITCollaborationPlatformTests
+import EuLawLean.CriminalProcedure.Corruption
+import EuLawLean.CriminalProcedure.CorruptionTests
 import EuLawLean.Institutions.Population2026
 import EuLawLean.Institutions.Theorems
 import EuLawLean.Institutions.TranslationCentre

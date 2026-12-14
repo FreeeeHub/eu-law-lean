@@ -11,14 +11,12 @@
     "covered": [
       "1",
       "2",
+      "3",
       "4",
       "5",
       "6"
     ],
-    "note": "Art. 3 covers ordinary forward calendar periods, short hourly periods and the thirty-day conversion for fractions of months. Backward calculation, longer hourly periods and special counting exclusions are outside scope.",
-    "partly": [
-      "3"
-    ],
+    "note": "Art. 3: forward periods in days, weeks, months and years with Art. 3(4) and (5); periods in hours of any length, in working days, with parts of months at thirty days a month, and retroactive periods without the Art. 3(4) extension (Reg1182_71Periods). Reading of Art. 3(5) for long hourly periods and of retroactive periods stated as assumptions.",
     "version": "01971R1182-19710608"
   }
 }

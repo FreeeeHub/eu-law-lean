@@ -1009,4 +1009,68 @@ theorem share_mono (cost t : Nat) {w₁ w₂ : Nat} (h : w₁ ≤ w₂) :
 theorem netOutput_le_output (b : Beneficiary) :
     b.weight .netOutput ≤ b.weight .output := Nat.sub_le _ _
 
+/-! ## Use of the definitions and interpretation of other acts (Arts. 2, 6 and 8) -/
+
+/-- Art. 2: the purposes for which the Member States and the Commission use the definitions of
+    the statistical units of the production system. -/
+inductive Purpose where
+  | collecting | transmitting | publishing | analysing | other
+  deriving DecidableEq, Repr
+
+/-- Art. 2: the definitions must be used to identify the units for collecting, transmitting,
+    publishing and analysing statistical data on the production system (particularly data
+    connected with NACE). Other purposes are outside the duty. -/
+def mustUseDefinitions (onProductionSystem : Bool) : Purpose → Bool
+  | .other => false
+  | _ => onProductionSystem
+
+/-- Art. 2: the duty binds both the Member States and the Commission. -/
+inductive User where
+  | memberState | commission
+  deriving DecidableEq, Repr
+
+def User.bound : User → Bool
+  | _ => true
+
+/-- Art. 6: what the Commission's implementing measures may concern: the units, the criteria
+    used, the definitions of the Annex (adaptation to economic and technical progress), or other
+    implementing measures. -/
+inductive MeasureSubject where
+  | units | criteria | annexDefinitions | otherImplementation
+  deriving DecidableEq, Repr
+
+/-- Art. 6: a measure is adopted by the Commission under the regulatory procedure with scrutiny
+    when it amends non-essential elements; essential elements need the legislature. `none`
+    means the Commission cannot adopt it under Art. 6. -/
+def art6Route (_s : MeasureSubject) (nonEssential : Bool) : Option Procedure :=
+  if nonEssential then some art6Procedure else none
+
+/-- Art. 6: every subject goes through the same procedure. -/
+theorem art6_uniform (a b : MeasureSubject) : art6Route a true = art6Route b true := rfl
+
+/-- Art. 6: the Commission cannot change an essential element of the Regulation. -/
+theorem art6_essential (s : MeasureSubject) : art6Route s false = none := rfl
+
+/-- Art. 8: the names of the units of Annex Section I, as another act may use them. -/
+def unitNames : List (String × StatUnit) :=
+  [("enterprise", .enterprise), ("institutional unit", .institutionalUnit),
+   ("enterprise group", .enterpriseGroup), ("kind-of-activity unit", .kau),
+   ("unit of homogeneous production", .uhp), ("local unit", .localUnit),
+   ("local kind-of-activity unit", .localKau),
+   ("local unit of homogeneous production", .localUhp)]
+
+/-- Art. 8: a statistical unit of the production system named in a Union act governing
+    statistics is interpreted with the concepts and terminology of this Regulation, that is as
+    the unit of the Annex with that name. -/
+def interpretInOtherAct (statisticsAct : Bool) (term : String) : Option StatUnit :=
+  if statisticsAct then (unitNames.find? (·.1 == term)).map (·.2) else none
+
+/-- Art. 8 applies only to acts governing statistics. -/
+theorem art8_only_statistics (term : String) : interpretInOtherAct false term = none := by
+  simp [interpretInOtherAct]
+
+/-- Art. 8: every unit of the Annex can be named and is read back as itself. -/
+theorem art8_roundtrip : unitNames.map (fun p => interpretInOtherAct true p.1) =
+    StatUnit.all.map some := by decide
+
 end EuLaw.Statistics.StatisticalUnits

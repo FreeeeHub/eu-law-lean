@@ -338,4 +338,22 @@ theorem first_review_requires_proposal (r : ReviewReport) (h : r.firstReviewMet 
   simp [ReviewReport.firstReviewMet, ReviewReport.contentsMet, appropriate] at h
   exact h.1.1.2
 
+/-! ## Art. 8 as a whole -/
+
+/-- Art. 8(1): processing under the Regulation, in particular for verification, complies with
+    the data protection rules (Directive 95/46 now read as the GDPR, and Directive 2002/58) and
+    is limited to what is necessary and proportionate. -/
+def processingLawful (dataProtectionCompliant necessaryAndProportionate : Bool) : Bool :=
+  dataProtectionCompliant && necessaryAndProportionate
+
+/-- Art. 8(1) to (3): the general requirements and the specific rules on Art. 5 data together. -/
+def art8Complies (dataProtectionCompliant necessaryAndProportionate : Bool)
+    (d : VerificationData) : Bool :=
+  processingLawful dataProtectionCompliant necessaryAndProportionate && d.complies
+
+/-- Art. 8(1): compliance with the specific rules does not cure disproportionate processing. -/
+theorem proportionality_required (d : VerificationData) (b : Bool) :
+    art8Complies b false d = false := by
+  simp [art8Complies, processingLawful]
+
 end EuLaw.Consumer.OnlineContentPortability

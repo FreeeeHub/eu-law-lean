@@ -49,11 +49,14 @@ EC (now Art. 79(2)(a) TFEU).
 * Art. 15: autonomous residence permit at the latest after five years.
 * Art. 16: refusal and withdrawal grounds, family contributions on renewal (Art. 16(1)(a)), end
   of the sponsor's residence (Art. 16(3)).
-* Art. 17: individual examination (a condition of compliance, see the case law).
+* Art. 1: purpose (third-country national sponsors residing lawfully).
+* Art. 17: individual examination weighing the three factors, a condition of every adverse
+  decision (see the case law).
+* Art. 18: legal challenge against the four adverse decisions (procedure left to national law).
 * Arts. 19 to 21: first report by 3 October 2007, transposition by 3 October 2005, entry into
   force on the day of publication (3 October 2003).
 
-Not modelled: Art. 18 (legal challenge, procedure left to national law); the content of the
+Not modelled: the content of the
 "grounds other than family reunification" of Art. 4(6); Art. 13(3) (sponsor's permit expiry,
 "in principle" only).
 
@@ -933,5 +936,48 @@ theorem over12_refugee_exempt :
 /-- Art. 22 of 32003L0086: the act is addressed to the Member States, which are bound by it;
     individuals are reached through the national measures. -/
 def art22Addressees : List String := ["Member States"]
+
+/-! ## Purpose, individual assessment and legal challenge (Arts. 1, 17 and 18) -/
+
+/-- Art. 1: the Directive determines the conditions for the exercise of the right to family
+    reunification by third-country nationals residing lawfully in a Member State. -/
+def withinPurpose (sponsorThirdCountryNational residesLawfully : Bool) : Bool :=
+  sponsorThirdCountryNational && residesLawfully
+
+/-- Arts. 17 and 18: the adverse decisions concerned. -/
+inductive AdverseDecision where
+  | rejection | withdrawal | nonRenewal | removal
+  deriving DecidableEq, Repr
+
+/-- Art. 17: the factors the Member State must take into due account in an adverse decision. -/
+structure Art17Assessment where
+  natureAndSolidityOfRelationships : Bool
+  durationOfResidence : Bool
+  tiesWithCountryOfOrigin : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 17 (C-540/03 Parliament v Council, C-578/08 Chakroun): every factor is weighed in the
+    individual examination; an automatic decision without them is unlawful. -/
+def Art17Assessment.dueAccount (a : Art17Assessment) : Bool :=
+  a.natureAndSolidityOfRelationships && a.durationOfResidence && a.tiesWithCountryOfOrigin
+
+/-- Art. 17: an adverse decision is lawful only after that individual examination, whatever the
+    ground under Arts. 6, 7, 16. -/
+def adverseDecisionLawful (_d : AdverseDecision) (groundMet : Bool) (a : Art17Assessment) :
+    Bool :=
+  groundMet && a.dueAccount
+
+/-- Art. 18: the sponsor or the family members may challenge any of the four adverse
+    decisions; procedure and competence are for the Member State. -/
+def mayChallenge (_d : AdverseDecision) (isSponsorOrFamilyMember : Bool) : Bool :=
+  isSponsorOrFamilyMember
+
+/-- Art. 18: no adverse decision is excluded from legal challenge. -/
+theorem every_decision_challengeable (d : AdverseDecision) : mayChallenge d true = true := rfl
+
+/-- Art. 17: a ground for refusal is never enough on its own. -/
+theorem ground_not_enough (d : AdverseDecision) (a : Art17Assessment)
+    (h : a.durationOfResidence = false) : adverseDecisionLawful d true a = false := by
+  simp [adverseDecisionLawful, Art17Assessment.dueAccount, h]
 
 end EuLaw.Migration.FamilyReunification

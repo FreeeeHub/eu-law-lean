@@ -9,14 +9,12 @@
     ],
     "covered": [
       "1",
+      "2",
       "3",
       "4",
       "5"
     ],
-    "note": "Annex A and B covered. Art. 2(b) wheat includes all Triticum species. Art. 2(a) protein identification and measured concentrations are inputs. English original; consolidation 02014R0828-20140731 is available in Czech, Croatian and Latvian only.",
-    "partly": [
-      "2"
-    ],
+    "note": "Annex A and B covered. Art. 2(a): gluten as a protein fraction of a listed cereal or derivative, with intolerance and insolubility in water and 0,5 M sodium chloride as findings; Art. 2(b): wheat is any Triticum species. Measured concentrations are inputs. English original; consolidation 02014R0828-20140731 is available in Czech, Croatian and Latvian only.",
     "version": "32014R0828"
   }
 }

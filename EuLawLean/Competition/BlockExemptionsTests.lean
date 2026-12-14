@@ -321,4 +321,26 @@ def consortium : Consortia.Consortium :=
 #guard { consortium with integrated := true, noticeMonths := 12, initialMonths := 36 }.exemptOn
   ⟨2023, 3, 1⟩
 
+/-! ## Part IV. Enabling acts: Arts. 2(2), 3, 4, 7 and 8 -/
+
+#guard !amendmentLawful .reg19_65 true false && amendmentLawful .reg246_2009 true false
+#guard retroactivityAllowed .reg2821_71 { reg17RetroDecisionWouldApply := true, existedAtEntryIntoForce := false, compliesWithBER := false }
+#guard !retroactivityAllowed .reg246_2009 { reg17RetroDecisionWouldApply := true, existedAtEntryIntoForce := true, compliesWithBER := false }
+-- An agreement of 1960, notified in January 1963 and modified within three months: relief under
+-- 19/65; the same modified in month 5 still qualifies under 2821/71 (six months).
+def old1960 : TransitionalCase := { occasion := .original1962, createdOn := ⟨1960, 5, 1⟩, notificationRequired := true, notifiedOn := some ⟨1963, 1, 15⟩, modifiedWithinMonths := some 3, modificationNotified := true }
+#guard transitionalRelief .reg19_65 old1960
+#guard !transitionalRelief .reg19_65 { old1960 with modifiedWithinMonths := some 5 }
+#guard transitionalRelief .reg2821_71 { old1960 with modifiedWithinMonths := some 5 }
+#guard !transitionalRelief .reg19_65 { old1960 with notifiedOn := some ⟨1963, 2, 1⟩ }
+-- 1995 accession under 246/2009: no relief if already under Art. 53(1) EEA.
+def nordic : TransitionalCase := { occasion := .accession1995, createdOn := ⟨1994, 6, 1⟩ }
+#guard transitionalRelief .reg246_2009 nordic
+#guard !transitionalRelief .reg246_2009 { nordic with underEEA53 := true }
+#guard !transitionalRelief .reg246_2009 old1960
+#guard !reliefInvocable .reg1534_91 true false
+#guard reg1534_91ReportDue ⟨1993, 4, 1⟩ == ⟨1999, 4, 1⟩
+#guard readReference "479/92" == "246/2009"
+#guard reg246_2009InForce == ⟨2009, 4, 14⟩
+
 end EuLaw.Competition.BlockExemptionsTests

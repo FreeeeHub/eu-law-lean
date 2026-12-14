@@ -183,4 +183,12 @@ def goodPractices : Practices :=
 #guard regime true blindReader documentary = .optionalNational
 #guard regime false blindReader documentary = .authorisation
 
+-- Art. 1: an accessible copy made without authorisation for a blind reader is within scope.
+#guard withinSubjectMatter true true && !withinSubjectMatter false true
+-- Art. 6(2): a name received but not forwarded breaches the duty.
+#guard ({ receivedByState := ["A"], forwardedToCommission := ["A"], publishedOnline := ["A"] } : InformationFlow).dutiesMet
+#guard !({ receivedByState := ["A", "B"], forwardedToCommission := ["A"], publishedOnline := ["A"] } : InformationFlow).dutiesMet
+-- Art. 7.
+#guard dataProtectionRules.length == 2 && !processingCompliant true false
+
 end EuLaw.Copyright.MarrakeshTests

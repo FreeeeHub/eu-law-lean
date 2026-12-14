@@ -561,6 +561,8 @@ import EuLawLean.Environment.OzoneDepletingSubstances
 import EuLawLean.Environment.OzoneDepletingSubstancesTests
 import EuLawLean.Environment.SoilMonitoring
 import EuLawLean.Environment.SoilMonitoringTests
+import EuLawLean.Environment.Detergents
+import EuLawLean.Environment.DetergentsTests
 import EuLawLean.Environment.NatureRestoration
 import EuLawLean.Environment.NatureRestorationTests
 import EuLawLean.Environment.Nitrates

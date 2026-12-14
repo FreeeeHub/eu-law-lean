@@ -533,6 +533,8 @@ import EuLawLean.Social.SeafarersWorkingTimeTests
 import EuLawLean.Social.BrexitContingency
 import EuLawLean.Social.BrexitContingencyTests
 import EuLawLean.Environment.Natura2000
+import EuLawLean.Environment.CetaceanImports
+import EuLawLean.Environment.CetaceanImportsTests
 import EuLawLean.Environment.NatureRestoration
 import EuLawLean.Environment.NatureRestorationTests
 import EuLawLean.Environment.Nitrates

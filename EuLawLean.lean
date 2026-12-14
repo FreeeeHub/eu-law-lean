@@ -100,6 +100,8 @@ import EuLawLean.Trade.SwissAgreement1972Tests
 import EuLawLean.Transport.InfrastructureSupport
 import EuLawLean.Transport.RailMarketCOVID
 import EuLawLean.Transport.RailMarketCOVIDTests
+import EuLawLean.Transport.RailFreightCorridors
+import EuLawLean.Transport.RailFreightCorridorsTests
 import EuLawLean.Transport.InfrastructureSupportTests
 import EuLawLean.Transport.InfrastructureSupport1986
 import EuLawLean.Transport.InfrastructureSupport1986Tests

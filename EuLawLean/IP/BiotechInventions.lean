@@ -894,4 +894,47 @@ def Redeposit.permitted (r : Redeposit) : Bool :=
     individuals are reached through the national measures. -/
 def art18Addressees : List String := ["Member States"]
 
+/-! ## Protection under national patent law, ethics group and re-deposit (Arts. 1, 7, 14) -/
+
+/-- Art. 1(1): Member States protect biotechnological inventions under national patent law and
+    adjust that law where necessary: `needsAdjustment` is whether national law fell short of the
+    Directive, `adjusted` whether it was adapted. -/
+def art1Compliant (needsAdjustment adjusted : Bool) : Bool :=
+  !needsAdjustment || adjusted
+
+/-- Art. 1(2): international obligations left unaffected, in particular TRIPs and the
+    Convention on Biological Diversity. -/
+def internationalAgreementsPreserved : List String :=
+  ["TRIPs Agreement", "Convention on Biological Diversity"]
+
+/-- Art. 1(2): a national measure required by TRIPs or the CBD is not displaced by the
+    Directive. -/
+def displacedByDirective (requiredByListedAgreement : Bool) : Bool := !requiredByListedAgreement
+
+/-- Art. 7: the Commission's European Group on Ethics in Science and New Technologies evaluates
+    all ethical aspects of biotechnology. The opinion is advisory: it does not decide
+    patentability, which follows Art. 6. -/
+structure EthicsOpinion where
+  byEuropeanGroupOnEthics : Bool
+  aspect : String
+  deriving DecidableEq, Repr
+
+/-- Art. 7: whether an evaluation is the one the Directive refers to. -/
+def EthicsOpinion.isArt7Evaluation (o : EthicsOpinion) : Bool := o.byEuropeanGroupOnEthics
+
+/-- Art. 14(1) read with Art. 4(1)(d) of the Budapest Treaty: the new deposit must be made
+    within three months from the date on which the depositor received the notification that the
+    material is no longer available. -/
+def redepositDeadline (notified : Date) : Date := notified.addMonths 3
+
+/-- Art. 14(1) with Art. 4(1)(c) of the Budapest Treaty: a timely new deposit, accompanied by
+    the signed statement of Art. 14(2), is treated as made on the date of the original deposit. -/
+def redepositKeepsDate (notified madeOn : Date) (r : Redeposit) : Bool :=
+  r.ceasedAvailable && r.signedStatement && decide (madeOn ≤ redepositDeadline notified)
+
+/-- Art. 14: without the signed statement the original date is not kept. -/
+theorem redeposit_needs_statement (notified madeOn : Date) (r : Redeposit)
+    (h : r.signedStatement = false) : redepositKeepsDate notified madeOn r = false := by
+  simp [redepositKeepsDate, h]
+
 end EuLaw.IP.BiotechInventions

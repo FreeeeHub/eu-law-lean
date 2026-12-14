@@ -1,0 +1,39 @@
+{
+  "31994R0787": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "note": "Yields, herds and presence durations are inputs; the 120-day presence period is computed from the calendar",
+    "partly": [],
+    "version": "31994R0787"
+  }
+}

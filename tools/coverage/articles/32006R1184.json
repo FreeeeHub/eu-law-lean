@@ -1,0 +1,23 @@
+{
+  "32006R1184": {
+    "articles": [
+      "1",
+      "1a",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "covered": [
+      "1",
+      "1a",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "note": "Product lists are TFEU data; Commission findings are Boolean inputs",
+    "partly": [],
+    "version": "02006R1184-20140101"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "32000R0847": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "covered": [
+      "2",
+      "3"
+    ],
+    "note": "Arts. 1 and 4 not modelled",
+    "partly": [],
+    "version": "02000R0847-20180619"
+  }
+}

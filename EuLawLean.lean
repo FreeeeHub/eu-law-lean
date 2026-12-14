@@ -51,6 +51,8 @@ import EuLawLean.Trade.SwissTransitAmendment
 import EuLawLean.Trade.SwissTransitAmendmentTests
 import EuLawLean.Trade.SenegalFisheries
 import EuLawLean.Trade.SenegalFisheriesTests
+import EuLawLean.Trade.GuineaBissauFisheries
+import EuLawLean.Trade.GuineaBissauFisheriesTests
 import EuLawLean.Consumer.Dir2011_83
 import EuLawLean.GDPR.Breach
 import EuLawLean.GDPR.LawfulBasis

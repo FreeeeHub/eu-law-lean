@@ -114,4 +114,23 @@ open EuLaw.Time EuLaw.Statistics.Education EuLaw.Institutions
 -- Art. 23 of 2019/1700: a 2020 reference period keeps its 452/2008 obligations.
 #guard obligationContinues ⟨2020, 1, 1⟩ && !obligationContinues ⟨2021, 1, 1⟩
 
+
+-- Regulation 452/2008, Art. 2(d): a school lesson is education; a museum visit without
+-- organised communication designed for learning is not.
+#guard ({ organised := true, sustained := true, communication := true, designedToBringAboutLearning := true } : Activity).isEducation
+#guard !({ organised := false, sustained := false, communication := true, designedToBringAboutLearning := false } : Activity).isEducation
+-- Art. 2(e): an evening language course for employment reasons is lifelong learning.
+#guard ({ learning := true, aimsToImproveKnowledgeSkillsCompetences := true, personal := false, civic := false, social := false, employmentRelated := true } : LearningActivity).isLifelongLearning
+-- Art. 2(g): pseudonymised records are confidential data; named records are not.
+#guard ({ individual := true, directIdentification := false, indirectIdentification := true } : StatRecord).isConfidential
+#guard !({ individual := true, directIdentification := true, indirectIdentification := true } : StatRecord).isConfidential
+-- Art. 1: only education and lifelong learning are within the framework.
+#guard Field.education.inFramework && !Field.other.inFramework
+-- Art. 8 of 452/2008 and Art. 6 of 912/2013.
+#guard entryIntoForce452 == ⟨2008, 6, 24⟩
+#guard entryIntoForce912 == ⟨2013, 10, 14⟩
+-- Art. 5 of 912/2013: Regulation 88/2011 applied on 13 October 2013, not on 14 October.
+#guard reg88_2011InForce ⟨2013, 10, 13⟩ && !reg88_2011InForce ⟨2013, 10, 14⟩
+#guard reg912Domain == .educationSystems
+
 end EuLaw.Statistics.EducationTests

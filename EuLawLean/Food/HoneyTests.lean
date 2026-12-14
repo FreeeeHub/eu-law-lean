@@ -179,4 +179,12 @@ def bakersSample : Sample :=
 #guard art9Status ⟨2004, 8, 1⟩ false true = .stocks
 #guard art9Status ⟨2004, 8, 1⟩ false false = .prohibited
 
+-- Arts. 3, 4a and 6(3).
+#guard !art3AllSupports .bakers { bulkContainers := true, packaging := true, salesDocumentation := false }
+#guard art3AllSupports .honey { bulkContainers := false, packaging := false, salesDocumentation := false }
+#guard !({ subject := .traceability, adoptedOn := ⟨2029, 1, 10⟩, feasibilityStudy := true, transitionalArrangements := true } : DelegatedDraft).conditionsMet
+#guard ({ subject := .pollen, adoptedOn := ⟨2029, 7, 1⟩, feasibilityStudy := true, transitionalArrangements := true } : DelegatedDraft).late
+#guard revocationTakesEffect ⟨2027, 3, 10⟩ none == ⟨2027, 3, 11⟩
+#guard actStillValid ⟨2026, 1, 1⟩ ⟨2027, 3, 10⟩ (some ⟨2027, 6, 1⟩)
+
 end EuLaw.Food.HoneyTests

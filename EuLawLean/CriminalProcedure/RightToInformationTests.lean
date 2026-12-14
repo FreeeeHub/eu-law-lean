@@ -117,4 +117,10 @@ def threat : Refusal :=
 #guard transposedInTime ⟨2014, 6, 2⟩
 #guard !transposedInTime ⟨2014, 6, 3⟩
 
+-- Arts. 1, 8(2), 9 and 10.
+#guard !informedAboutAccusation .eawPerson
+#guard mayChallenge .lawyer true && !mayChallenge .thirdParty true && !mayChallenge .lawyer false
+#guard trainingRequestedFor.length == 4
+#guard protectionLevel 2 5 == 5
+
 end EuLaw.CriminalProcedure.RightToInformationTests

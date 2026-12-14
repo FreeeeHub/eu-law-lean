@@ -857,4 +857,27 @@ theorem inForce_before_transposition : inForce < transpositionDeadline := by dec
     individuals are reached through the national measures. -/
 def art15Addressees : List String := ["Member States"]
 
+/-! ## Confidentiality of the information and freedom to set differentiated charges
+(Arts. 7(3) and 10(1)) -/
+
+/-- Art. 7(3): subject to national law, the information exchanged under Art. 7 is treated as
+    confidential or economically sensitive; a listed managing body also complies with stock
+    exchange rules. -/
+def informationHandled (treatedConfidential listed stockExchangeRulesMet : Bool) : Bool :=
+  treatedConfidential && (!listed || stockExchangeRulesMet)
+
+theorem listed_needs_exchange_rules : informationHandled true true false = false := rfl
+
+/-- Art. 10(1), last sentence: without prejudice to Art. 3, the managing body remains free to set
+    any such differentiated charge: a justified differentiated charge that respects Art. 3 is
+    lawful whatever its level. -/
+def differentiatedChargeLawful (justified respectsArt3 : Bool) (_level : Nat) : Bool :=
+  justified && respectsArt3
+
+theorem level_free (j r : Bool) (a b : Nat) :
+    differentiatedChargeLawful j r a = differentiatedChargeLawful j r b := rfl
+
+/-- Art. 9(1): Member States must allow the negotiations; the agreement itself is optional. -/
+def slaMandatory : Bool := false
+
 end EuLaw.Aviation.AirportCharges

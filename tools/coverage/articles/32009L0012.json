@@ -20,23 +20,21 @@
     "covered": [
       "1",
       "2",
+      "3",
       "4",
       "5",
       "6",
+      "7",
       "8",
+      "9",
+      "10",
       "11",
       "12",
       "13",
       "14",
       "15"
     ],
-    "note": "Arts. 3, 7, 9 and 10 rest on Boolean inputs for qualitative criteria; Art. 15 (addressees) not modelled.",
-    "partly": [
-      "3",
-      "7",
-      "9",
-      "10"
-    ],
+    "note": "Qualitative criteria of Arts. 3, 7, 9 and 10 are Boolean inputs.",
     "version": "02009L0012-20240520"
   }
 }

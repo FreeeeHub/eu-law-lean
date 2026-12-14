@@ -119,6 +119,8 @@ import EuLawLean.Agriculture.AccessionStocksAid
 import EuLawLean.Agriculture.AccessionStocksAidTests
 import EuLawLean.Agriculture.DroughtAidPortugal
 import EuLawLean.Agriculture.DroughtAidPortugalTests
+import EuLawLean.Agriculture.DroughtAidPortugal1993
+import EuLawLean.Agriculture.DroughtAidPortugal1993Tests
 import EuLawLean.Agriculture.AegeanIslandsTests
 import EuLawLean.Agriculture.PDORegistration
 import EuLawLean.Agriculture.PDORegistrationTests

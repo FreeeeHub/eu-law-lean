@@ -1177,6 +1177,8 @@ import EuLawLean.Regional.SFC2014
 import EuLawLean.Regional.SFC2014Tests
 import EuLawLean.Regional.ClimateTracking
 import EuLawLean.Regional.ClimateTrackingTests
+import EuLawLean.Regional.CPRDelegatedRules
+import EuLawLean.Regional.CPRDelegatedRulesTests
 import EuLawLean.Competition.Reg17Transition
 import EuLawLean.Competition.Reg17TransitionTests
 import EuLawLean.Competition.Reg2988_74

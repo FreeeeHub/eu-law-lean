@@ -75,6 +75,8 @@ import EuLawLean.Trade.SwissTransit1982
 import EuLawLean.Trade.SwissTransit1982Tests
 import EuLawLean.Trade.CapeVerdeFisheries
 import EuLawLean.Trade.CapeVerdeFisheriesTests
+import EuLawLean.Trade.AndeanAgreement
+import EuLawLean.Trade.AndeanAgreementTests
 import EuLawLean.Consumer.Dir2011_83
 import EuLawLean.GDPR.Breach
 import EuLawLean.GDPR.LawfulBasis

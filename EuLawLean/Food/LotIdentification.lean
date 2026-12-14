@@ -260,4 +260,40 @@ theorem sectoral_indications_survive (day : Date) (o : Offer) (s : EarlierStock)
     (h : entryIntoForce ≤ day) : assessOn day o false s = some false := by
   simp [assessOn, show ¬day < entryIntoForce from Nat.not_lt.mpr h]
 
+/-! ## Art. 6 second paragraph: the Commission's list -/
+
+/-- Art. 6 second paragraph: the Commission publishes a list of the specific Union provisions
+    laying down indications and keeps it up to date. `listed` is the list as published;
+    `inForce` the specific provisions actually in force for the product. -/
+structure CommissionList where
+  published : Bool
+  listed : List String
+  inForce : List String
+  deriving Repr
+
+/-- Art. 6 second paragraph: the duty is met when the list is published and every specific
+    provision in force appears on it ("keep up to date"). -/
+def CommissionList.dutyMet (l : CommissionList) : Bool :=
+  l.published && l.inForce.all (l.listed.contains ·)
+
+/-- Art. 6 first paragraph: whether specific indications must be met depends on the specific
+    provisions in force, not on the list, which is informative. -/
+def specificIndicationsApply (l : CommissionList) : Bool := !l.inForce.isEmpty
+
+/-- Art. 6: emptying the list changes nothing to whether specific indications apply. -/
+theorem list_does_not_lift (l : CommissionList) :
+    specificIndicationsApply { l with listed := [] } = specificIndicationsApply l := rfl
+
+/-- Art. 6 second paragraph: a list missing a provision in force breaches the duty to keep it
+    up to date. -/
+theorem missing_entry_breaches (l : CommissionList) (p : String) (h1 : p ∈ l.inForce)
+    (h2 : l.listed.contains p = false) : l.dutyMet = false := by
+  have : l.inForce.all (l.listed.contains ·) = false := by
+    rw [Bool.eq_false_iff]
+    intro hall
+    have := List.all_eq_true.mp hall p h1
+    simp_all
+  unfold CommissionList.dutyMet
+  rw [this, Bool.and_false]
+
 end EuLaw.Food.LotIdentification

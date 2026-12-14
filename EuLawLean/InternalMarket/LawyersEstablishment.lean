@@ -75,9 +75,7 @@ here.
 
 ## Not modelled
 
-Art. 7(3) and (4) (cooperation in disciplinary proceedings and action of the home authority),
-Art. 10(5) (confidentiality), Art. 13 (cooperation between authorities) and Art. 18
-(addressees). The detailed proof of Art. 10(1)(a) and (b) and the assessment of Art. 10(3)(a)
+Art. 7(3) and (4), Art. 10(5) and Art. 13 are compliance checks only. The detailed proof of Art. 10(1)(a) and (b) and the assessment of Art. 10(3)(a)
 are inputs.
 
 ## Assumptions
@@ -839,5 +837,55 @@ theorem witness :
 /-- Art. 18 of 31998L0005: the act is addressed to the Member States, which are bound by it;
     individuals are reached through the national measures. -/
 def art18Addressees : List String := ["Member States"]
+
+/-! ## Cooperation, confidentiality and addressees (Arts. 7(2) to (4), 10(5), 13 and 18) -/
+
+/-- Art. 7(2), second subparagraph: which authority initiates disciplinary proceedings. -/
+inductive Initiator where
+  | host | home
+  deriving Repr, DecidableEq
+
+/-- Art. 7(2): the initiating authority informs the other one (for the home authority, the host
+    authorities) as soon as possible with all relevant details. -/
+def mustInform : Initiator → Initiator
+  | .host => .home
+  | .home => .host
+
+/-- Art. 7(3): the host authority keeps its decision-making power but cooperates throughout, and
+    the home authority may make submissions to the appeal bodies. -/
+structure HostProceedings where
+  cooperatesThroughout : Bool
+  homeMaySubmitOnAppeal : Bool
+  deriving Repr, DecidableEq
+
+def HostProceedings.compliant (p : HostProceedings) : Bool :=
+  p.cooperatesThroughout && p.homeMaySubmitOnAppeal
+
+/-- Art. 7(4): after a host decision the home authority decides what action to take under its
+    own procedural and substantive rules; the host decision does not bind it. -/
+def homeActionGovernedBy (_hostDecided : Bool) : String := "home State procedural and substantive rules"
+
+/-- Art. 7(4) and (5): the host decision does not change the home authorisation, while a home
+    withdrawal changes the host standing (no symmetric effect). -/
+def homeAuthorisationAfterHostDecision (a : HomeAuthorisation) (_hostDecision : HostStanding) :
+    HomeAuthorisation := a
+
+theorem host_decision_not_binding (a : HomeAuthorisation) (s : HostStanding) :
+    homeAuthorisationAfterHostDecision a s = a := rfl
+
+/-- Art. 10(5) and Art. 13, second paragraph: information received or exchanged stays
+    confidential; Art. 13, first paragraph: close collaboration and mutual assistance, to prevent
+    circumvention of host rules. -/
+structure AuthorityConduct where
+  collaborateClosely : Bool
+  mutualAssistance : Bool
+  confidentialityPreserved : Bool
+  deriving Repr, DecidableEq
+
+def AuthorityConduct.compliant (c : AuthorityConduct) : Bool :=
+  c.collaborateClosely && c.mutualAssistance && c.confidentialityPreserved
+
+/-- Art. 18: the Directive is addressed to the Member States. -/
+def addressedToMemberStates : Bool := true
 
 end EuLaw.InternalMarket.LawyersEstablishment

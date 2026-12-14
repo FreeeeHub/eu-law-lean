@@ -4,6 +4,7 @@ import EuLawLean.Procurement.Thresholds
 import EuLawLean.Procurement.Utilities
 import EuLawLean.Transport.PublicServiceContracts
 import EuLawLean.Climate.HeavyDutyCO2
+import EuLawLean.Institutions.Comitology
 
 /-!
 # Directive 2009/33/EC: Clean Vehicles Directive
@@ -811,5 +812,55 @@ theorem half_not_majority : writtenProcedureTerminated false 13 27 = false ∧
 /-- Art. 13 of 32009L0033: the act is addressed to the Member States, which are bound by it;
     individuals are reached through the national measures. -/
 def art13Addressees : List String := ["Member States"]
+
+/-! ## Arts. 1, 8, 9(1), 9(2) and 10(2), (3), (6) -/
+
+/-- Art. 1: the impacts contracting authorities and entities take into account. -/
+inductive Impact where
+  | energyConsumption | co2Emissions | pollutantEmissions
+  deriving DecidableEq, Repr
+
+/-- Art. 1: lifetime energy and environmental impacts, including these three. -/
+def impactsConsidered : List Impact := [.energyConsumption, .co2Emissions, .pollutantEmissions]
+
+/-- Art. 1: the two objectives. -/
+inductive Objective where
+  /-- Promote and stimulate the market for clean and energy-efficient vehicles. -/
+  | stimulateCleanVehicleMarket
+  /-- Improve the transport sector's contribution to Union environment, climate and energy
+      policies. -/
+  | transportContribution
+  deriving DecidableEq, Repr
+
+def objectives : List Objective := [.stimulateCleanVehicleMarket, .transportContribution]
+
+/-- Art. 8: the Commission facilitates and structures exchanges between Member States. -/
+def exchangeFacilitator : String := "Commission"
+
+/-- Art. 9(1): the committee established by Art. 9 of Directive 2014/94 (since repealed by
+    Regulation 2023/1804, references to it being read as references to that Regulation), a
+    committee under Regulation 182/2011; Art. 9(2): examination procedure (Art. 5 of 182/2011). -/
+def art9Outcome : EuLaw.Institutions.Comitology.Opinion → EuLaw.Institutions.Comitology.Outcome
+  | .positive => .mustAdopt
+  | .negative => .cannotAdopt
+  | .noOpinion => .mayAdopt
+
+/-- Art. 10(2): the content of a Member State report. -/
+structure MSReport where
+  measuresTaken : Bool
+  futureActivities : Bool
+  vehicleNumbersAndCategories : Bool
+  deriving DecidableEq, Repr
+
+def MSReport.complete (r : MSReport) : Bool :=
+  r.measuresTaken && r.futureActivities && r.vehicleNumbersAndCategories
+
+/-- Art. 10(3): the Commission's data for the reports come from TED award notices for the
+    contracts of Art. 3(1)(a) and (c) only. -/
+def tedDataCovers (art3Point : Char) : Bool := art3Point == 'a' || art3Point == 'c'
+
+/-- Art. 10(6): implementing acts on the format of the reports follow Art. 9(2). -/
+def reportFormatProcedure : EuLaw.Institutions.Comitology.Opinion →
+    EuLaw.Institutions.Comitology.Outcome := art9Outcome
 
 end EuLaw.Transport.CleanVehicles

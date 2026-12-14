@@ -129,4 +129,8 @@ def plainVisa : DigitalVisa := ⟨requiredFields plainCase, true, true, true⟩
 #guard !digitalCompliant plainCase { plainVisa with printable := false }
 #guard !digitalCompliant plainCase { plainVisa with fields := plainVisa.fields.erase .facialImage }
 
+-- Art. 6: examination procedure, no adoption without an opinion (Art. 13(1)(c) of 182/2011).
+#guard art6Outcome .noOpinion == .cannotAdopt && art6Outcome .positive == .mustAdopt
+#guard art6Outcome .negative == .cannotAdopt
+
 end EuLaw.Citizenship.VisaFormatTests

@@ -217,4 +217,13 @@ def lafCase : ArmsCase :=
 #guard !syriaActive { listedOn := listed2015 } ⟨2027, 6, 2⟩
 #guard lebanonEnd = ⟨2027, 7, 31⟩
 
+-- Implementing Regulation 2024/1517, Art. 1: Ali Douba (No 41) deleted, Ali Mamluk (No 3) and
+-- Al-Aqila Company (B 95) replaced, No 1 unchanged.
+#guard change2024_1517 ⟨.persons, 41⟩ == .deleted
+#guard change2024_1517 ⟨.persons, 3⟩ == .replaced
+#guard change2024_1517 ⟨.entities, 95⟩ == .replaced
+#guard change2024_1517 ⟨.entities, 41⟩ == .unchanged
+#guard apply2024_1517 [⟨.persons, 1⟩, ⟨.persons, 23⟩, ⟨.entities, 23⟩] == [⟨.persons, 1⟩, ⟨.entities, 23⟩]
+#guard (amendments.head?.map (·.personsAmended)) == some replacedPersons2024_1517.length
+
 end EuLaw.Sanctions.LevantTests

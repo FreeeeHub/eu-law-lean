@@ -134,6 +134,8 @@ import EuLawLean.Health.AdvancedTherapies
 import EuLawLean.Health.AdvancedTherapiesTests
 import EuLawLean.Health.CrisisCountermeasures
 import EuLawLean.Health.CrisisCountermeasuresTests
+import EuLawLean.Health.SoHO
+import EuLawLean.Health.SoHOTests
 import EuLawLean.Health.OrphanMedicinalProducts
 import EuLawLean.Health.OrphanMedicinalProductsTests
 import EuLawLean.GDPR.EUDPR

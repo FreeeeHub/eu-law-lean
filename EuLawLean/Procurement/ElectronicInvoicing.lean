@@ -535,4 +535,71 @@ theorem publication_requires_privacy (law purpose : Bool) :
     individuals are reached through the national measures. -/
 def art14Addressees : List String := ["Member States"]
 
+/-! ## The standardisation request and the remaining definitions (Arts. 2, 3(1) and 9) -/
+
+/-- Art. 3(1), second subparagraph: the seven criteria the European standard on electronic
+    invoicing must at least meet. -/
+inductive StandardCriterion where
+  | technologicallyNeutral
+  | compatibleWithInternationalStandards
+  /-- Personal data protection, data protection by design, proportionality, data minimisation
+      and purpose limitation. -/
+  | dataProtection
+  | consistentWithVATDirective
+  | practicalUserFriendlyFlexibleCostEfficient
+  | smeAndSubCentralNeeds
+  | suitableBetweenEnterprises
+  deriving DecidableEq, Repr
+
+def standardCriteria : List StandardCriterion :=
+  [.technologicallyNeutral, .compatibleWithInternationalStandards, .dataProtection,
+    .consistentWithVATDirective, .practicalUserFriendlyFlexibleCostEfficient,
+    .smeAndSubCentralNeeds, .suitableBetweenEnterprises]
+
+theorem seven_criteria : standardCriteria.length = 7 := rfl
+
+/-- Art. 3(1): the request is complete when it requires every criterion, asks for a limited list
+    of compliant syntaxes with syntax bindings and transmission guidelines, follows Art. 10(1) to
+    (5) of Regulation 1025/2012, and provides for an end-user test under Commission
+    responsibility with a report to Parliament and Council. -/
+structure Request where
+  criteria : List StandardCriterion
+  limitedSyntaxList : Bool
+  syntaxBindingsAndGuidelines : Bool
+  procedure1025 : Bool
+  endUserTest : Bool
+  testReport : Bool
+  deriving DecidableEq, Repr
+
+def Request.compliant (r : Request) : Bool :=
+  standardCriteria.all (· ∈ r.criteria) && r.limitedSyntaxList && r.syntaxBindingsAndGuidelines &&
+    r.procedure1025 && r.endUserTest && r.testReport
+
+/-- Art. 3(1): dropping the SME criterion makes the request non-compliant. -/
+theorem request_needs_sme :
+    (Request.mk (standardCriteria.erase .smeAndSubCentralNeeds) true true true true true).compliant
+      = false := by decide
+
+/-- Art. 2(3) to (5): the semantic data model specifies the core elements; a syntax is the
+    machine-readable language; syntax bindings say how the model is represented in each syntax.
+    A binding links one model to one syntax. -/
+structure SyntaxBinding where
+  semanticModel : String
+  syntaxName : String
+  deriving DecidableEq, Repr
+
+/-- Art. 2(10), (11): the kinds of standard, as defined in Art. 2(1)(a) and (b) of Regulation
+    1025/2012; the European standard on electronic invoicing is a European standard. -/
+inductive StandardKind where
+  | international | european
+  deriving DecidableEq, Repr
+
+def eInvoicingStandardKind : StandardKind := .european
+
+/-- Art. 9: the Directive is without prejudice to the VAT Directive 2006/112/EC: whether an
+    invoice is valid for VAT is decided by that Directive alone, whatever the outcome here. -/
+def vatValidity (underVATDirective _receivableHere : Bool) : Bool := underVATDirective
+
+theorem vat_unaffected (v a b : Bool) : vatValidity v a = vatValidity v b := rfl
+
 end EuLaw.Procurement.ElectronicInvoicing

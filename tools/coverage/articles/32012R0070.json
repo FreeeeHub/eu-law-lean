@@ -16,19 +16,17 @@
     "covered": [
       "1",
       "2",
+      "3",
+      "4",
       "5",
       "6",
       "7",
+      "8",
       "9",
       "10",
       "11"
     ],
-    "note": "Art. 3 covers applicable fields and selected annex rules, not every code or collection method. Art. 4 takes precision as an input. Art. 8 models term dates, renewal, revocation timing and scrutiny, assuming simultaneous notification. Technical implementing rules are outside scope.",
-    "partly": [
-      "3",
-      "4",
-      "8"
-    ],
+    "note": "The variables, codes and classifications of Annexes I to VII are data; precision is assessed under the implementing rules of Art. 4. Technical implementing rules are outside scope.",
     "version": "02012R0070-20130701"
   }
 }

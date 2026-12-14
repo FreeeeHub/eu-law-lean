@@ -532,4 +532,43 @@ def successor (article part : Nat) : Option (Nat × Nat) :=
 def successorAnnex (letter : Char) : Option Nat :=
   if 'A' ≤ letter && letter ≤ 'G' then some (letter.toNat - 'A'.toNat + 1) else none
 
+/-! ## Areas, precision and notification (Arts. 3, 4 and 8, completed) -/
+
+/-- Art. 3(1): the three areas for which data are compiled; Art. 3(2): their variables,
+    definitions and breakdown levels are in Annexes I to VII (Annex data). -/
+inductive Area where
+  | vehicle | journey | goods
+  deriving DecidableEq, Repr
+
+/-- Art. 3(1): the fields of `Field` grouped by area (Annex I, A1 to A3). -/
+def Field.area : Field → Area
+  | .age | .permissibleWeight | .capacity | .transportType | .loadedKm | .samplingWeight => .vehicle
+  | .journeyType | .journeyWeight | .journeyStart | .journeyEnd | .journeyDistance | .tonneKm
+  | .transitCountries => .journey
+  | .goodsDivision | .goodsWeight | .dangerCategory | .goodsStart | .goodsEnd
+  | .goodsDistance => .goods
+
+/-- Art. 4, first paragraph: the qualities the results must allow the Commission to have. -/
+inductive Quality where
+  | comparable | reliable | synchronised | regular | comprehensive
+  deriving DecidableEq, Repr
+
+/-- Art. 4, first paragraph: results are sufficiently precise when all five qualities are met,
+    account being taken of the structure of road transport in the Member State (an input to
+    the assessment under the implementing rules). -/
+def sufficientlyPrecise (met : List Quality) : Bool :=
+  [Quality.comparable, .reliable, .synchronised, .regular, .comprehensive].all (· ∈ met)
+
+theorem precision_needs_all :
+    sufficientlyPrecise [.comparable, .reliable, .synchronised, .regular] = false := by decide
+
+/-- Art. 8(4): a delegated act is notified to Parliament and Council simultaneously; the
+    objection period of Art. 8(5) runs from that common date. -/
+def notificationSimultaneous (toParliament toCouncil : Date) : Bool := toParliament == toCouncil
+
+/-- Art. 8(4) and (5): the period runs from the common notification date only when it is
+    simultaneous; otherwise the Commission has not complied with Art. 8(4). -/
+def scrutinyStart (toParliament toCouncil : Date) : Option Date :=
+  if notificationSimultaneous toParliament toCouncil then some toParliament else none
+
 end EuLaw.Statistics.RoadFreight

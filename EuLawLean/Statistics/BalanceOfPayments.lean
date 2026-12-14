@@ -11,8 +11,7 @@ foreign direct investment, OJ L 35, 8.2.2005, p. 23, ELI
 <http://data.europa.eu/eli/reg/2005/184/oj>, consolidated text 02005R0184-20250101, retrieved
 from CELLAR.
 
-This is a partial contribution: the data content of Annexes I and II is left out, together with
-Arts. 5, 10 and 13, whose cross-references the digest did not resolve with certainty.
+Every article is covered; the data content of Annexes I and II is left out (Annex data).
 
 Checked figures and rules:
 * Art. 1: a common framework for balance of payments, international trade in services and
@@ -25,6 +24,10 @@ Checked figures and rules:
 * Art. 8: transmission and exchange of confidential data between Eurostat and the ECB where
   necessary, and between Member States to safeguard the quality of the figures.
 * Art. 9: dissemination of the statistics on the Eurostat website.
+* Art. 5: the five data flows, the pilot studies on ultimate ownership and greenfield FDI, the
+  report by 20 July 2019 (extendable by 12 months) and the follow-up proposal.
+* Art. 10: the delegation from 19 July 2016, tacit extension, revocation and objection.
+* Art. 13: entry into force on 28 February 2005.
 * Art. 11: the European Statistical System Committee under Regulation 182/2011.
 * Art. 12: a report to the Parliament and the Council by 28 February 2018 and every five years.
 * Art. 12a: the opinion of the Committee on Monetary, Financial and Balance of Payments
@@ -160,5 +163,101 @@ def cmfbOpinionRequested (competent : Bool) : Bool := competent
 
 /-- Art. 12a: with competence the opinion is requested. -/
 theorem cmfb_requested : cmfbOpinionRequested true = true := rfl
+
+/-! ## Data flows and pilot studies (Art. 5) -/
+
+/-- Art. 5(1): the five data flows for transmission to Eurostat. -/
+inductive DataFlow where
+  | bopMonthly | bopQuarterly | tradeInServices | fdiFlows | fdiPositions
+  deriving DecidableEq, Repr
+
+/-- Art. 5(1)(a) to (e). -/
+def dataFlows : List DataFlow := [.bopMonthly, .bopQuarterly, .tradeInServices, .fdiFlows,
+  .fdiPositions]
+
+theorem five_flows : dataFlows.length = 5 := rfl
+
+/-- Art. 5(3): pilot studies instituted by 20 July 2018. -/
+def pilotStudiesDate : Date := ⟨2018, 7, 20⟩
+
+/-- Art. 5(5): the report on the pilot studies is due by 20 July 2019. -/
+def pilotReportDate : Date := ⟨2019, 7, 20⟩
+
+/-- Art. 5(6): a delegated act may extend the report deadline by 12 months, where the assessment
+    shows that identifying the remaining conditions is appropriate. -/
+def pilotReportDeadline (extended : Bool) : Date :=
+  if extended then pilotReportDate.addMonths 12 else pilotReportDate
+
+theorem pilotReport_extended : pilotReportDeadline true = ⟨2020, 7, 20⟩ := by decide
+
+/-- Art. 5(7): a proposal, where appropriate, no later than 12 months after the report. -/
+def proposalDeadline (reportIssued : Date) : Date := reportIssued.addMonths 12
+
+/-- Art. 5(3) and (5): the studies come before the report. -/
+theorem pilot_dates_ordered : pilotStudiesDate < pilotReportDate := by decide
+
+/-- Art. 5(4): Union grants for the studies are optional ("may"). -/
+def grantsOptional : Bool := true
+
+/-! ## Delegation (Art. 10) -/
+
+/-- Art. 10(2): the delegation for Arts. 2(3) and 5(6) runs for five years from 19 July 2016. -/
+def delegationStart : Date := ⟨2016, 7, 19⟩
+
+/-- Art. 10(2): end of the `k`-th five-year period (k = 0 for the first), the delegation being
+    tacitly extended for identical periods. -/
+def delegationPeriodEnd (k : Nat) : Date := delegationStart.addMonths (60 * (k + 1))
+
+/-- Art. 10(2): the Commission's report is due nine months before the end of the first period. -/
+def delegationReportDate : Date := delegationStart.addMonths 51
+
+/-- Art. 10(2): the report falls on 19 October 2020. -/
+theorem delegationReport_date : delegationReportDate = ⟨2020, 10, 19⟩ := by decide
+
+/-- Art. 10(2): the first period ends on 19 July 2021. -/
+theorem first_period_end : delegationPeriodEnd 0 = ⟨2021, 7, 19⟩ := by decide
+
+/-- Art. 10(2): the extension is tacit unless Parliament or Council opposes it at least three
+    months before the end of the period. -/
+def extended (oppositionDate : Option Date) (periodEnd : Date) : Bool :=
+  match oppositionDate with
+  | none => true
+  | some d => !decide (d.addMonths 3 ≤ periodEnd)
+
+/-- Art. 10(3): revocation takes effect the day after publication of the decision or a later
+    date specified in it, without affecting delegated acts already in force. -/
+def revocationEffective (published : Date) (later : Option Date) : Date :=
+  match later with
+  | some d => if published.addDays 1 ≤ d then d else published.addDays 1
+  | none => published.addDays 1
+
+/-- Art. 10(6): a delegated act enters into force if neither institution objects within three
+    months of notification (extended by three months at the initiative of either), or both
+    announce earlier that they will not object. -/
+def delegatedActInForce (notified : Date) (periodExtended : Bool) (objection : Option Date)
+    (bothNoObjection : Bool) : Bool :=
+  bothNoObjection ||
+    match objection with
+    | none => true
+    | some d => !decide (d ≤ notified.addMonths (if periodExtended then 6 else 3))
+
+/-- Art. 10(6): an objection within the three months blocks the act. -/
+theorem objection_blocks :
+    delegatedActInForce ⟨2024, 1, 10⟩ false (some ⟨2024, 3, 1⟩) false = false := by decide
+
+/-- Art. 10(4), (5): experts consulted before adoption; notification to both institutions at
+    the same time. -/
+def adoptionInOrder (expertsConsulted notifiedSimultaneously : Bool) : Bool :=
+  expertsConsulted && notifiedSimultaneously
+
+/-! ## Entry into force (Art. 13) -/
+
+/-- Publication in OJ L 35 of 8 February 2005. -/
+def publicationDate : Date := ⟨2005, 2, 8⟩
+
+/-- Art. 13: entry into force on the 20th day following publication. -/
+def inForce : Date := entryIntoForce publicationDate (some .twentiethDay)
+
+theorem inForce_date : inForce = ⟨2005, 2, 28⟩ := by decide
 
 end EuLaw.Statistics.BalanceOfPayments

@@ -787,4 +787,53 @@ def penaltiesAdequate (effective proportionate dissuasive : Bool) : Bool :=
 /-- Art. 13 with Art. 17: penalties for Chapter III apply from 16 January 2007. -/
 def penaltiesApplicable (d : Date) : Bool := decide (penaltiesApply ≤ d)
 
+/-! ## Subject matter, hearing, publication and penalties completed (Arts. 1, 7, 9 and 13) -/
+
+/-- Art. 1(1): the two sets of rules of the Regulation. -/
+inductive Object where
+  /-- Point (a): the Community list of carriers subject to an operating ban, on common
+      criteria. -/
+  | safetyList
+  /-- Point (b): informing passengers of the identity of the operating carrier. -/
+  | operatingCarrierInformation
+  deriving DecidableEq, Repr
+
+/-- Art. 1(2), (3): application to Gibraltar airport is suspended until the arrangements of the
+    1987 Joint Declaration enter into operation, without prejudice to the sovereignty positions.
+    Since 1 February 2020 the United Kingdom is no longer a Member State, so the question no
+    longer arises for Union law (input `ukMemberState`). -/
+def appliesAtGibraltar (ukMemberState jointDeclarationOperative : Bool) : Bool :=
+  ukMemberState && jointDeclarationOperative
+
+theorem gibraltar_suspended (u : Bool) : appliesAtGibraltar u false = false := by
+  cases u <;> rfl
+
+/-- Art. 7: the decisions under Arts. 3(4), 4(2) and 5 for which the carrier must be heard. -/
+inductive ListDecision where
+  | art3_4 | art4_2 | art5
+  deriving DecidableEq, Repr
+
+/-- Art. 7: the carrier is heard, an urgency procedure being possible where needed: under
+    urgency the hearing may follow the decision, otherwise it precedes it. -/
+def hearingInOrder (_ : ListDecision) (urgency heardBefore heardAfter : Bool) : Bool :=
+  heardBefore || (urgency && heardAfter)
+
+theorem no_hearing_unlawful (d : ListDecision) (u : Bool) :
+    hearingInOrder d u false false = false := by cases u <;> rfl
+
+/-- Art. 9(1): the list and each modification are published immediately in the Official
+    Journal; Art. 9(2): public access, in particular online; Art. 9(3): the actors who bring the
+    list to passengers' attention, on their websites and, where relevant, in their premises. -/
+inductive ListPublisher where
+  | airCarriageContractor | nationalAuthority | easa | airport
+  deriving DecidableEq, Repr
+
+def mustDisplayList (_ : ListPublisher) (website premisesWhereRelevant : Bool) : Bool :=
+  website && premisesWhereRelevant
+
+/-- Art. 13: Member States lay down penalties for infringements of Chapter III (passenger
+    information) that are effective, proportionate and dissuasive. -/
+def chapterIIIPenaltiesAdequate (effective proportionate dissuasive : Bool) : Bool :=
+  effective && proportionate && dissuasive
+
 end EuLaw.Aviation.AirSafetyList

@@ -131,8 +131,7 @@ none is modelled.
   2017, point 16 is the remarks field and the chip is point 20. The e-services rule is modelled
   without regard to the chip's number.
 
-Not modelled: Art. 8 (powers of the Member States on recognition of States and travel
-documents); the content of the secret technical specifications; the ICAO Doc 9303 layout.
+Arts. 5a to 8 are modelled in the last section. Not modelled: the content of the secret technical specifications; the ICAO Doc 9303 layout.
 -/
 
 namespace EuLaw.Citizenship.ResidencePermitFormat
@@ -861,5 +860,33 @@ theorem only_new_after_tail (specs issue : Date) (h : oldDesignLastIssue specs <
 theorem sixAfterFifteen_ne_twentyOne :
     oldDesignLastIssue ⟨2018, 8, 31⟩ = ⟨2020, 5, 30⟩ ∧
       (Date.addMonths ⟨2018, 8, 31⟩ 21) = ⟨2020, 5, 31⟩ := by decide
+
+/-! ## Other uses, implementing measures, committee and recognition (Arts. 5a to 8) -/
+
+/-- Art. 5a: a card in the uniform format used for another purpose must be distinguishable from
+    the residence permit and state its purpose. -/
+def otherUseLawful (confusionExcluded purposeIndicated : Bool) : Bool :=
+  confusionExcluded && purposeIndicated
+
+theorem otherUse_needs_purpose (c : Bool) : otherUseLawful c false = false := by
+  cases c <;> rfl
+
+/-- Art. 6: implementing measures under the regulatory procedure of Art. 7(2). Art. 7(1): the
+    committee of Art. 6(2) of Regulation 1683/95 (uniform visa format). Art. 7(2): Arts. 5 and 7
+    of Decision 1999/468/EC, the Council period of Art. 5(6) being two months. Art. 7(3): the
+    committee adopts its rules of procedure. -/
+def councilPeriodMonths : Nat := 2
+
+/-- Art. 7(2): where the committee is not in favour and the matter goes to the Council, the
+    Commission adopts unless the Council opposes within two months of referral. -/
+def measureAdopted (committeeInFavour : Bool) (councilOpposedWithin : Bool) : Bool :=
+  committeeInFavour || !councilOpposedWithin
+
+/-- Art. 8: the Regulation does not affect Member States' powers on recognition of States and
+    territorial entities, or on their own passports, identity and travel documents: whether a
+    Member State recognises an entity is decided by that State alone. -/
+def recognises (nationalDecision : Bool) (_uniformFormatIssued : Bool) : Bool := nationalDecision
+
+theorem recognition_unaffected (n a b : Bool) : recognises n a = recognises n b := rfl
 
 end EuLaw.Citizenship.ResidencePermitFormat

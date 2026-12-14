@@ -13,18 +13,16 @@
     ],
     "covered": [
       "1",
+      "2",
       "3",
       "3a",
-      "4a",
-      "5"
-    ],
-    "note": "Selected Annex I accounting rules and all Annex II transmission rows. Quality checks and cycles omit the detailed report contents. Delegation covers terms and scrutiny. Regional relief excludes financing.",
-    "partly": [
-      "2",
       "3b",
       "4",
-      "4b"
+      "4a",
+      "4b",
+      "5"
     ],
+    "note": "Selected Annex I accounting rules and all Annex II transmission rows; the rest of Annex I is data. Quality reports omit the detailed report contents.",
     "version": "02004R0138-20220502"
   }
 }

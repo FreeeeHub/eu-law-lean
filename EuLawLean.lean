@@ -93,6 +93,8 @@ import EuLawLean.Trade.MauritaniaFisheries
 import EuLawLean.Trade.MauritaniaFisheriesTests
 import EuLawLean.Trade.RomaniaAgreement1980
 import EuLawLean.Trade.RomaniaAgreement1980Tests
+import EuLawLean.Trade.SwissAgreement1972
+import EuLawLean.Trade.SwissAgreement1972Tests
 import EuLawLean.Consumer.Dir2011_83
 import EuLawLean.GDPR.Breach
 import EuLawLean.GDPR.LawfulBasis

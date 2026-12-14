@@ -98,6 +98,8 @@ import EuLawLean.GDPR.OneStopShop
 import EuLawLean.GDPR.TransfersTests
 import EuLawLean.Health.AdvancedTherapies
 import EuLawLean.Health.AdvancedTherapiesTests
+import EuLawLean.Health.SoHO
+import EuLawLean.Health.SoHOTests
 import EuLawLean.Health.OrphanMedicinalProducts
 import EuLawLean.Health.OrphanMedicinalProductsTests
 import EuLawLean.GDPR.EUDPR

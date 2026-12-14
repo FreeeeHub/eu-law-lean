@@ -1,0 +1,23 @@
+{
+  "32014R0205": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "note": "The data content is not modelled; only the deadlines and their order are",
+    "partly": [],
+    "version": "32014R0205"
+  }
+}

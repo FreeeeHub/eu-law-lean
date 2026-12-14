@@ -63,6 +63,8 @@ import EuLawLean.Trade.PakistanCooperationAgreement
 import EuLawLean.Trade.PakistanCooperationAgreementTests
 import EuLawLean.Trade.CentralAmericaAgreement
 import EuLawLean.Trade.CentralAmericaAgreementTests
+import EuLawLean.Trade.GambiaFisheries
+import EuLawLean.Trade.GambiaFisheriesTests
 import EuLawLean.Consumer.Dir2011_83
 import EuLawLean.GDPR.Breach
 import EuLawLean.GDPR.LawfulBasis

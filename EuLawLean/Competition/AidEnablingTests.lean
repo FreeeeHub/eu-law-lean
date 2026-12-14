@@ -220,4 +220,12 @@ def loco : VehicleGuarantee := ⟨true, true, 8000000, 10000000, 6400000, 12, 60
 #guard Date.ofDays (summaryDeadline [] ⟨2026, 7, 1⟩) == ⟨2026, 7, 29⟩
 #guard evaluationPlanDeadline [] ⟨2026, 7, 1⟩ == summaryDeadline [] ⟨2026, 7, 1⟩
 
+-- 2015/1588 Art. 3: summaries, records and reports for 2024 and 2025.
+#guard ({ summariesForwarded := true, recordsCompiled := true, commissionRequested := false, requestedInformationSupplied := false, reportedYears := [2024, 2025] } : TransparencyRecord).compliant 2024 2025
+#guard !({ summariesForwarded := true, recordsCompiled := true, commissionRequested := false, requestedInformationSupplied := false, reportedYears := [2024] } : TransparencyRecord).compliant 2024 2025
+-- Art. 7: chaired by the Commission, all Member States represented.
+#guard ({ members := ["AT", "BE"], chairFromCommission := true } : AdvisoryCommittee).wellComposed ["AT", "BE"]
+-- Art. 9.
+#guard referenceTo "31998R0994" == "32015R1588" && referenceTo "32013R1407" == "32013R1407"
+
 end EuLaw.Competition.AidEnablingTests

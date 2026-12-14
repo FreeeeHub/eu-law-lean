@@ -139,7 +139,7 @@ modelled.
   Watts, as the medically justifiable time limit of Art. 20(2) of 883/2004.
 * Arts. 21(2) and 22(3)(a): the field `onBehalf` is the institution on whose behalf the
   benefits are provided, which refunds them under Art. 36; how that institution is itself
-  reimbursed (lump sums under Regulation (EEC) No 574/72) is not modelled.
+  reimbursed (lump sums under Regulation (EEC) No 574/72) is in `OldReimbursements`.
 * Art. 18(2): the four months are counted under Art. 3(1) and (2)(c) of Regulation (EEC,
   Euratom) No 1182/71, from the last day of insurance to the same date four months later; the
   other reading (four calendar months from the first day without insurance) is available as

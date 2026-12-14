@@ -993,8 +993,9 @@ def OldProvision.to883 (p : OldProvision) : AccidentsAtWork.Provision :=
 
 /-- Art. 63(1) and (2): the competent institution reimburses the benefits in kind provided on its
     behalf under Arts. 52 and 55(1), on proof of actual expenditure (the procedures of Regulation
-    574/72 are not modelled); Art. 63(3): other methods or a waiver by agreement. Nothing is
-    reimbursed when the employer or insurer provided directly (Art. 61(4), assumption). -/
+    574/72 are in `OldAccidentsProcedure` and `OldReimbursements`); Art. 63(3): other methods or
+    a waiver by agreement. Nothing is reimbursed when the employer or insurer provided directly
+    (Art. 61(4), assumption). -/
 def art63Reimbursement (compulsoryInsurance : Bool) (p : OldProvision) (actualCost : Nat)
     (a : AccidentsAtWork.Arrangement) : Nat :=
   if p.basis.onBehalf && compulsoryInsurance then

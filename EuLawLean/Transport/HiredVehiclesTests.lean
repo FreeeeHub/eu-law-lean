@@ -230,4 +230,13 @@ private def report : Review :=
 -- Art. 7. Original date of effect.
 #guard entryIntoForce == ⟨2006, 2, 24⟩
 
+-- Art. 5: a national quota on road capacity is not affected; a ban on hired vehicles that
+-- Art. 2 forbids is.
+#guard nationalRuleUnaffected .marketOrganisation false
+#guard !nationalRuleUnaffected .hirePrices true
+#guard reservedSubjects.length == 5
+-- Art. 6 and Annex I, Part B: transposing 84/647 on 1 July 1986 was late.
+#guard breachedOldDeadline .d84_647 ⟨1986, 7, 1⟩ && !breachedOldDeadline .d90_398 ⟨1990, 12, 31⟩
+#guard addressees == ["Member States"]
+
 end EuLaw.Transport.HiredVehicles.Tests

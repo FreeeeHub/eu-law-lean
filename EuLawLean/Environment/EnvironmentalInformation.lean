@@ -823,4 +823,66 @@ theorem transposition_two_years : entryIntoForce.addMonths 24 = transpositionDea
 /-- Art. 13: the addressees of the Directive. -/
 def addressees : String := "the Member States"
 
+/-! ## Objectives, access to justice and quality of information (Arts. 1, 6 and 8) -/
+
+/-- Art. 1: the two objectives of the Directive. -/
+inductive Objective where
+  /-- Art. 1(a): guarantee the right of access to environmental information held by or for
+      public authorities and set its basic terms, conditions and practical arrangements. -/
+  | accessRight
+  /-- Art. 1(b): progressive, systematic dissemination to the public, promoting electronic
+      means where available. -/
+  | dissemination
+  deriving DecidableEq, Repr
+
+/-- Art. 1: the objective each part of the Directive serves (Arts. 3 to 6 access, Art. 7
+    dissemination). -/
+def articleObjective (art : Nat) : Option Objective :=
+  if 3 ≤ art && art ≤ 6 then some .accessRight else if art == 7 then some .dissemination else none
+
+/-- Art. 6(1): the first-tier procedure: reconsideration by the authority or another, or
+    administrative review by an independent and impartial body established by law; expeditious
+    and free of charge or inexpensive. -/
+structure FirstTier where
+  reconsiderationOrIndependentReview : Bool
+  expeditious : Bool
+  freeOrInexpensive : Bool
+  deriving DecidableEq, Repr
+
+def FirstTier.compliant (p : FirstTier) : Bool :=
+  p.reconsiderationOrIndependentReview && p.expeditious && p.freeOrInexpensive
+
+/-- Art. 6(2) and (3): the second tier, a court or independent and impartial body established by
+    law, whose final decisions bind the authority, with written reasons at least for refusals. -/
+structure SecondTier where
+  courtOrIndependentBody : Bool
+  decisionsMayBecomeFinal : Bool
+  finalDecisionsBinding : Bool
+  writtenReasonsForRefusals : Bool
+  deriving DecidableEq, Repr
+
+def SecondTier.compliant (p : SecondTier) : Bool :=
+  p.courtOrIndependentBody && p.decisionsMayBecomeFinal && p.finalDecisionsBinding &&
+    p.writtenReasonsForRefusals
+
+/-- Art. 6(1) and (2): an applicant with any grievance has both tiers; Art. 6(2) second
+    sentence: recourse for incriminated third parties is optional. -/
+def accessToJusticeCompliant (first : FirstTier) (second : SecondTier) : Bool :=
+  first.compliant && second.compliant
+
+/-- Art. 8(1): information compiled by or for the Member State is up to date, accurate and
+    comparable, as far as within its power. -/
+def qualityMet (upToDate accurate comparable withinPower : Bool) : Bool :=
+  !withinPower || (upToDate && accurate && comparable)
+
+/-- Art. 8(2): on request, for information on factors under Art. 2(1)(b), the authority reports
+    where information on the measurement procedures (methods of analysis, sampling, pre-treatment)
+    can be found, or refers to the standardised procedure used. -/
+def measurementReplyCompliant (aboutArt2_1bFactor placeReported standardReferred : Bool) : Bool :=
+  !aboutArt2_1bFactor || placeReported || standardReferred
+
+/-- Art. 6: a free but slow first-tier procedure fails. -/
+theorem slow_review_fails (p : FirstTier) (h : p.expeditious = false) : p.compliant = false := by
+  simp [FirstTier.compliant, h]
+
 end EuLaw.Environment.EnvironmentalInformation

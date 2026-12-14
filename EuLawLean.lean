@@ -1171,6 +1171,8 @@ import EuLawLean.Regional.BridgeForEU
 import EuLawLean.Regional.BridgeForEUTests
 import EuLawLean.Regional.EuroBudgetManagement
 import EuLawLean.Regional.EuroBudgetManagementTests
+import EuLawLean.Regional.IrregularityReporting
+import EuLawLean.Regional.IrregularityReportingTests
 import EuLawLean.Competition.Reg17Transition
 import EuLawLean.Competition.Reg17TransitionTests
 import EuLawLean.Competition.Reg2988_74

@@ -778,6 +778,8 @@ import EuLawLean.Procurement.Modification
 import EuLawLean.Procurement.InHouse
 import EuLawLean.Procurement.InternationalProcurement
 import EuLawLean.Procurement.InternationalProcurementTests
+import EuLawLean.Procurement.SupplyContractsGPA
+import EuLawLean.Procurement.SupplyContractsGPATests
 import EuLawLean.Procurement.Tests
 import EuLawLean.Procurement.Remedies
 import EuLawLean.Procurement.RemediesTests

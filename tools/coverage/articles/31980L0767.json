@@ -1,0 +1,33 @@
+{
+  "31980L0767": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "note": "Annexes I and II not modelled as data; membership of an authority is a Boolean input",
+    "partly": [],
+    "version": "31980L0767"
+  }
+}

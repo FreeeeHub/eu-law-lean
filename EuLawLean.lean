@@ -2221,3 +2221,5 @@ import EuLawLean.CriminalProcedure.AssetRecovery
 import EuLawLean.CriminalProcedure.AssetRecoveryTests
 import EuLawLean.Environment.EnvironmentalCrime
 import EuLawLean.Environment.EnvironmentalCrimeTests
+import EuLawLean.Programmes.UkraineLoanMechanism
+import EuLawLean.Programmes.UkraineLoanMechanismTests

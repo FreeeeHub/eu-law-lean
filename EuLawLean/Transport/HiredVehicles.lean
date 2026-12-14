@@ -21,10 +21,12 @@ The amended regime is modelled throughout. The transposition deadline was 6 Augu
   separately from a use outside a lawful national limit.
 * Art. 4 preserves more liberal rules. The result concerns hire alone. The subjects reserved by
   Art. 5 (market organisation and capacity, carriage prices and conditions, hire prices, imports
-  and access to the lessor's occupation) remain outside this assessment.
+  and access to the lessor's occupation) are listed, without prejudice to Arts. 2 and 3.
 * Art. 3a distinguishes register and cooperation duties from permission to drive. Art. 5a,
-  Art. 5b and Art. 7 cover reporting, the advisory procedure and entry into force. The technical
-  implementing specifications, the historical correlation table and addressees are omitted.
+  Art. 5b and Art. 7 cover reporting, the advisory procedure and entry into force. Art. 5 (reserved
+  subjects), Art. 6 (repeal of 84/647 with Annex I, Part B) and Art. 8 (addressees) close the
+  module. The technical implementing specifications and the detail of the Annex II correlation
+  table are omitted.
 
 The clock for Art. 3(2)(a) is one continuous spell for this undertaking and vehicle within
 one calendar year. Use the first day of the current annual spell, starting a fresh assessment
@@ -496,5 +498,65 @@ def entryIntoForce : Date :=
 
 /-- Art. 7. This is the original entry into force, before the amendment of 2022. -/
 theorem original_entry : entryIntoForce = ⟨2006, 2, 24⟩ := by decide
+
+/-! ## Reserved subjects, repeal and addressees (Arts. 5, 6 and 8) -/
+
+/-- Art. 5: the subjects whose rules the Directive does not affect, without prejudice to
+    Arts. 2 and 3. -/
+inductive ReservedSubject where
+  /-- Market organisation for carriage for hire or reward and on own account, in particular
+      market access and quota restrictions on road capacities. -/
+  | marketOrganisation
+  /-- Prices and conditions for the carriage of goods by road. -/
+  | carriagePricesAndConditions
+  /-- The formation of hire prices. -/
+  | hirePrices
+  /-- The import of vehicles. -/
+  | vehicleImports
+  /-- Access to the activity or occupation of road-vehicle lessor. -/
+  | lessorAccess
+  deriving DecidableEq, Repr
+
+/-- Art. 5: the five reserved subjects. -/
+def reservedSubjects : List ReservedSubject :=
+  [.marketOrganisation, .carriagePricesAndConditions, .hirePrices, .vehicleImports, .lessorAccess]
+
+/-- Art. 5: a national rule on a reserved subject is not affected by the Directive, unless it
+    restricts the use of hired vehicles in a way that Arts. 2 and 3 forbid ("without prejudice
+    to Articles 2 and 3"). `conflictsWithArts2And3` is that finding. -/
+def nationalRuleUnaffected (_s : ReservedSubject) (conflictsWithArts2And3 : Bool) : Bool :=
+  !conflictsWithArts2And3
+
+/-- Art. 5: the reservation never protects a rule contrary to Arts. 2 and 3. -/
+theorem reserved_yields_to_arts2_3 (s : ReservedSubject) :
+    nationalRuleUnaffected s true = false := rfl
+
+/-- Art. 6 and Annex I, Part A: Directive 84/647/EEC, as amended by Directive 90/398/EEC, is
+    repealed. Part B: the transposition time limits that the repeal leaves intact. -/
+inductive RepealedDirective where
+  | d84_647 | d90_398
+  deriving DecidableEq, Repr
+
+/-- Annex I, Part B: time limits for transposition. -/
+def RepealedDirective.transpositionLimit : RepealedDirective → Date
+  | .d84_647 => ⟨1986, 6, 30⟩
+  | .d90_398 => ⟨1990, 12, 31⟩
+
+/-- Art. 6, first paragraph: the repeal is without prejudice to the Member States' obligations
+    on those time limits: a failure to transpose before them remains a breach. -/
+def breachedOldDeadline (d : RepealedDirective) (transposedOn : Date) : Bool :=
+  decide (d.transpositionLimit < transposedOn)
+
+/-- Art. 6, second paragraph and Annex II: references to Directive 84/647/EEC are read as
+    references to this Directive, through the correlation table. -/
+def referenceTarget (toRepealed : Bool) : String :=
+  if toRepealed then "Directive 2006/1/EC (Annex II correlation table)" else "unchanged"
+
+/-- Art. 8: the Directive is addressed to the Member States. -/
+def addressees : List String := ["Member States"]
+
+/-- Annex I, Part B: the amending Directive had the later time limit. -/
+theorem amendment_later : RepealedDirective.d84_647.transpositionLimit <
+    RepealedDirective.d90_398.transpositionLimit := by decide
 
 end EuLaw.Transport.HiredVehicles

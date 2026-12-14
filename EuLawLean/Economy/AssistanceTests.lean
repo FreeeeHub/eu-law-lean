@@ -176,4 +176,13 @@ open EuLaw.Institutions (MemberState)
 #guard !Moldova.mayAdoptImplementing .noOpinion
 #guard Moldova.loanDecisionTimely ⟨2029, 6, 30⟩ && !Moldova.loanDecisionTimely ⟨2029, 7, 1⟩
 
+-- EFSM Arts. 6 to 9.
+#guard !EFSM.borrowingLawful false { dedicatedAccount := true, onlyForAssistance := true }
+#guard !EFSM.refinancingAllowed true true false
+#guard EFSM.amountDue 1000 50 3 == 1053
+#guard !({ ecbArrangements := true, ncbSpecialAccount := false, auditsAllowed := true } : EFSM.Administration).ok
+#guard EFSM.transferOnTime target2Holidays2026 ⟨2026, 12, 31⟩ ⟨2026, 12, 10⟩
+#guard !EFSM.transferOnTime target2Holidays2026 ⟨2026, 12, 31⟩ ⟨2026, 12, 11⟩
+#guard EFSM.reportDeadline 1 == ⟨2011, 5, 13⟩
+
 end EuLaw.Economy.AssistanceTests

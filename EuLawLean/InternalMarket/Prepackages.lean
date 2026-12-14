@@ -675,4 +675,99 @@ def transitionalAcceptance (origin : State)
     (usingDeferral destinationImplemented objectivesMet : Bool) : Bool :=
   mayDefer origin && usingDeferral && destinationImplemented && objectivesMet
 
+/-! ## Imperial equivalents, delegated acts and transposition (Arts. 4(4), 6a and 7) -/
+
+/-- Art. 4(4): conversion factors for the imperial equivalents that the United Kingdom or
+    Ireland could require on their territory during the transitional period of Directive
+    71/354/EEC, in millionths: 1 g = 0.0353 oz, 1 kg = 2.205 lb, 1 ml = 0.0352 fl oz,
+    1 l = 1.760 pints or 0.220 gallons. -/
+inductive ImperialUnit where
+  | ouncePerGram | poundPerKilogram | fluidOuncePerMillilitre | pintPerLitre | gallonPerLitre
+  deriving DecidableEq, Repr
+
+def ImperialUnit.factorMillionths : ImperialUnit → Nat
+  | .ouncePerGram => 35_300
+  | .poundPerKilogram => 2_205_000
+  | .fluidOuncePerMillilitre => 35_200
+  | .pintPerLitre => 1_760_000
+  | .gallonPerLitre => 220_000
+
+/-- Art. 4(4): the imperial figure for a quantity, in millionths of the imperial unit. -/
+def imperialEquivalent (u : ImperialUnit) (siQuantity : Nat) : Nat :=
+  siQuantity * u.factorMillionths
+
+/-- Art. 4(4): the option belonged to the United Kingdom and Ireland only, during the
+    transitional period, and the SI indication remains mandatory. -/
+def imperialRequirementLawful (state : String) (inTransitionalPeriod : Bool) : Bool :=
+  (state == "UK" || state == "IE") && inTransitionalPeriod
+
+/-- Art. 4(4): eight pints in a gallon, consistent with the two litre factors. -/
+theorem pints_gallons : 8 * ImperialUnit.gallonPerLitre.factorMillionths =
+    ImperialUnit.pintPerLitre.factorMillionths := rfl
+
+/-- Art. 6a(2): the delegation runs for five years from 26 July 2019. -/
+def art6aStart : Date := ⟨2019, 7, 26⟩
+
+/-- Art. 6a(2): end of the `k`-th five-year period (k = 1 for the first), tacitly extended
+    unless Parliament or the Council opposes. -/
+def delegationPeriodEnd (k : Nat) : Date := art6aStart.addMonths (60 * k)
+
+/-- The same day `n` months earlier (last day of the month if it does not exist). -/
+def monthsBefore (d : Date) (n : Nat) : Date :=
+  let idx := d.year * 12 + (d.month - 1) - n
+  ⟨idx / 12, idx % 12 + 1, min d.day (daysInMonth (idx / 12) (idx % 12 + 1))⟩
+
+/-- Art. 6a(2): the Commission's report, nine months before the end of the first period. -/
+def delegationReportBy : Date := monthsBefore (delegationPeriodEnd 1) 9
+
+/-- Art. 6a(2): opposition to the tacit extension must come three months before the end of the
+    period at the latest. -/
+def oppositionTimely (k : Nat) (opposedOn : Date) : Bool :=
+  decide (opposedOn ≤ monthsBefore (delegationPeriodEnd k) 3)
+
+/-- Art. 6a(3): a revocation takes effect the day after its publication or on a later date it
+    states, and does not affect delegated acts already in force. -/
+def revocationEffectiveDate (published : Date) (stated : Option Date) : Date :=
+  match stated with
+  | some d => if published.addDays 1 ≤ d then d else published.addDays 1
+  | none => published.addDays 1
+
+/-- Art. 6a(4) to (6): a delegated act enters into force if experts of each Member State were
+    consulted, it was notified to both institutions, and no objection was raised within three
+    months (five if extended), or both declared early they would not object. -/
+def delegatedActEntersIntoForce (expertsConsulted notifiedToBoth objection extended
+    bothWaivedEarly : Bool) (monthsElapsed : Nat) : Bool :=
+  expertsConsulted && notifiedToBoth && !objection &&
+    (bothWaivedEarly || decide ((if extended then 5 else 3) ≤ monthsElapsed))
+
+/-- Art. 7(1): transposition within 18 months of notification of the Directive. -/
+def transpositionDeadline (notified : Date) : Date := notified.addMonths 18
+
+/-- Art. 7(2): Belgium, Ireland, the Netherlands and the United Kingdom could defer until
+    31 December 1979. -/
+def deferralStates : List String := ["BE", "IE", "NL", "UK"]
+def deferralEnd : Date := ⟨1979, 12, 31⟩
+
+/-- Art. 7(1) and (2): the latest lawful date of implementation for a State. -/
+def implementationDeadline (state : String) (notified : Date) : Date :=
+  if deferralStates.contains state then deferralEnd else transpositionDeadline notified
+
+/-- Art. 7(3): a State not yet applying the Directive may not introduce stricter controls on
+    prepackages from other Member States than those in force at adoption. -/
+def standstillRespected (newControlStricterThanAtAdoption : Bool) : Bool :=
+  !newControlStricterThanAtAdoption
+
+/-- Art. 7(4): during the deferral, implementing States accept prepackages from a deferring
+    State that comply with Annex I, section 1, without the EEC sign. -/
+def mustAcceptWithoutSign (fromDeferringState compliesAnnexISection1 : Bool) : Bool :=
+  fromDeferringState && compliesAnnexISection1
+
+/-- Art. 7(5): checks on imports from third countries into a State not yet applying the
+    Directive are made by the State of destination; Art. 7(6): communication of national
+    provisions. -/
+def importCheckBy (destinationNotYetApplying : Bool) : String :=
+  if destinationNotYetApplying then "Member State of destination" else "Member State of import"
+
+def art7_6Met (mainProvisionsCommunicated : Bool) : Bool := mainProvisionsCommunicated
+
 end EuLaw.InternalMarket.Prepackages

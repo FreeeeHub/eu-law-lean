@@ -1001,6 +1001,8 @@ import EuLawLean.Statistics.Education
 import EuLawLean.Statistics.EducationTests
 import EuLawLean.Statistics.CountryNomenclature
 import EuLawLean.Statistics.CountryNomenclatureTests
+import EuLawLean.Statistics.CensusTopics
+import EuLawLean.Statistics.CensusTopicsTests
 import EuLawLean.Statistics.EuropeanStatistics
 import EuLawLean.Statistics.EuropeanStatisticsTests
 import EuLawLean.Statistics.Migration

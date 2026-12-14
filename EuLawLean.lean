@@ -87,6 +87,8 @@ import EuLawLean.Trade.SeychellesFisheries
 import EuLawLean.Trade.SeychellesFisheriesTests
 import EuLawLean.Trade.AngolaFisheries
 import EuLawLean.Trade.AngolaFisheriesTests
+import EuLawLean.Trade.IcelandAgreement1972
+import EuLawLean.Trade.IcelandAgreement1972Tests
 import EuLawLean.Consumer.Dir2011_83
 import EuLawLean.GDPR.Breach
 import EuLawLean.GDPR.LawfulBasis

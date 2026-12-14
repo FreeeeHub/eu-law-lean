@@ -25,9 +25,10 @@ import EuLawLean.Time.Calendar
   Directive (EU) 2019/789 (Art. 1(3), cable retransmission definition made neutral as to how
   the operator obtains the signals).
 
-Context, not modelled as acts: Directive (EU) 2019/789 (country of origin for ancillary online
-services of broadcasters, Art. 3; mandatory collective management extended to retransmission
-other than by cable, Arts. 4 and 5; direct injection, Art. 8) and Directive (EU) 2019/790 (Art.
+Directive (EU) 2019/789 (country of origin for ancillary online services of broadcasters, Art. 3;
+mandatory collective management extended to retransmission other than by cable, Arts. 4 and 5;
+direct injection, Art. 8) is modelled in `EuLaw.Copyright.OnlineBroadcasting`. Context, not
+modelled here: Directive (EU) 2019/790 (Art.
 17: an online content-sharing service provider performs an act of communication to the public;
 DSM exceptions Arts. 3 to 6 and 8, to which Art. 6(4) of 2001/29 applies by Art. 7(2) of
 2019/790). Pending before the CJEU: Like Company v Google (C-250/25), the first reference on

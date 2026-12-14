@@ -1,0 +1,27 @@
+{
+  "32014R0184": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "note": "The forms and technical protocols are not modelled; the security policy is represented by its existence and at least one responsible person",
+    "partly": [],
+    "version": "02014R0184-20210313"
+  }
+}

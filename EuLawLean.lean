@@ -1173,6 +1173,8 @@ import EuLawLean.Regional.EuroBudgetManagement
 import EuLawLean.Regional.EuroBudgetManagementTests
 import EuLawLean.Regional.IrregularityReporting
 import EuLawLean.Regional.IrregularityReportingTests
+import EuLawLean.Regional.SFC2014
+import EuLawLean.Regional.SFC2014Tests
 import EuLawLean.Competition.Reg17Transition
 import EuLawLean.Competition.Reg17TransitionTests
 import EuLawLean.Competition.Reg2988_74

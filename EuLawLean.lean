@@ -1199,6 +1199,8 @@ import EuLawLean.Company.WomenOnBoards
 import EuLawLean.Company.WomenOnBoardsTests
 import EuLawLean.Copyright.InfoSoc
 import EuLawLean.Copyright.InfoSocTests
+import EuLawLean.Copyright.OnlineBroadcasting
+import EuLawLean.Copyright.OnlineBroadcastingTests
 import EuLawLean.IP.UnitaryPatent
 import EuLawLean.IP.UnitaryPatentTests
 import EuLawLean.Institutions.Aarhus

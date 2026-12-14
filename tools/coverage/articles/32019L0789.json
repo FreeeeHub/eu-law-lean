@@ -1,0 +1,40 @@
+{
+  "32019L0789": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "covered": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "note": "Art. 1 (subject matter) only described in the module docstring; Art. 9 reuses the cable retransmission definition of InfoSoc",
+    "partly": [
+      "1"
+    ],
+    "version": "32019L0789"
+  }
+}

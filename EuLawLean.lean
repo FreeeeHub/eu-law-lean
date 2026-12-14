@@ -1117,6 +1117,8 @@ import EuLawLean.Copyright.OrphanWorks
 import EuLawLean.Copyright.OrphanWorksTests
 import EuLawLean.Statistics.Education
 import EuLawLean.Statistics.EducationTests
+import EuLawLean.Statistics.ConfidentialDataAccess
+import EuLawLean.Statistics.ConfidentialDataAccessTests
 import EuLawLean.Statistics.CountryNomenclature
 import EuLawLean.Statistics.CountryNomenclatureTests
 import EuLawLean.Statistics.CensusTopics

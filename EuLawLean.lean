@@ -113,6 +113,8 @@ import EuLawLean.GDPR.LawfulBasis
 import EuLawLean.AIAct.Classification
 import EuLawLean.AIAct.Timeline
 import EuLawLean.Agriculture.AegeanIslands
+import EuLawLean.Agriculture.DroughtAidPortugal
+import EuLawLean.Agriculture.DroughtAidPortugalTests
 import EuLawLean.Agriculture.AegeanIslandsTests
 import EuLawLean.Agriculture.PDORegistration
 import EuLawLean.Agriculture.PDORegistrationTests

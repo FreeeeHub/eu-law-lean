@@ -48,6 +48,8 @@ import EuLawLean.Agriculture.AegeanIslands
 import EuLawLean.Agriculture.AegeanIslandsTests
 import EuLawLean.Agriculture.PDORegistration
 import EuLawLean.Agriculture.PDORegistrationTests
+import EuLawLean.Agriculture.OrganicImports
+import EuLawLean.Agriculture.OrganicImportsTests
 import EuLawLean.Agriculture.AnimalBreeding
 import EuLawLean.Agriculture.AnimalBreedingTests
 import EuLawLean.Agriculture.AnimalHealth

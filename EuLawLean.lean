@@ -59,6 +59,8 @@ import EuLawLean.Trade.IsraelAgreement
 import EuLawLean.Trade.IsraelAgreementTests
 import EuLawLean.Trade.YemenAgreement
 import EuLawLean.Trade.YemenAgreementTests
+import EuLawLean.Trade.PakistanCooperationAgreement
+import EuLawLean.Trade.PakistanCooperationAgreementTests
 import EuLawLean.Consumer.Dir2011_83
 import EuLawLean.GDPR.Breach
 import EuLawLean.GDPR.LawfulBasis

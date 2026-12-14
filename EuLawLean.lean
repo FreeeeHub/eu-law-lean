@@ -45,6 +45,8 @@ import EuLawLean.Trade.MexicoAgreement
 import EuLawLean.Trade.MexicoAgreementTests
 import EuLawLean.Trade.PakistanAgreement
 import EuLawLean.Trade.PakistanAgreementTests
+import EuLawLean.Trade.BangladeshAgreement
+import EuLawLean.Trade.BangladeshAgreementTests
 import EuLawLean.Consumer.Dir2011_83
 import EuLawLean.GDPR.Breach
 import EuLawLean.GDPR.LawfulBasis

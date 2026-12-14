@@ -334,6 +334,8 @@ import EuLawLean.Tax.AlcoholDenaturing
 import EuLawLean.Tax.AlcoholDenaturingTests
 import EuLawLean.Tax.ExciseCertificates
 import EuLawLean.Tax.ExciseCertificatesTests
+import EuLawLean.Tax.SEEDRegister
+import EuLawLean.Tax.SEEDRegisterTests
 import EuLawLean.Tax.RecoveryAssistanceTests
 import EuLawLean.Tax.TobaccoExcise
 import EuLawLean.Tax.TobaccoExciseTests

@@ -1145,6 +1145,8 @@ import EuLawLean.Programmes.EIT
 import EuLawLean.Programmes.EITTests
 import EuLawLean.Digital.PoliticalAdvertising
 import EuLawLean.Digital.PoliticalAdvertisingTests
+import EuLawLean.Digital.PoliticalAdvertisingLabels
+import EuLawLean.Digital.PoliticalAdvertisingLabelsTests
 import EuLawLean.Digital.RadioEquipment
 import EuLawLean.Digital.RadioEquipmentTests
 import EuLawLean.Digital.Roaming

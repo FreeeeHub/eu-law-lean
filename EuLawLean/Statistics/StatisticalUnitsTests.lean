@@ -203,4 +203,14 @@ def kauB : Beneficiary := ⟨0, 300000, 250000⟩
 #guard allocate .netOutput 100000 [kauA, kauB] == [88888, 11111]
 #guard allocate .output 100000 [kauA, kauB] == [66666, 33333]
 
+-- Art. 2: definitions for collecting data on the production system; not for other purposes.
+#guard mustUseDefinitions true .publishing && !mustUseDefinitions true .other
+#guard User.commission.bound
+-- Art. 6: adapting the Annex definitions uses the regulatory procedure with scrutiny.
+#guard art6Route .annexDefinitions true == some .regulatoryWithScrutiny
+#guard art6Route .units false == none
+-- Art. 8: "local unit" in the structural business statistics act keeps this meaning.
+#guard interpretInOtherAct true "local unit" == some .localUnit
+#guard interpretInOtherAct true "household" == none
+
 end EuLaw.Statistics.StatisticalUnits.Tests

@@ -136,10 +136,11 @@ Operative parts read on CELLAR on 13 December 2026:
   before 1 May 2020; whether the situation is unchanged (national law, Jeltes point 3) and the
   date from which a request to switch takes effect are inputs.
 
-Not modelled: Regulation (EEC) No 574/72 (procedures, forms, the reimbursement procedure of
-Art. 70(2)); national conditions of entitlement, amounts and durations (inputs); Annexes; the
-paragraph deleted after Art. 69(3); the extension of the payment abroad (see above); Art. 1(b)
-(definition of frontier worker, an input).
+Not modelled here: the procedures of Regulation (EEC) No 574/72, which are in
+`OldUnemploymentFamilyProcedure` (Arts. 80 to 84) and `OldReimbursements` (Art. 70(2));
+national conditions of entitlement, amounts and durations (inputs); Annexes; the paragraph
+deleted after Art. 69(3); the extension of the payment abroad (see above); Art. 1(b) (definition
+of frontier worker, an input).
 -/
 
 namespace EuLaw.Social.OldUnemploymentBenefits

@@ -463,4 +463,44 @@ theorem missing_max_period_not_compliant :
     individuals are reached through the national measures. -/
 def art14Addressees : List String := ["Member States"]
 
+/-! ## Arts. 1, 8(2), 9 and 10 -/
+
+/-- Art. 1: the two groups of persons whose right to information the Directive governs. -/
+inductive Beneficiary where
+  /-- Suspects or accused persons: their rights and the accusation. -/
+  | suspectOrAccused
+  /-- Persons subject to a European Arrest Warrant: their rights. -/
+  | eawPerson
+  deriving DecidableEq, Repr
+
+/-- Art. 1: the subjects of information for each group (the accusation only for suspects and
+    accused persons). -/
+def informedAboutAccusation : Beneficiary → Bool
+  | .suspectOrAccused => true
+  | .eawPerson => false
+
+/-- Art. 8(2): who may challenge a failure or refusal to provide information. -/
+inductive Challenger where
+  | suspectOrAccused | lawyer | thirdParty
+  deriving DecidableEq, Repr
+
+/-- Art. 8(2): the suspect or accused person, or the lawyer, may challenge a failure or refusal
+    of the competent authorities to provide information under the Directive. -/
+def mayChallenge (who : Challenger) (failureOrRefusal : Bool) : Bool :=
+  failureOrRefusal && (who == .suspectOrAccused || who == .lawyer)
+
+/-- Art. 9: the Member State requests training from those responsible for training judges,
+    prosecutors, police and judicial staff, without prejudice to judicial independence. -/
+inductive Trainee where
+  | judges | prosecutors | police | judicialStaff
+  deriving DecidableEq, Repr
+
+def trainingRequestedFor : List Trainee := [.judges, .prosecutors, .police, .judicialStaff]
+
+/-- Art. 10: non-regression: the protection applied is never below the Charter, the ECHR,
+    international law or a more protective national law (levels compared as numbers). -/
+def protectionLevel (directive higherStandard : Nat) : Nat := max directive higherStandard
+
+theorem non_regression (d h : Nat) : h ≤ protectionLevel d h := Nat.le_max_right d h
+
 end EuLaw.CriminalProcedure.RightToInformation

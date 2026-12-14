@@ -778,4 +778,56 @@ def art7ExaminationProcedure : Bool := true
 /-- Art. 7(2) of 32003R1059: no provision that a missing opinion bars adoption. -/
 def art7NoOpinionBars : Bool := false
 
+/-! ## Subject matter, statistical grids and management (Arts. 1, 4a and 6) -/
+
+/-- Art. 1(1): the purpose of NUTS, the collection, compilation and dissemination of European
+    statistics at different territorial levels. Art. 1(2) to (5): the classification (Annex I)
+    and its three complements. -/
+inductive Component where
+  /-- Art. 1(2): the NUTS classification, Annex I. -/
+  | nuts
+  /-- Art. 1(3) and Art. 4: local administrative units. -/
+  | lau
+  /-- Art. 1(4) and Art. 4a: statistical grids, used for population-based typologies. -/
+  | grids
+  /-- Art. 1(5) and Art. 4b: Union territorial typologies attributing types to units. -/
+  | typologies
+  deriving DecidableEq, Repr
+
+/-- Art. 1(3) to (5): the components that complement NUTS. -/
+def complementsNuts : Component → Bool
+  | .nuts => false
+  | _ => true
+
+/-- Art. 1(4): population-based territorial typologies are calculated from the statistical
+    grids. -/
+def typologyBasis (populationBased : Bool) : Option Component :=
+  if populationBased then some .grids else none
+
+/-- Art. 4a: the Commission (Eurostat) maintains and publishes the grids on its website, in
+    conformity with Regulation 1089/2010 (INSPIRE interoperability). -/
+structure GridSystem where
+  maintained : Bool
+  publishedOnEurostatSite : Bool
+  conformsTo1089_2010 : Bool
+  deriving DecidableEq, Repr
+
+def GridSystem.compliant (g : GridSystem) : Bool :=
+  g.maintained && g.publishedOnEurostatSite && g.conformsTo1089_2010
+
+/-- Art. 6: measures of the Commission for the consistent management of NUTS, in particular
+    explanatory notes and the examination of implementation problems; the list is open. -/
+inductive ManagementMeasure where
+  | explanatoryNotes | implementationProblems | other (description : String)
+  deriving DecidableEq, Repr
+
+/-- Art. 6: every such measure is within the Commission's management task, provided it serves
+    the consistent management of the classification. -/
+def managementMeasureAllowed (_m : ManagementMeasure) (servesConsistency : Bool) : Bool :=
+  servesConsistency
+
+/-- Art. 1(3) to (5): only the classification itself is not a complement. -/
+theorem three_complements :
+    ([Component.nuts, .lau, .grids, .typologies].filter complementsNuts).length = 3 := rfl
+
 end EuLaw.Regional.NUTS

@@ -238,4 +238,14 @@ def withdrawn : Procedure :=
 #guard Redeposit.permitted ⟨true, true, true⟩
 #guard !Redeposit.permitted ⟨true, true, false⟩
 
+-- Art. 1(1): a Member State whose law already complies needs no adjustment.
+#guard art1Compliant false false && !art1Compliant true false
+#guard !displacedByDirective true
+-- Art. 7: an opinion of the European Group on Ethics.
+#guard ({ byEuropeanGroupOnEthics := true, aspect := "patenting of human stem cells" } : EthicsOpinion).isArt7Evaluation
+-- Art. 14 with the Budapest Treaty: notified 15 March 2026, re-deposit by 15 June 2026.
+#guard redepositDeadline ⟨2026, 3, 15⟩ == ⟨2026, 6, 15⟩
+#guard redepositKeepsDate ⟨2026, 3, 15⟩ ⟨2026, 6, 15⟩ { ceasedAvailable := true, budapestTerms := true, signedStatement := true }
+#guard !redepositKeepsDate ⟨2026, 3, 15⟩ ⟨2026, 6, 16⟩ { ceasedAvailable := true, budapestTerms := true, signedStatement := true }
+
 end EuLaw.IP.BiotechInventionsTests

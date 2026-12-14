@@ -189,4 +189,10 @@ def substantial : EuLaw.Social.ProfessionalQualifications.Compensation :=
 #guard nameCompliant true false { legalForm := true }
 #guard !nameCompliant true false {}
 
+-- Arts. 7(2) to (4), 10(5), 13.
+#guard mustInform .home == .host && mustInform .host == .home
+#guard !({ cooperatesThroughout := true, homeMaySubmitOnAppeal := false } : HostProceedings).compliant
+#guard homeAuthorisationAfterHostDecision .intact .prohibitedPermanently == .intact
+#guard !({ collaborateClosely := true, mutualAssistance := true, confidentialityPreserved := false } : AuthorityConduct).compliant
+
 end EuLaw.InternalMarket.LawyersEstablishmentTests

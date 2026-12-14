@@ -1120,4 +1120,53 @@ def art15Repealed : String := "Regulation (EU) No 331/2014"
 /-- Art. 15 of 32021R0840: the repeal takes effect on 1 January 2021. -/
 def art15RepealEffective : EuLaw.Time.Date := ⟨2021, 1, 1⟩
 
+/-! ## Regulation 2182/2004: definitions, sanctions, applicability, entry into force
+    (Arts. 1, 6, 7 and 8) -/
+
+/-- Art. 1(a): the euro is the currency of the participating Member States (Regulation 974/98,
+    `Country`) and of participating third countries with a monetary agreement with the Union. -/
+inductive EuroTerritory where
+  | memberState (c : Country)
+  | thirdCountryWithAgreement (name : String)
+  deriving DecidableEq, Repr
+
+/-- The third countries with a monetary agreement (Monaco, San Marino, Vatican City, Andorra). -/
+def agreementCountries : List String := ["Monaco", "San Marino", "Vatican City", "Andorra"]
+
+def euroIsLegalCurrency : EuroTerritory → Bool
+  | .memberState _ => true
+  | .thirdCountryWithAgreement n => agreementCountries.contains n
+
+/-- Art. 1(b): the euro symbol of Annex I. -/
+def euroSymbol : String := "€"
+
+/-- Art. 1(c): an object is a medal or token if metallic, not a blank for coins, with the
+    appearance or technical properties of a coin, and not issued under any coinage law (so not
+    legal tender). -/
+def isMedalOrToken (metallic coinBlank coinLike issuedAsCoin : Bool) : Bool :=
+  metallic && !coinBlank && coinLike && !issuedAsCoin
+
+/-- Art. 1(e): the ETSC, established by Commission Decision of 29 October 2004. -/
+def etscEstablished : Date := ⟨2004, 10, 29⟩
+
+/-- Art. 6(1): sanctions effective, proportionate and dissuasive; Art. 6(2): national rules
+    by 1 July 2005, notified forthwith. -/
+def sanctionsRulesBy : Date := ⟨2005, 7, 1⟩
+
+def art6Compliant (effective proportionate dissuasive : Bool) (adopted : Date)
+    (commissionInformed : Bool) : Bool :=
+  effective && proportionate && dissuasive && decide (adopted ≤ sanctionsRulesBy) &&
+    commissionInformed
+
+/-- Art. 7: the Regulation applies in the participating Member States of Regulation 974/98
+    (Regulation 2183/2004 extends it to the others). -/
+def reg2182Applies (s : EuroTerritory) : Bool :=
+  match s with
+  | .memberState _ => true
+  | .thirdCountryWithAgreement _ => false
+
+/-- Art. 8: published in OJ L 373 of 21 December 2004, in force the day after. -/
+def reg2182Published : Date := ⟨2004, 12, 21⟩
+def reg2182InForce : Date := reg2182Published.addDays 1
+
 end EuLaw.Economy.Euro

@@ -1138,6 +1138,8 @@ import EuLawLean.Citizenship.ConsularProtectionTests
 import EuLawLean.Copyright.OrphanWorks
 import EuLawLean.Copyright.OrphanWorksTests
 import EuLawLean.Statistics.Education
+import EuLawLean.Statistics.BalanceOfPayments
+import EuLawLean.Statistics.BalanceOfPaymentsTests
 import EuLawLean.Statistics.DemographicDataDelivery
 import EuLawLean.Statistics.DemographicDataDeliveryTests
 import EuLawLean.Statistics.MaterialDeprivationModule

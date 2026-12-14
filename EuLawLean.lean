@@ -39,6 +39,8 @@ import EuLawLean.Trade.AntiCoercion
 import EuLawLean.Trade.AntiCoercionTests
 import EuLawLean.Trade.Brunei
 import EuLawLean.Trade.BruneiTests
+import EuLawLean.Trade.LebanonAgreement
+import EuLawLean.Trade.LebanonAgreementTests
 import EuLawLean.Consumer.Dir2011_83
 import EuLawLean.GDPR.Breach
 import EuLawLean.GDPR.LawfulBasis

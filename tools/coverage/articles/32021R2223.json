@@ -1,0 +1,30 @@
+{
+  "32021R2223": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "covered": [
+      "1",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "note": "Art. 2 only for the content list and the reference number",
+    "partly": [
+      "2"
+    ],
+    "version": "02021R2223-20260312"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "32023R0823": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "note": "Each element's equivalence is a Commission assessment input; Annex V definitions are not modelled",
+    "partly": [],
+    "version": "32023R0823"
+  }
+}

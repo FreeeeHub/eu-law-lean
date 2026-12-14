@@ -46,6 +46,8 @@ import EuLawLean.AIAct.Classification
 import EuLawLean.AIAct.Timeline
 import EuLawLean.Agriculture.AegeanIslands
 import EuLawLean.Agriculture.AegeanIslandsTests
+import EuLawLean.Agriculture.OrganicImports
+import EuLawLean.Agriculture.OrganicImportsTests
 import EuLawLean.Agriculture.AnimalBreeding
 import EuLawLean.Agriculture.AnimalBreedingTests
 import EuLawLean.Agriculture.AnimalHealth

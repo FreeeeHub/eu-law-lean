@@ -555,6 +555,8 @@ import EuLawLean.Banking.InvestmentFirmsDirective
 import EuLawLean.Banking.InvestmentFirmsDirectiveTests
 import EuLawLean.Banking.Tests
 import EuLawLean.Customs.Nomenclature
+import EuLawLean.Customs.ClassificationVehicles
+import EuLawLean.Customs.ClassificationVehiclesTests
 import EuLawLean.Customs.SingleWindow
 import EuLawLean.Customs.SingleWindowTests
 import EuLawLean.Trade.Tir

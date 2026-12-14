@@ -620,6 +620,8 @@ import EuLawLean.Trade.TirTests
 import EuLawLean.Customs.GIR
 import EuLawLean.Customs.IPEnforcement
 import EuLawLean.Customs.IPEnforcementTests
+import EuLawLean.Customs.FrontierControls
+import EuLawLean.Customs.FrontierControlsTests
 import EuLawLean.Customs.Duty
 import EuLawLean.Customs.CN2027
 import EuLawLean.Customs.UCC

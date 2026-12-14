@@ -1126,4 +1126,53 @@ def art28aExaminationProcedure : Bool := true
 /-- Art. 28a(2) of 31992L0083: no provision that a missing opinion bars adoption. -/
 def art28aNoOpinionBars : Bool := false
 
+/-! ### Directive 95/60/EC: time of marking, national markers and transposition (Arts. 2, 4, 5) -/
+
+/-- Art. 2(1): when the marker is added. -/
+inductive MarkingMoment where
+  /-- Before release for consumption, under fiscal supervision (the rule). -/
+  | beforeRelease
+  /-- Before leaving the tax warehouse of despatch, for direct deliveries from another Member
+      State under suspension outside a tax warehouse (first indent). -/
+  | beforeLeavingDespatchWarehouse
+  /-- After release, in exceptional cases, for a Member State that adopted the measure before
+      1 January 1996 and informed the Commission (second indent). -/
+  | afterRelease
+  /-- Denmark: up to the final retail sale, while under fiscal control (third indent). -/
+  | atRetailSaleDenmark
+  deriving DecidableEq, Repr
+
+/-- Art. 2(1): whether the chosen moment is allowed. -/
+def markingMomentAllowed (m : MarkingMoment) (fiscalSupervision directDeliveryUnderSuspension
+    adoptedBefore1996 commissionInformed isDenmark : Bool) : Bool :=
+  match m with
+  | .beforeRelease => fiscalSupervision
+  | .beforeLeavingDespatchWarehouse => directDeliveryUnderSuspension
+  | .afterRelease => fiscalSupervision && adoptedBefore1996 && commissionInformed
+  | .atRetailSaleDenmark => isDenmark && fiscalSupervision
+
+/-- Art. 2(1), second indent: a reimbursement of the duty paid on release is possible only in
+    the after-release case. -/
+def reimbursementPossible (m : MarkingMoment) : Bool := m == .afterRelease
+
+/-- Art. 2(2): the marker is established under the committee procedure of Art. 24 of
+    Directive 92/12/EEC (now the procedure under Directive 2020/262); today Implementing Decision
+    (EU) 2022/197. -/
+def markerAct : String := "Commission Implementing Decision (EU) 2022/197"
+
+/-- Art. 4: a Member State may add a national marker or colour; nobody may add any other marker
+    or colour than those of Union or national law. -/
+def additionalMarkerLawful (providedByUnionLaw providedByNationalLaw : Bool) : Bool :=
+  providedByUnionLaw || providedByNationalLaw
+
+/-- Art. 5(1): transposition on the entry into force of the provisions adopted under Art. 2,
+    with a reference to the Directive; Art. 5(2): communication of the texts. -/
+def art5Compliant (inForceWhenMarkerAdopted referenceMade textsCommunicated : Bool) : Bool :=
+  inForceWhenMarkerAdopted && referenceMade && textsCommunicated
+
+/-- Art. 2(1): the Danish route is for Denmark only. -/
+theorem retail_only_denmark (a b c d : Bool) :
+    markingMomentAllowed .atRetailSaleDenmark a b c d false = false := by
+  simp [markingMomentAllowed]
+
 end EuLaw.Tax.Excise

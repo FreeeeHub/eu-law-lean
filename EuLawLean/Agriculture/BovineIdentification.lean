@@ -726,4 +726,48 @@ def art24Repealed : String := "Regulation (EC) No 820/97"
     accordance with the correlation table in Annex (single Annex). -/
 def art24CorrelationAnnex : String := "Annex (single Annex)"
 
+/-! ## Arts. 15a, 22 and 22a: remaining duties -/
+
+/-- Art. 15a, third paragraph: a breach of the voluntary information rules is penalised under
+    Art. 22 by the competent authority. -/
+def voluntaryBreachPenalised (l : Label) (p : Penalty) : Bool :=
+  voluntaryOk l || p.ok
+
+/-- Art. 15a, fourth paragraph, with Art. 22b: delegated acts may define terms or categories of
+    terms for labels of pre-packed fresh and frozen beef and veal only. -/
+def termsDelegationCovers (prePacked freshOrFrozen beefOrVeal : Bool) : Bool :=
+  prePacked && freshOrFrozen && beefOrVeal
+
+/-- Art. 22(1): the Member State's measures: all necessary measures for compliance, controls
+    without prejudice to Commission controls under Art. 9 of Regulation 2988/95, and penalties
+    that are effective, dissuasive and proportionate. -/
+def art22_1Ok (necessaryMeasures commissionControlsPreserved : Bool) (p : Penalty) : Bool :=
+  necessaryMeasures && commissionControlsPreserved && p.ok
+
+/-- Art. 22(2): removal from the market is required "as appropriate" and proportionately; the
+    other measures are options in addition to penalties. -/
+def removalRequired (labelledInBreach proportionate : Bool) : Bool :=
+  labelledInBreach && proportionate
+
+/-- Art. 22(3) and (4): a Commission on-the-spot check: verification with the competent
+    authorities, assistance from the Member State, outcome discussed before the final report,
+    recommendations where appropriate. -/
+structure SpotCheck where
+  withCompetentAuthorities : Bool
+  memberStateAssisted : Bool
+  outcomeDiscussedBeforeReport : Bool
+  deriving DecidableEq, Repr
+
+def SpotCheck.ok (c : SpotCheck) : Bool :=
+  c.withCompetentAuthorities && c.memberStateAssisted && c.outcomeDiscussedBeforeReport
+
+/-- Art. 22(4): the final report may be circulated only after the outcome was discussed. -/
+def reportMayCirculate (c : SpotCheck) : Bool := c.outcomeDiscussedBeforeReport
+
+/-- Art. 22a: the authorities are responsible for this Regulation and for Commission acts
+    adopted on its basis; notified to the Commission and the other Member States. -/
+def art22aScopeOk (designated coversCommissionActs notifiedCommission notifiedStates : Bool) :
+    Bool :=
+  art22aOk designated (notifiedCommission && notifiedStates) && coversCommissionActs
+
 end EuLaw.Agriculture.BovineIdentification

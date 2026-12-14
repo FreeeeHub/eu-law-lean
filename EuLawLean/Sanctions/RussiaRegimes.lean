@@ -1028,4 +1028,68 @@ def art11Publication : EuLaw.Time.Date := ⟨2014, 6, 24⟩
 /-- Art. 11 of 32014R0692: entry into force on the day following its publication, that is 25 June 2014. -/
 def art11EntryIntoForce : EuLaw.Time.Date := ⟨2014, 6, 25⟩
 
+/-! ### Regulation 2025/2600: subject matter, report content, cooperation and entry into force
+    (Arts. 1, 3 and 7) -/
+
+/-- Art. 1: the aims of the exceptional and temporary emergency measures. -/
+inductive CbrAim where
+  /-- Avoid a serious deterioration of the economic stability of the Union and its States. -/
+  | economicStability
+  /-- Prevent significant resources being made available to Russia for its war. -/
+  | denyResourcesToRussia
+  deriving DecidableEq, Repr
+
+def cbrAims : List CbrAim := [.economicStability, .denyResourcesToRussia]
+
+/-- Art. 1: the measures are exceptional, temporary and of an emergency nature. -/
+def cbrMeasuresExceptionalTemporary : Bool := true
+
+/-- Art. 3(1): the reporting persons, other than the residual category of any natural or legal
+    person holding, controlling or being counterparty to the assets. -/
+inductive CbrReporter where
+  | ecb | nationalCentralBank | financialSectorEntity | insurer | csd | ccp | otherPerson
+  deriving DecidableEq, Repr
+
+/-- Art. 3(1): a report to the Commission. -/
+structure CbrReport where
+  /-- The reporter holds or controls the assets, or is a counterparty to them. -/
+  holdsControlsOrCounterparty : Bool
+  /-- Already required by other provisions of Union law. -/
+  alreadyRequiredElsewhere : Bool
+  /-- Point (a): owner, holder or controller with name, address and VAT or tax number. -/
+  identifiesOwners : Bool
+  /-- Point (b): amount or market value at the reporting date. -/
+  amountOrMarketValue : Bool
+  /-- Point (c): types of assets with their features where available. -/
+  assetTypes : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 3(1): the reporting duty applies to a reporter that holds, controls or is a
+    counterparty to the assets, unless Union law already requires the report. -/
+def CbrReport.required (r : CbrReport) : Bool :=
+  r.holdsControlsOrCounterparty && !r.alreadyRequiredElsewhere
+
+/-- Art. 3(1)(a) to (c): the minimum content. -/
+def CbrReport.complete (r : CbrReport) : Bool :=
+  r.identifiesOwners && r.amountOrMarketValue && r.assetTypes
+
+/-- Art. 3(2): an extraordinary and unforeseen loss or damage is reported immediately. -/
+def cbrReportImmediately (extraordinaryLoss : Bool) : Bool := extraordinaryLoss
+
+/-- Art. 3(3): a Commission request to a person is simultaneously sent to the competent
+    authority of the relevant Member State; information received is made available to it. -/
+def cbrRequestCopiedTo (addressedToPerson : Bool) : List String :=
+  if addressedToPerson then ["person", "competent authority of the Member State"]
+  else ["Member State"]
+
+/-- Art. 3(4) and (5): use only for the purposes provided, and personal data processed under
+    2016/679 and 2018/1725 only as necessary. -/
+def cbrUseLawful (forOriginalPurpose necessaryForApplication : Bool) : Bool :=
+  forOriginalPurpose && necessaryForApplication
+
+/-- Art. 7: publication in the Official Journal on 13 December 2025, entry into force the day
+    after, 14 December 2025. -/
+def cbrPublished : Date := ⟨2025, 12, 13⟩
+def cbrInForce : Date := cbrPublished.addDays 1
+
 end EuLaw.Sanctions.RussiaRegimes

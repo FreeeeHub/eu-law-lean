@@ -184,4 +184,12 @@ example : delegationReportDeadline 0 < (⟨2022, 4, 28⟩ : Date) := by decide
 #guard isCoastalRegion "DE600" false 0 1800000
 #guard !isCoastalRegion "DE212" false 0 1500000
 
+-- Art. 1(4): degree of urbanisation (population-based) uses the grids.
+#guard typologyBasis true == some .grids && typologyBasis false == none
+#guard complementsNuts .lau && !complementsNuts .nuts
+-- Art. 4a.
+#guard ({ maintained := true, publishedOnEurostatSite := true, conformsTo1089_2010 := true } : GridSystem).compliant
+-- Art. 6: explanatory notes for consistent management.
+#guard managementMeasureAllowed .explanatoryNotes true
+
 end EuLaw.Regional.NUTS.Tests

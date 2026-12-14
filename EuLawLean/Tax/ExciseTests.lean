@@ -231,4 +231,13 @@ open EuLaw.Time EuLaw.Tax.Excise
 #guard exemptUser .natoForces && !exemptUser .none
 #guard taxFreeShopExempt false true
 
+-- Directive 95/60, Art. 2(1): marking after release needs the pre-1996 measure and notice.
+#guard markingMomentAllowed .afterRelease true false true true false
+#guard !markingMomentAllowed .afterRelease true false false true false
+#guard markingMomentAllowed .atRetailSaleDenmark true false false false true
+#guard reimbursementPossible .afterRelease && !reimbursementPossible .beforeRelease
+-- Art. 4: a private colour not provided by law is prohibited.
+#guard !additionalMarkerLawful false false && additionalMarkerLawful false true
+#guard art5Compliant true true true
+
 end EuLaw.Tax.Excise.Tests

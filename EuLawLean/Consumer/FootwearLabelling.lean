@@ -238,4 +238,36 @@ def protectedByOriginRuling (compliesWithDirective : Bool) (origin : OriginConte
     individuals are reached through the national measures. -/
 def art7Addressees : List String := ["Member States"]
 
+/-! ## Member State duties, free movement, extra text and implementation (Arts. 2 to 6) -/
+
+/-- Art. 2(1): Member States ensure all footwear placed on the market meets the labelling
+    requirements; Art. 2(2): non-conforming footwear calls for action under national law. -/
+def actionRequired (placedOnMarket conformingLabel : Bool) : Bool :=
+  placedOnMarket && !conformingLabel
+
+/-- Arts. 3 and 5: footwear whose labelling complies may not be prohibited or impeded by
+    unharmonised national labelling rules, even if it carries additional text (C-95/14: nor by a
+    national requirement to indicate the country of origin). -/
+def nationalBarrierAllowed (labellingComplies : Bool) (_hasAdditionalText : Bool)
+    (basedOnUnharmonisedLabellingRule : Bool) : Bool :=
+  !(labellingComplies && basedOnUnharmonisedLabellingRule)
+
+theorem additional_text_no_ground (t : Bool) : nationalBarrierAllowed true t true = false := rfl
+
+/-- Art. 4(2), last sentence: Member States inform consumers of the meaning of the pictograms,
+    without creating trade barriers. -/
+def pictogramInformation (consumersInformed createsBarrier : Bool) : Bool :=
+  consumersInformed && !createsBarrier
+
+/-- Art. 6(1): adoption and publication by 23 September 1995; Art. 6(3): reference to the
+    Directive. -/
+def transpositionDeadline : Date := ⟨1995, 9, 23⟩
+
+def transpositionInOrder (adopted : Date) (reference : Bool) : Bool :=
+  decide (adopted ≤ transpositionDeadline) && reference
+
+/-- Art. 6(4): the assessment report three years after the Directive was brought into
+    application (23 March 1996), so by 23 March 1999. -/
+def assessmentReportDue : Date := ⟨1999, 3, 23⟩
+
 end EuLaw.Consumer.FootwearLabelling

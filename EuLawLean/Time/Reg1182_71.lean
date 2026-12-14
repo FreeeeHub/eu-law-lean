@@ -23,9 +23,9 @@ Source: OJ L 124, 8.6.1971, p. 1,
 A period is represented by the day number (see `EuLaw.Time.Calendar`) of its last day: it expires
 at the end of that day.
 
-Not modelled: periods in hours (Art. 3(1) first subparagraph, Art. 3(2)(a)); parts of months
-(Art. 3(2)(d)); periods calculated retroactively (to which Art. 3(4) does not apply);
-Arts. 4 and 5 (entry into force and acts at a specified date).
+Periods in hours (Art. 3(1) first subparagraph, Art. 3(2)(a)), in working days (Art. 3(3)),
+with parts of months (Art. 3(2)(d)) and periods calculated retroactively (Art. 3(4) second
+subparagraph) are in `Reg1182_71Periods`; Arts. 4 and 5 are in `FixedDates`.
 
 Reading of Art. 3(2)(c): "the day from which the period runs" is the day of the event, so a
 one-month period from 15 May ends on 15 June (this is the reading of the Court of Justice).

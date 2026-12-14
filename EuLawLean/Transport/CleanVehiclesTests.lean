@@ -186,4 +186,10 @@ def light2024 : Tally := { total := 100, clean := 38 }
 #guard writtenProcedureTerminated true 0 27
 #guard !writtenProcedureTerminated false 13 27
 
+-- Arts. 1, 8, 9 and 10.
+#guard impactsConsidered.length == 3 && objectives.length == 2
+#guard art9Outcome .noOpinion == .mayAdopt && art9Outcome .negative == .cannotAdopt
+#guard !({ measuresTaken := true, futureActivities := true, vehicleNumbersAndCategories := false } : MSReport).complete
+#guard tedDataCovers 'c' && !tedDataCovers 'b'
+
 end EuLaw.Transport.CleanVehiclesTests

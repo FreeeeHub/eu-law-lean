@@ -21,26 +21,26 @@
       "18"
     ],
     "covered": [
+      "1",
       "2",
       "3",
       "4",
       "5",
       "6",
+      "7",
       "8",
       "9",
       "10",
       "11",
       "12",
       "13",
+      "14",
       "15",
       "16",
       "17",
       "18"
     ],
-    "note": "Art. 14 with the Budapest Treaty terms as an input; Arts. 1, 7 and 18 not modelled.",
-    "partly": [
-      "14"
-    ],
+    "note": "Arts. 1 to 18: national patent protection and international agreements (Art. 1), patentability and exclusions, the ethics group (Art. 7, advisory), scope of protection, deposit and re-deposit with the three-month Budapest Treaty time limit and keeping of the original date (Arts. 13, 14), reports and dates.",
     "version": "31998L0044"
   }
 }

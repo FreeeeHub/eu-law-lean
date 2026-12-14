@@ -72,7 +72,7 @@ Proved below or shown by counterexamples in the tests:
   Art. 27(4) of 883/2004 to the State bearing the cost (`stay_charge_differs`); both agree when
   the State of residence bears the cost (`stay_charge_same_when_residence_bears`). This compares
   the institution charged, not the final burden: the reimbursements between institutions under
-  Art. 36 and Regulation 574/72 are not modelled. Section 5 has
+  Art. 36 and Regulation 574/72 are in `OldReimbursements`. Section 5 has
   no counterpart of Art. 27(2) of 883/2004 (full right in the competent State listed in Annex IV)
   nor of its Art. 27(3) (planned treatment; for 1408/71 see Art. 22(1)(c) and Art. 22a, which
   belong to Section 2 and are not modelled here).
@@ -646,7 +646,7 @@ theorem stay_charge_same_when_residence_bears (p : Pensioner) (stay : MemberStat
 /-- Art. 31(1)(a) of 1408/71 charges a stay to the institution of residence, Art. 27(4) of
     883/2004 to the State bearing the cost. Residence in Italy without a right there, pension from
     France, stay in Spain. The institution charged, not the final burden: the reimbursements
-    between institutions (Art. 36, Regulation 574/72) are not modelled. -/
+    between institutions (Art. 36, Regulation 574/72) are in `OldReimbursements`. -/
 theorem stay_charge_differs :
     ∃ p : Pensioner, oldStayCharge p .IT .ES true false false = some (.ES, .IT) ∧
       stayCostBearer p .stay .IT false = some .FR :=

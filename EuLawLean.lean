@@ -82,6 +82,8 @@ import EuLawLean.Agriculture.PDORegistration
 import EuLawLean.Agriculture.PDORegistrationTests
 import EuLawLean.Agriculture.OrganicImports
 import EuLawLean.Agriculture.OrganicImportsTests
+import EuLawLean.Agriculture.OrganicThirdCountryControl
+import EuLawLean.Agriculture.OrganicThirdCountryControlTests
 import EuLawLean.Agriculture.AnimalBreeding
 import EuLawLean.Agriculture.AnimalBreedingTests
 import EuLawLean.Agriculture.AnimalHealth

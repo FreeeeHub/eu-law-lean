@@ -18,20 +18,19 @@
     ],
     "covered": [
       "1",
+      "2",
       "3",
       "4",
       "5",
       "6",
+      "7",
       "8",
       "9",
       "10",
+      "11",
+      "12",
       "13",
       "14"
-    ],
-    "note": "Arts. 2 and 7 reduced to Boolean inputs; review, implementation and final provisions not modelled",
-    "partly": [
-      "2",
-      "7"
     ],
     "version": "32001L0084"
   }

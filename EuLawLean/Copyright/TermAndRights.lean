@@ -557,6 +557,36 @@ theorem acquired_not_shortened (dt t : Term) (y : Nat) (hrun : t.protectedOn ⟨
   simp only [withAcquiredTerm, hrun, ite_true]
   cases dt <;> cases t <;> simp_all [Term.longer, Term.protectedIn] <;> omega
 
+/-! ## Term Directive: moral rights, notification, repeal, entry into force, addressees
+(Arts. 9, 11 to 14) -/
+
+/-- Art. 9: the Directive is without prejudice to national rules on moral rights: their duration
+    is set by national law, whatever the economic term. -/
+def moralRightsTerm (nationalRule : Option Nat) (_economicTerm : Nat) : Option Nat := nationalRule
+
+theorem moralRights_independent (n : Option Nat) (a b : Nat) :
+    moralRightsTerm n a = moralRightsTerm n b := rfl
+
+/-- Art. 11(1): a governmental plan to grant new related rights is notified immediately, with its
+    basic reasons and the envisaged term; Art. 11(2): national provisions are communicated. -/
+def newRelatedRightNotified (reasonsGiven termStated : Bool) : Bool := reasonsGiven && termStated
+
+/-- Art. 12: Directive 93/98/EEC is repealed; references to it are read as references to this
+    Directive under the correlation table of Annex II (an input mapping). -/
+def readReference (correlation : Nat → Option Nat) (oldArticle : Nat) : Option Nat :=
+  correlation oldArticle
+
+/-- Art. 13: published in OJ L 372 of 27 December 2006; in force on the twentieth day following
+    publication. -/
+def termDirectivePublished : Date := ⟨2006, 12, 27⟩
+
+def termDirectiveInForce : Date := termDirectivePublished.addDays 20
+
+theorem termDirectiveInForce_date : termDirectiveInForce = ⟨2007, 1, 16⟩ := by decide
+
+/-- Art. 14: addressed to the Member States. -/
+def termDirectiveAddressees : List String := ["Member States"]
+
 /-! # Part II: Rental and Lending Directive 2006/115/EC -/
 
 /-- Art. 2(1)(a), (b): making available for use. -/
@@ -918,6 +948,53 @@ def informationUntil (resale : Date) : Date := resale.addMonths 36
 
 /-- Art. 10: the Directive applies to works still protected on 1 January 2006. -/
 def resaleDirectiveApplies (r : Resale) : Bool := (lifeTerm [r.authorDeath]).protectedIn 2006
+
+/-! ## Resale right: original works, reciprocity, review and implementation (Arts. 2, 7, 11, 12) -/
+
+/-- Art. 2(1): the categories of graphic or plastic art listed. -/
+inductive ArtForm where
+  | picture | collage | painting | drawing | engraving | print | lithograph | sculpture
+  | tapestry | ceramic | glassware | photograph | other
+  deriving DecidableEq, Repr
+
+/-- Art. 2(1), (2): an original work is a work of graphic or plastic art made by the artist, or a
+    copy made in limited numbers by the artist or under his authority (normally numbered, signed
+    or otherwise authorised). The list in Art. 2(1) is illustrative ("such as"): `other` counts
+    when it is graphic or plastic art. -/
+def isOriginalWork (form : ArtForm) (graphicOrPlastic byArtist limitedAuthorisedCopy : Bool) :
+    Bool :=
+  (form != .other || graphicOrPlastic) && (byArtist || limitedAuthorisedCopy)
+
+/-- Art. 2(2): an unlimited reproduction is not an original work. -/
+theorem unlimited_copy_not_original (f : ArtForm) (g : Bool) :
+    isOriginalWork f g false false = false := by
+  simp [isOriginalWork]
+
+/-- Art. 7(1): a third-country author (or successor) enjoys the right only if the author's
+    country grants reciprocity; Art. 7(3): a Member State may assimilate habitual residents to its
+    nationals. -/
+def resaleEntitled (euNational reciprocity habitualResident assimilates : Bool) : Bool :=
+  euNational || reciprocity || (habitualResident && assimilates)
+
+theorem no_reciprocity_no_right : resaleEntitled false false true false = false := rfl
+
+/-- Art. 7(2): the Commission's indicative list of reciprocating countries, kept up to date. -/
+def reciprocityIndicative : Bool := true
+
+/-- Art. 11(1): reports by 1 January 2009 and every four years thereafter. -/
+def resaleReportYear (n : Nat) : Nat := 2009 + 4 * n
+
+theorem resale_reports : resaleReportYear 1 = 2013 ∧ resaleReportYear 4 = 2025 := by decide
+
+/-- Art. 11(2), (3): the Contact Committee, chaired by the Commission, meets on the Chairman's
+    initiative or at a Member State's request. -/
+def contactCommitteeMeets (chairInitiative memberStateRequest : Bool) : Bool :=
+  chairInitiative || memberStateRequest
+
+/-- Art. 12(1): transposition before 1 January 2006, with a reference to the Directive;
+    Art. 12(2): national provisions communicated. -/
+def resaleTranspositionInOrder (inForce : Date) (reference communicated : Bool) : Bool :=
+  decide (inForce < ⟨2006, 1, 1⟩) && reference && communicated
 
 /-! # Part IV: Computer Programs Directive 2009/24/EC -/
 

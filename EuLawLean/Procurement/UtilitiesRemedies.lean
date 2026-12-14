@@ -38,7 +38,7 @@ COM(2026) 590, is described in `Thresholds.lean`; its effect on this Directive i
   contracting entities referred to in Directive 2014/23/EU unless excluded under its Arts. 10,
   12, 13, 14, 16, 17 and 25. Contracts include supply, works and service contracts, works and
   services concessions, framework agreements and dynamic purchasing systems.
-* Art. 1(2): no discrimination between undertakings (described only).
+* Art. 1(2): no discrimination between undertakings.
 * Art. 1(3): review available at least to any person having or having had an interest in
   obtaining the contract who has been or risks being harmed.
 * Art. 1(4): prior notification may be required, without affecting the standstill period or the
@@ -50,7 +50,7 @@ COM(2026) 590, is described in `Thresholds.lean`; its effect on this Directive i
   in particular an order to pay a particular sum; in both cases (d) damages. Option (c) may be
   chosen for all entities or for categories defined on objective criteria. Damages may require
   prior set-aside where national law so requires.
-* Art. 2(2): powers may be conferred on separate bodies (described only).
+* Art. 2(2): powers may be conferred on separate bodies.
 * Art. 2(3): where an independent first-instance body reviews the award decision, the contract
   cannot be concluded before the body has decided on interim measures or on the review; the
   suspension ends no earlier than the standstill of Art. 2a(2) and Art. 2d(4) and (5).
@@ -62,7 +62,7 @@ COM(2026) 590, is described in `Thresholds.lean`; its effect on this Directive i
 * Art. 2(6): after conclusion, a Member State may limit the review body to damages.
 * Art. 2(7): for damages covering bid costs, the claimant proves only an infringement, a real
   chance of winning and that the chance was adversely affected.
-* Art. 2(8): enforcement (described only). Art. 2(9): non-judicial review bodies give written
+* Art. 2(8): effective enforcement. Art. 2(9): non-judicial review bodies give written
   reasons and are subject to review by an independent court or tribunal.
 * Art. 2a(2): standstill of at least 10 calendar days from the day after the award decision is
   sent by fax or electronic means; for other means 15 days from sending or 10 days from receipt;
@@ -597,5 +597,56 @@ theorem directAward_ineffective (m : Remedies.Transposition) :
   have hr : directAward.reason.overriding = false := rfl
   simp only [outcome, hi, hr, Bool.and_false, ite_true]
   rfl
+
+/-! ## Non-discrimination, separate bodies, enforcement, committee and information
+(Arts. 1(2), 2(2), 2(8), 3b and 12) -/
+
+/-- Art. 1(2): the source of the rule a claim for harm relies on. -/
+inductive RuleSource where
+  | nationalImplementingUnionLaw | otherNational
+  deriving DecidableEq, Repr
+
+/-- Art. 1(2): the conditions for a claim in respect of harm (standing, remedies, time limits),
+    as a level of access; no discrimination between undertakings on account of the source of the
+    rule: the access granted must be the same for both. -/
+def noDiscrimination (access : RuleSource → Nat) : Bool :=
+  access .nationalImplementingUnionLaw == access .otherNational
+
+theorem lesser_access_for_union_rules_discriminates :
+    noDiscrimination (fun | .nationalImplementingUnionLaw => 1 | .otherNational => 2) = false := by
+  decide
+
+/-- Art. 2(2): the powers of Art. 2(1) and Arts. 2d and 2e, and the bodies exercising them. A
+    Member State may spread them over separate bodies; what matters is that every power is held
+    by some body. -/
+inductive ReviewPower where
+  | interimMeasures | setAside | otherMeasuresOrPayment | damages | ineffectiveness | penalties
+  deriving DecidableEq, Repr
+
+/-- Art. 2(2): every power held by at least one body, separate bodies allowed. -/
+def powersConferred (bodies : List (List ReviewPower)) (required : List ReviewPower) : Bool :=
+  required.all (fun p => bodies.any (p ∈ ·))
+
+theorem separate_bodies_suffice :
+    powersConferred [[.interimMeasures, .setAside], [.damages]]
+      [.interimMeasures, .setAside, .damages] = true := by decide
+
+/-- Art. 2(8): review decisions can be effectively enforced; a remedy that cannot be enforced
+    does not satisfy the Directive whatever the powers conferred. -/
+def effectiveRemedy (powersOk enforceable : Bool) : Bool := powersOk && enforceable
+
+/-- Art. 3b(2): the committee procedure is the advisory procedure (Arts. 3 and 7 of Decision
+    1999/468/EC, now Art. 4 of Regulation 182/2011 under its Art. 13(1)(b)): the Commission takes
+    the utmost account of the opinion, which does not bind it. -/
+def advisoryBinding : Bool := false
+
+/-- Art. 12(1): the Commission may request, after consulting the Committee, information on the
+    operation of national review procedures. -/
+def informationRequestValid (committeeConsulted : Bool) : Bool := committeeConsulted
+
+/-- Art. 12(2): each year the text of every Art. 2d(3) decision, with its reasons, is
+    communicated; a communication is complete when every decision of the year is in it. -/
+def communicationComplete (decisionsOfYear communicated : List Nat) (reasonsGiven : Bool) : Bool :=
+  decisionsOfYear.all (· ∈ communicated) && reasonsGiven
 
 end EuLaw.Procurement.UtilitiesRemedies

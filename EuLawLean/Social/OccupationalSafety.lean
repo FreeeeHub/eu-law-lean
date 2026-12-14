@@ -78,8 +78,8 @@ Case law of the Court of Justice (judgments read on CELLAR):
   the "so far as is reasonably practicable" clause was dismissed for lack of proof (para. 58),
   not on a finding that the clause is compatible.
 
-Not modelled: Art. 1 (object), Art. 4 (enforcement by the Member States), Art. 17 (committee
-procedure), Art. 19 (addressees), Art. 6(3)(b) and (c), Art. 6(4) (cooperation of employers
+Arts. 1, 4, 11(1), (3), (4), (6) and 17 are modelled in the last section. Not modelled:
+Art. 19 (addressees), Art. 6(3)(b) and (c), Art. 6(4) (cooperation of employers
 sharing a workplace), Art. 18(2).
 
 ## Assumptions
@@ -745,9 +745,7 @@ theorem timeOff_no_pay_loss (n g p : Nat) (h : representativeTimeOffOk n g p = t
   simp only [representativeTimeOffOk, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   exact h.2
 
-/- Art. 11(3) (right to ask for measures), Art. 11(4) (no disadvantage for consulted workers and
-   representatives, as Art. 7(2) for designated workers) and Art. 11(6) (appeal to the
-   authority) confer rights without a computable condition and are not modelled further. -/
+/- Art. 11(1), (3), (4) and (6): see `RepresentativeRights` in the last section. -/
 
 /-! ## Art. 12: training -/
 
@@ -996,5 +994,68 @@ theorem deadlines_ordered (k : Nat) :
 /-- Art. 19 of 31989L0391: the act is addressed to the Member States, which are bound by it;
     individuals are reached through the national measures. -/
 def art19Addressees : List String := ["Member States"]
+
+/-! ## Object, enforcement, the rest of Art. 11 and the committee (Arts. 1, 4, 11 and 17) -/
+
+/-- Art. 1(1), (2): the Directive encourages improvements in safety and health through general
+    principles (prevention, protection, elimination of risk factors, information, consultation,
+    balanced participation, training) and guidelines; Art. 1(3): without prejudice to more
+    favourable national or Union provisions. The protection applied is the higher level. -/
+def protectionApplied (directiveLevel moreFavourable : Nat) : Nat := max directiveLevel moreFavourable
+
+theorem protection_not_below (d f : Nat) : d ≤ protectionApplied d f := Nat.le_max_left _ _
+
+/-- Art. 4(1), (2): Member States make employers, workers and workers' representatives subject
+    to the necessary legal provisions and ensure adequate controls and supervision. -/
+def memberStateCompliant (employersBound workersBound representativesBound adequateControls :
+    Bool) : Bool :=
+  employersBound && workersBound && representativesBound && adequateControls
+
+/-- Art. 11(1): consultation presupposes the consultation of workers, their right to make
+    proposals and balanced participation. -/
+def consultationGeneral (consulted mayPropose balancedParticipation : Bool) : Bool :=
+  consulted && mayPropose && balancedParticipation
+
+/-- Art. 11(3): the safety representative's right to ask for measures and to make proposals;
+    Art. 11(4): no disadvantage because of these activities; Art. 11(6): appeal to the
+    authority, and observations during inspection visits. -/
+structure RepresentativeRights where
+  mayRequestMeasures : Bool
+  mayPropose : Bool
+  disadvantaged : Bool
+  mayAppealToAuthority : Bool
+  heardDuringInspection : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 11(3), (4), (6). -/
+def RepresentativeRights.respected (r : RepresentativeRights) : Bool :=
+  r.mayRequestMeasures && r.mayPropose && !r.disadvantaged && r.mayAppealToAuthority &&
+    r.heardDuringInspection
+
+/-- Art. 11(4): any disadvantage breaches the Directive, whatever else is respected. -/
+theorem disadvantage_breaches (a b c d : Bool) :
+    (RepresentativeRights.mk a b true c d).respected = false := by
+  simp [RepresentativeRights.respected]
+
+/-- Art. 17(1): grounds for purely technical adjustments of the individual directives. -/
+inductive AdjustmentGround where
+  | harmonisationOrStandardisation | technicalProgress
+  deriving DecidableEq, Repr
+
+/-- Art. 17(2), (3): the procedure used, under Decision 1999/468/EC. -/
+inductive Procedure where
+  /-- Art. 17(2): Art. 5a(1) to (4) and Art. 7 (regulatory procedure with scrutiny). -/
+  | regulatoryWithScrutiny
+  /-- Art. 17(3): Art. 5a(1), (2), (4) and (6) and Art. 7 (urgency). -/
+  | urgency
+  deriving DecidableEq, Repr
+
+/-- Art. 17(1): only purely technical adjustments amending non-essential elements; urgency only
+    on imperative grounds. -/
+def adjustmentProcedure (purelyTechnical imperativeUrgency : Bool) : Option Procedure :=
+  if !purelyTechnical then none
+  else if imperativeUrgency then some .urgency else some .regulatoryWithScrutiny
+
+theorem nonTechnical_excluded (u : Bool) : adjustmentProcedure false u = none := rfl
 
 end EuLaw.Social.OccupationalSafety

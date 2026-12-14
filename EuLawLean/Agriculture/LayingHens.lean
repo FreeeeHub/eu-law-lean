@@ -864,4 +864,44 @@ def stricterNationalRuleAllowed (respectsTreaty commissionInformed : Bool) : Boo
     individuals are reached through the national measures. -/
 def art15Addressees : List String := ["Member States"]
 
+/-! ## Final provisions completed (Arts. 7, 8, 11 and 13) -/
+
+/-- Art. 7, second paragraph: the implementing arrangements for registration were due before
+    1 January 2002 under the Art. 11 procedure (Directive 2002/4/EC). -/
+def registrationArrangementsDeadline : Date := ⟨2002, 1, 1⟩
+
+/-- Art. 7: the distinguishing number is the medium for tracing eggs placed on the market for
+    human consumption: an egg is traceable when it carries the number of a registered
+    establishment. -/
+def eggTraceable (registeredNumbers : List Nat) (eggNumber : Option Nat) : Bool :=
+  match eggNumber with
+  | some n => n ∈ registeredNumbers
+  | none => false
+
+/-- Art. 8(2): the report is complete with the analysis of the most serious non-compliance
+    findings and a national action plan; the Commission circulates summaries to the Member
+    States. -/
+def annualReportComplete (seriousFindingsAnalysed actionPlan : Bool) : Bool :=
+  seriousFindingsAnalysed && actionPlan
+
+/-- Art. 8(3)(b): the proposals on the form, content and frequency of the reports were due before
+    1 January 2002 under the Art. 11 procedure. -/
+def reportHarmonisationDeadline : Date := ⟨2002, 1, 1⟩
+
+/-- Art. 11(1), (2): the Standing Committee on the Food Chain and Animal Health assists the
+    Commission under the regulatory procedure (Arts. 5 and 7 of Decision 1999/468/EC); the
+    Council acts within three months of referral, after which the Commission adopts. Art. 11(3):
+    the Committee adopts its rules of procedure. -/
+def regulatoryOutcome (committeeInFavour : Bool) (councilActedWithin3Months councilOpposed : Bool) :
+    Bool :=
+  committeeInFavour || (!councilOpposed || !councilActedWithin3Months)
+
+theorem council_silence_lets_commission_adopt : regulatoryOutcome false false false = true := rfl
+
+/-- Art. 13(1): national measures, penalties included, in force by 1 January 2002, with a
+    reference to the Directive; Art. 13(3): main provisions communicated. -/
+def transpositionInOrder (inForce : Date) (penaltiesIncluded reference communicated : Bool) :
+    Bool :=
+  decide (inForce ≤ ⟨2002, 1, 1⟩) && penaltiesIncluded && reference && communicated
+
 end EuLaw.Agriculture.LayingHens

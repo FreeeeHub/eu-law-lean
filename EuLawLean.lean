@@ -539,6 +539,8 @@ import EuLawLean.Environment.SealPupSkins
 import EuLawLean.Environment.SealPupSkinsTests
 import EuLawLean.Environment.Zoos
 import EuLawLean.Environment.ZoosTests
+import EuLawLean.Environment.GLP
+import EuLawLean.Environment.GLPTests
 import EuLawLean.Environment.NatureRestoration
 import EuLawLean.Environment.NatureRestorationTests
 import EuLawLean.Environment.Nitrates

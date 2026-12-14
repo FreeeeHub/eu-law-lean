@@ -577,6 +577,8 @@ import EuLawLean.Institutions.FundamentalRightsAgencyTests
 import EuLawLean.Chemicals.Registration
 import EuLawLean.Chemicals.PrioritySubstances
 import EuLawLean.Chemicals.PrioritySubstancesTests
+import EuLawLean.Chemicals.SecondPrioritySubstances
+import EuLawLean.Chemicals.SecondPrioritySubstancesTests
 import EuLawLean.Chemicals.Articles
 import EuLawLean.Chemicals.Authorisation
 import EuLawLean.Chemicals.Biocides

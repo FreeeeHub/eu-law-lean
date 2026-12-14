@@ -8,14 +8,14 @@
    "other (mostly pre-Lisbon)": 1749
   },
   "modelled_by_kind": {
-   "delegated": 21,
-   "implementing": 41,
-   "other (mostly pre-Lisbon)": 43
+   "delegated": 23,
+   "implementing": 43,
+   "other (mostly pre-Lisbon)": 45
   },
-  "modelled": 105,
+  "modelled": 111,
   "modelled_by_status": {
-   "formalised": 67,
-   "partial": 38
+   "formalised": 71,
+   "partial": 40
   },
   "chapters": [
    {
@@ -121,7 +121,7 @@
     "chapter": "12",
     "name": "Energy",
     "total": 96,
-    "modelled": 1,
+    "modelled": 4,
     "delegated": 26,
     "implementing": 20,
     "other (mostly pre-Lisbon)": 50
@@ -139,7 +139,7 @@
     "chapter": "14",
     "name": "Regional policy and coordination of structural instruments",
     "total": 27,
-    "modelled": 5,
+    "modelled": 6,
     "delegated": 9,
     "implementing": 11,
     "other (mostly pre-Lisbon)": 7
@@ -157,7 +157,7 @@
     "chapter": "16",
     "name": "Science, information, education and culture",
     "total": 13,
-    "modelled": 5,
+    "modelled": 7,
     "delegated": 4,
     "implementing": 4,
     "other (mostly pre-Lisbon)": 5
@@ -342,6 +342,16 @@
     "title": "Commission Regulation (EC) No 865/2006 of  4 May 2006  laying down detailed rules concerning the implementation of Council Regulation (EC) No 338/97 on the protection of species of wild fauna and flora by regulating trade therein"
    },
    {
+    "celex": "32006R1828",
+    "act": "Reg 1828/2006",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "14",
+    "status": "partial",
+    "modules": "Regional/StructuralFundsImplementation2007",
+    "title": "Commission Regulation (EC) No 1828/2006 of 8 December 2006 setting out rules for the implementation of Council Regulation (EC) No 1083/2006 laying down general provisions on the European Regional Development Fund, the European Social Fund and the Cohesion Fund and of Regulation (EC) No 1080/2006 of the European Parliament and of the Council on the European Regional Development Fund"
+   },
+   {
     "celex": "32006R2023",
     "act": "Reg 2023/2006",
     "by": "COM",
@@ -512,6 +522,16 @@
     "title": "Commission Regulation (EU) No 965/2012 of 5 October 2012 laying down technical requirements and administrative procedures related to air operations pursuant to Regulation (EC) No 216/2008 of the European Parliament and of the Council"
    },
    {
+    "celex": "32013R0543",
+    "act": "Reg 543/2013",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "12",
+    "status": "formalised",
+    "modules": "Energy/ElectricityTransparency",
+    "title": "Commission Regulation (EU) No 543/2013 of 14 June 2013 on submission and publication of data in electricity markets and amending Annex I to Regulation (EC) No 714/2009 of the European Parliament and of the Council  Text with EEA relevance"
+   },
+   {
     "celex": "32013R0557",
     "act": "Reg 557/2013",
     "by": "COM",
@@ -532,6 +552,16 @@
     "title": "Commission Regulation (EU) No 912/2013 of 23 September 2013 implementing Regulation (EC) No 452/2008 of the European Parliament and of the Council concerning the production and development of statistics on education and lifelong learning, as regards statistics on education and training systems  Text with EEA relevance"
    },
    {
+    "celex": "32013R1159",
+    "act": "Reg 1159/2013",
+    "by": "COM del",
+    "kind": "delegated",
+    "chapter": "16",
+    "status": "formalised",
+    "modules": "Environment/GMESDataAccess",
+    "title": "Commission Delegated Regulation (EU) No 1159/2013 of 12 July 2013 supplementing Regulation (EU) No 911/2010 of the European Parliament and of the Council on the European Earth monitoring programme (GMES) by establishing registration and licensing conditions for GMES users and defining criteria for restricting access to GMES dedicated data and GMES service information  Text with EEA relevance"
+   },
+   {
     "celex": "32013R1408",
     "act": "Reg 1408/2013",
     "by": "COM",
@@ -550,6 +580,16 @@
     "status": "formalised",
     "modules": "Regional/SFC2014",
     "title": "Commission Implementing Regulation (EU) No 184/2014 of 25 February 2014 laying down pursuant to Regulation (EU) No 1303/2013 of the European Parliament and of the Council laying down common provisions on the European Regional Development Fund, the European Social Fund, the Cohesion Fund, the European Agricultural Fund for Rural Development and the European Maritime and Fisheries Fund and laying down general provisions on the European Regional Development Fund, the European Social Fund, the Cohesion Fund and the European Maritime and Fisheries Fund, the terms and conditions applicable to the electronic data exchange system between the Member States and the Commission and adopting pursuant to Regulation (EU) No 1299/2013 of the European Parliament and of the Council on specific provisions for the support from the European Regional Development Fund to the European territorial cooperation goal, the nomenclature of the categories of intervention for support from the European Regional Development Fund under the European territorial cooperation goal"
+   },
+   {
+    "celex": "32014R0205",
+    "act": "Reg 205/2014",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "16",
+    "status": "formalised",
+    "modules": "Statistics/DemographicDataDelivery",
+    "title": "Commission Implementing Regulation (EU) No 205/2014 of 4 March 2014 laying down uniformed conditions for the implementation of Regulation (EU) No 1260/2013 of the European Parliament and the Council on European demographic statistics, as regards breakdowns of data, deadlines and data revisions  Text with EEA relevance"
    },
    {
     "celex": "32014R0215",
@@ -892,6 +932,16 @@
     "title": "Commission Delegated Regulation (EU) 2019/331 of 19 December 2018 determining transitional Union-wide rules for harmonised free allocation of emission allowances pursuant to Article 10a of Directive 2003/87/EC of the European Parliament and of the Council (Text with EEA relevance.)"
    },
    {
+    "celex": "32019R0807",
+    "act": "Reg 2019/807",
+    "by": "COM del",
+    "kind": "delegated",
+    "chapter": "12",
+    "status": "formalised",
+    "modules": "Energy/BiofuelILUC",
+    "title": "Commission Delegated Regulation (EU) 2019/807 of 13 March 2019 supplementing Directive (EU) 2018/2001 of the European Parliament and of the Council as regards the determination of high indirect land-use change-risk feedstock for which a significant expansion of the production area into land with high carbon stock is observed and the certification of low indirect land-use change-risk biofuels, bioliquids and biomass fuels"
+   },
+   {
     "celex": "32019R0947",
     "act": "Reg 2019/947",
     "by": "COM impl",
@@ -1020,6 +1070,16 @@
     "status": "formalised",
     "modules": "Competition/BlockExemptions, VerticalAgreements",
     "title": "Commission Regulation (EU) 2022/720 of 10 May 2022 on the application of Article 101(3) of the Treaty on the Functioning of the European Union to categories of vertical agreements and concerted practices (Text with EEA relevance)"
+   },
+   {
+    "celex": "32022R0996",
+    "act": "Reg 2022/996",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "12",
+    "status": "partial",
+    "modules": "Energy/BiofuelVerification",
+    "title": "Commission Implementing Regulation (EU) 2022/996 of 14 June 2022 on rules to verify sustainability and greenhouse gas emissions saving criteria and low indirect land-use change-risk criteria (Text with EEA relevance)"
    },
    {
     "celex": "32022R1172",
@@ -1363,10 +1423,10 @@
   "TFEU": {
    "total": 358,
    "source": "Treaty on the Functioning of the European Union, consolidated version (OJ C 202, 7.6.2016): Arts. 1 to 358",
-   "cited": 122,
-   "share": "34.1 %",
-   "modelled": 100,
-   "modelled_share": "27.9 %",
+   "cited": 125,
+   "share": "34.9 %",
+   "modelled": 104,
+   "modelled_share": "29.1 %",
    "out_of_range": [],
    "articles": {
     "1": [
@@ -1428,22 +1488,35 @@
      "EuLawLean/InternalMarket/MEQR.lean"
     ],
     "30": [
+     "EuLawLean/InternalMarket/ObstacleMechanism.lean",
      "EuLawLean/Regional/CanaryIslands.lean"
+    ],
+    "31": [
+     "EuLawLean/InternalMarket/ObstacleMechanism.lean"
+    ],
+    "32": [
+     "EuLawLean/InternalMarket/ObstacleMechanism.lean"
+    ],
+    "33": [
+     "EuLawLean/InternalMarket/ObstacleMechanism.lean"
     ],
     "34": [
      "EuLawLean/Food/Chocolate.lean",
      "EuLawLean/InternalMarket/MEQR.lean",
-     "EuLawLean/InternalMarket/MEQRTests.lean"
+     "EuLawLean/InternalMarket/MEQRTests.lean",
+     "EuLawLean/InternalMarket/ObstacleMechanism.lean"
     ],
     "35": [
      "EuLawLean/InternalMarket/MEQR.lean",
-     "EuLawLean/InternalMarket/MEQRTests.lean"
+     "EuLawLean/InternalMarket/MEQRTests.lean",
+     "EuLawLean/InternalMarket/ObstacleMechanism.lean"
     ],
     "36": [
      "EuLawLean/Culture/ReturnOfObjects.lean",
      "EuLawLean/InternalMarket/GoodsRecognition.lean",
      "EuLawLean/InternalMarket/MEQR.lean",
      "EuLawLean/InternalMarket/MEQRTests.lean",
+     "EuLawLean/InternalMarket/ObstacleMechanism.lean",
      "EuLawLean/Procurement/DefenceProcurement.lean"
     ],
     "37": [
@@ -2048,6 +2121,7 @@
     "EuLawLean/InternalMarket/LawyersServices.lean",
     "EuLawLean/InternalMarket/MEQR.lean",
     "EuLawLean/InternalMarket/MEQRTests.lean",
+    "EuLawLean/InternalMarket/ObstacleMechanism.lean",
     "EuLawLean/InternalMarket/PressureEquipment.lean",
     "EuLawLean/InternalMarket/ServicesDirective.lean",
     "EuLawLean/Migration/AMIF.lean",

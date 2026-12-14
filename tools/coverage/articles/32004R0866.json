@@ -1,0 +1,38 @@
+{
+  "32004R0866": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "4a",
+      "5",
+      "5a",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "4a",
+      "5a",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "note": "The Annex is not modelled; goods conditions are Boolean inputs. Art. 5 is not covered",
+    "partly": [],
+    "version": "02004R0866-20150831"
+  }
+}

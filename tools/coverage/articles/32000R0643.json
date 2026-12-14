@@ -1,0 +1,19 @@
+{
+  "32000R0643": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "note": "The conversion rate itself is an input; only the choice of the reference day is modelled",
+    "partly": [],
+    "version": "32000R0643"
+  }
+}

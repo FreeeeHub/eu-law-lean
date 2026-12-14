@@ -1169,6 +1169,8 @@ import EuLawLean.Citizenship.PublicDocuments
 import EuLawLean.Citizenship.PublicDocumentsTests
 import EuLawLean.Regional.BridgeForEU
 import EuLawLean.Regional.BridgeForEUTests
+import EuLawLean.Regional.EuroBudgetManagement
+import EuLawLean.Regional.EuroBudgetManagementTests
 import EuLawLean.Competition.Reg17Transition
 import EuLawLean.Competition.Reg17TransitionTests
 import EuLawLean.Competition.Reg2988_74

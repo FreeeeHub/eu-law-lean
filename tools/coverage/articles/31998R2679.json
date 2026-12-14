@@ -1,0 +1,23 @@
+{
+  "31998R2679": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "5a"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "5a"
+    ],
+    "note": "Each condition is a Boolean input; the periods are set by the Commission and not modelled as fixed numbers",
+    "partly": [],
+    "version": "01998R2679-20260529"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "32015R1974": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "note": "The IMS format is not modelled; amounts and exchange rates are inputs",
+    "partly": [],
+    "version": "32015R1974"
+  }
+}

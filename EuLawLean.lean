@@ -1055,6 +1055,8 @@ import EuLawLean.Citizenship.PublicDocuments
 import EuLawLean.Citizenship.PublicDocumentsTests
 import EuLawLean.Regional.BridgeForEU
 import EuLawLean.Regional.BridgeForEUTests
+import EuLawLean.Regional.IrregularityReporting
+import EuLawLean.Regional.IrregularityReportingTests
 import EuLawLean.Competition.Reg17Transition
 import EuLawLean.Competition.Reg17TransitionTests
 import EuLawLean.Competition.Reg2988_74

@@ -1,0 +1,30 @@
+{
+  "32014R1042": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15"
+    ],
+    "covered": [
+      "5",
+      "12",
+      "13",
+      "15"
+    ],
+    "note": "the designation criteria and the detailed audit methods not modelled",
+    "partly": [],
+    "version": "02014R1042-20181016"
+  }
+}

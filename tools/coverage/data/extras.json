@@ -8,21 +8,21 @@
    "other (mostly pre-Lisbon)": 1749
   },
   "modelled_by_kind": {
-   "delegated": 14,
-   "implementing": 27,
-   "other (mostly pre-Lisbon)": 29
+   "delegated": 18,
+   "implementing": 37,
+   "other (mostly pre-Lisbon)": 38
   },
-  "modelled": 70,
+  "modelled": 93,
   "modelled_by_status": {
-   "formalised": 42,
-   "partial": 28
+   "formalised": 58,
+   "partial": 35
   },
   "chapters": [
    {
     "chapter": "01",
     "name": "General, financial and institutional matters",
     "total": 102,
-    "modelled": 0,
+    "modelled": 5,
     "delegated": 19,
     "implementing": 21,
     "other (mostly pre-Lisbon)": 62
@@ -148,7 +148,7 @@
     "chapter": "15",
     "name": "Environment, consumers and health protection",
     "total": 1746,
-    "modelled": 13,
+    "modelled": 19,
     "delegated": 43,
     "implementing": 1630,
     "other (mostly pre-Lisbon)": 73
@@ -184,7 +184,7 @@
     "chapter": "19",
     "name": "Area of freedom, security and justice",
     "total": 49,
-    "modelled": 3,
+    "modelled": 15,
     "delegated": 18,
     "implementing": 31,
     "other (mostly pre-Lisbon)": 0
@@ -210,6 +210,36 @@
     "status": "formalised",
     "modules": "Food/QuickFrozenInspection",
     "title": "Commission Directive 92/2/EEC of 13 January 1992 laying down the sampling procedure and the Community method of analysis for the official control of the temperatures of quick-frozen foods intended for human consumption"
+   },
+   {
+    "celex": "31994R1179",
+    "act": "Reg 1179/94",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "15",
+    "status": "formalised",
+    "modules": "Chemicals/PrioritySubstances",
+    "title": "Commission Regulation (EC) No 1179/94 of 25 May 1994 concerning the first list of priority substances as foreseen under Council Regulation (EEC) No 793/93"
+   },
+   {
+    "celex": "31995R2268",
+    "act": "Reg 2268/95",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "15",
+    "status": "formalised",
+    "modules": "Chemicals/SecondPrioritySubstances",
+    "title": "Commission Regulation (EC) No 2268/95 of 27 September 1995 concerning the second list of priority substances as foreseen under Council Regulation (EEC) No 793/93"
+   },
+   {
+    "celex": "32000R0847",
+    "act": "Reg 847/2000",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "15",
+    "status": "partial",
+    "modules": "Health/OrphanMedicinalProducts",
+    "title": "Commission Regulation (EC) No 847/2000 of 27 April 2000 laying down the provisions for implementation of the criteria for designation of a medicinal product as an orphan medicinal product and definitions of the concepts 'similar medicinal product' and 'clinical superiority'"
    },
    {
     "celex": "32002L0077",
@@ -272,6 +302,16 @@
     "title": "Commission Regulation (EC) No 378/2005 of 4 March 2005 on detailed rules for the implementation of Regulation (EC) No 1831/2003 of the European Parliament and of the Council as regards the duties and tasks of the Community Reference Laboratory concerning applications for authorisations of feed additivesText with EEA relevance"
    },
    {
+    "celex": "32005R0750",
+    "act": "Reg 750/2005",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "01",
+    "status": "formalised",
+    "modules": "Statistics/CountryNomenclature",
+    "title": "Commission Regulation (EC) No 750/2005 of 18 May 2005 on the nomenclature of countries and territories for the external trade statistics of the Community and statistics of trade between Member States  (Text with EEA relevance)"
+   },
+   {
     "celex": "32006L0111",
     "act": "Dir 2006/111",
     "by": "COM",
@@ -332,6 +372,26 @@
     "title": "Commission Regulation (EC) No 10/2008 of 8 January 2008 implementing Regulation (EC) No 458/2007 of the European Parliament and of the Council on the European system of integrated social protection statistics (ESSPROS) as regards the definitions, detailed classifications and updating of the rules for dissemination for the ESSPROS core system and the module on pension beneficiaries (Text with EEA relevance )"
    },
    {
+    "celex": "32008R1235",
+    "act": "Reg 1235/2008",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "15",
+    "status": "partial",
+    "modules": "Agriculture/OrganicImports",
+    "title": "Commission Regulation (EC) No 1235/2008 of 8 December 2008 laying down detailed rules for implementation of Council Regulation (EC) No 834/2007 as regards the arrangements for imports of organic products from third countries"
+   },
+   {
+    "celex": "32008R1302",
+    "act": "Reg 1302/2008",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "01",
+    "status": "partial",
+    "modules": "Economy/ExclusionDatabase",
+    "title": "Commission Regulation (EC, Euratom) No 1302/2008 of 17 December 2008 on the central exclusion database"
+   },
+   {
     "celex": "32009R0450",
     "act": "Reg 450/2009",
     "by": "COM",
@@ -340,6 +400,26 @@
     "status": "formalised",
     "modules": "Food/ActiveFoodContact",
     "title": "Commission Regulation (EC) No 450/2009 of 29 May 2009 on active and intelligent materials and articles intended to come into contact with food (Text with EEA relevance)"
+   },
+   {
+    "celex": "32009R0718",
+    "act": "Reg 718/2009",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "01",
+    "status": "formalised",
+    "modules": "Customs/ClassificationVehicles",
+    "title": "Commission Regulation (EC) No 718/2009 of 4 August 2009 concerning the classification of certain goods in the Combined Nomenclature"
+   },
+   {
+    "celex": "32009R1201",
+    "act": "Reg 1201/2009",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "01",
+    "status": "formalised",
+    "modules": "Statistics/CensusTopics",
+    "title": "Commission Regulation (EC) No 1201/2009 of 30 November 2009 implementing Regulation (EC) No 763/2008 of the European Parliament and of the Council on population and housing censuses as regards the technical specifications of the topics and of their breakdowns (Text with EEA relevance)"
    },
    {
     "celex": "32010R0461",
@@ -370,6 +450,16 @@
     "status": "formalised",
     "modules": "Statistics/ESSPROSNetBenefitsLaunch",
     "title": "Commission Regulation (EU) No 263/2011 of 17 March 2011 implementing Regulation (EC) No 458/2007 of the European Parliament and of the Council on the European system of integrated social protection statistics (ESSPROS) as regards the launch of full data collection for the ESSPROS module on net social protection benefits  Text with EEA relevance"
+   },
+   {
+    "celex": "32011R0537",
+    "act": "Reg 537/2011",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "15",
+    "status": "formalised",
+    "modules": "Environment/ControlledSubstances",
+    "title": "Commission Regulation (EU) No 537/2011 of 1 June 2011 on the mechanism for the allocation of quantities of controlled substances allowed for laboratory and analytical uses in the Union under Regulation (EC) No 1005/2009 of the European Parliament and of the Council on substances that deplete the ozone layer"
    },
    {
     "celex": "32012R0965",
@@ -432,6 +522,26 @@
     "title": "Commission Regulation (EU) No 717/2014 of 27 June 2014 on the application of Articles 107 and 108 of the Treaty on the Functioning of the European Union to de minimis aid in the fishery and aquaculture sector"
    },
    {
+    "celex": "32014R0799",
+    "act": "Reg 799/2014",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "19",
+    "status": "formalised",
+    "modules": "Migration/ImplementationReports",
+    "title": "Commission Implementing Regulation (EU) No 799/2014 of 24 July 2014 establishing models for annual and final implementation reports pursuant to Regulation (EU) No 514/2014 of the European Parliament and of the Council laying down general provisions on the Asylum, Migration and Integration Fund and on the instrument for financial support for police cooperation, prevention and combating crime and crisis management"
+   },
+   {
+    "celex": "32014R0802",
+    "act": "Reg 802/2014",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "19",
+    "status": "partial",
+    "modules": "Migration/ElectronicDataExchange",
+    "title": "Commission Implementing Regulation (EU) No 802/2014 of 24 July 2014 establishing models for national programmes and establishing the terms and conditions of the electronic data exchange system between the Commission and Member States pursuant to Regulation (EU) No 514/2014 of the European Parliament and of the Council laying down general provisions on the Asylum, Migration and Integration Fund and on the instrument for financial support for police cooperation, prevention and combating crime and crisis management"
+   },
+   {
     "celex": "32014R0828",
     "act": "Reg 828/2014",
     "by": "COM impl",
@@ -440,6 +550,26 @@
     "status": "formalised",
     "modules": "Food/GlutenStatements",
     "title": "Commission Implementing Regulation (EU) No 828/2014 of 30 July 2014 on the requirements for the provision of information to consumers on the absence or reduced presence of gluten in food  Text with EEA relevance"
+   },
+   {
+    "celex": "32014R1042",
+    "act": "Reg 1042/2014",
+    "by": "COM del",
+    "kind": "delegated",
+    "chapter": "19",
+    "status": "partial",
+    "modules": "Migration/ResponsibleAuthorities",
+    "title": "Commission Delegated Regulation (EU) No 1042/2014 of 25 July 2014 supplementing Regulation (EU) No 514/2014 with regard to the designation and management and control responsibilities of Responsible Authorities and with regard to status and obligations of Audit Authorities"
+   },
+   {
+    "celex": "32014R1049",
+    "act": "Reg 1049/2014",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "19",
+    "status": "formalised",
+    "modules": "Migration/InformationPublicity",
+    "title": "Commission Implementing Regulation (EU) No 1049/2014 of 30 July 2014 on technical characteristics of information and publicity measures pursuant to Regulation (EU) No 514/2014 of the European Parliament and of the Council laying down general provisions on the Asylum, Migration and Integration Fund and on the instrument for financial support for police cooperation, prevention and combating crime and crisis management"
    },
    {
     "celex": "32014R1329",
@@ -452,6 +582,16 @@
     "title": "Commission Implementing Regulation (EU) No 1329/2014 of 9 December 2014 establishing the Forms referred to in Regulation (EU) No 650/2012 of the European Parliament and of the Council on jurisdiction, applicable law, recognition and enforcement of decisions and acceptance and enforcement of authentic instruments in matters of succession and on the creation of a European Certificate of Succession"
    },
    {
+    "celex": "32015R0039",
+    "act": "Reg 2015/39",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "15",
+    "status": "formalised",
+    "modules": "Agriculture/PDORegistration",
+    "title": "Commission Implementing Regulation (EU) 2015/39 of 13 January 2015 entering a name in the register of protected designations of origin and protected geographical indications (Focaccia di Recco col formaggio (PGI))"
+   },
+   {
     "celex": "32015R0061",
     "act": "Reg 2015/61",
     "by": "COM del",
@@ -460,6 +600,26 @@
     "status": "partial",
     "modules": "Banking/LiquidityCoverage, LiquidityBuffer, RetailOutflows, LiquidityFlows",
     "title": "Commission Delegated Regulation (EU) 2015/61 of 10 October 2014 to supplement Regulation (EU) No 575/2013 of the European Parliament and the Council with regard to liquidity coverage requirement for Credit Institutions  Text with EEA relevance"
+   },
+   {
+    "celex": "32015R0377",
+    "act": "Reg 2015/377",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "19",
+    "status": "formalised",
+    "modules": "Migration/PaymentBalanceModels",
+    "title": "Commission Implementing Regulation (EU) 2015/377 of 2 March 2015 establishing the models for the documents required for the payment of the annual balance pursuant to Regulation (EU) No 514/2014 of the European Parliament and of the Council laying down general provisions on the Asylum, Migration and Integration Fund and on the instrument for financial support for police cooperation, preventing and combating crime, and crisis management"
+   },
+   {
+    "celex": "32015R0378",
+    "act": "Reg 2015/378",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "19",
+    "status": "formalised",
+    "modules": "Migration/ClearanceOfAccounts",
+    "title": "Commission Implementing Regulation (EU) 2015/378 of 2 March 2015 laying down rules for the application of Regulation (EU) No 514/2014 of the European Parliament and of the Council with regard to the implementation of the annual clearance of accounts procedure and the implementation of the conformity clearance"
    },
    {
     "celex": "32015R0840",
@@ -482,6 +642,36 @@
     "title": "Commission Regulation (EU) 2015/1222 of 24 July 2015 establishing a guideline on capacity allocation and congestion management (Text with EEA relevance)"
    },
    {
+    "celex": "32015R1973",
+    "act": "Reg 2015/1973",
+    "by": "COM del",
+    "kind": "delegated",
+    "chapter": "19",
+    "status": "partial",
+    "modules": "Migration/IrregularityReportingDelegated",
+    "title": "Commission Delegated Regulation (EU) 2015/1973 of 8 July 2015 supplementing Regulation (EU) No 514/2014 of the European Parliament and of the Council with specific provisions on the reporting of irregularities concerning the Asylum, Migration and Integration Fund and the instrument for financial support for police cooperation, preventing and combating crime, and crisis management"
+   },
+   {
+    "celex": "32015R1977",
+    "act": "Reg 2015/1977",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "19",
+    "status": "formalised",
+    "modules": "Migration/IrregularityReporting",
+    "title": "Commission Implementing Regulation (EU) 2015/1977 of 8 July 2015 setting out the frequency and the format of the reporting of irregularities concerning the Asylum, Migration and Integration Fund and the instrument for financial support for police cooperation, preventing and combating crime, and crisis management, under Regulation (EU) No 514/2014 of the European Parliament and of the Council"
+   },
+   {
+    "celex": "32016R1675",
+    "act": "Reg 2016/1675",
+    "by": "COM del",
+    "kind": "delegated",
+    "chapter": "19",
+    "status": "formalised",
+    "modules": "Finance/HighRiskThirdCountries",
+    "title": "Commission Delegated Regulation (EU) 2016/1675 of 14 July 2016 supplementing Directive (EU) 2015/849 of the European Parliament and of the Council by identifying high-risk third countries with strategic deficiencies (Text with EEA relevance)"
+   },
+   {
     "celex": "32016R1823",
     "act": "Reg 2016/1823",
     "by": "COM impl",
@@ -490,6 +680,16 @@
     "status": "formalised",
     "modules": "CivilJustice/AccountPreservationForms",
     "title": "Commission Implementing Regulation (EU) 2016/1823 of 10 October 2016 establishing the forms referred to in Regulation (EU) No 655/2014 of the European Parliament and of the Council establishing a European Account Preservation Order procedure to facilitate cross-border debt recovery in civil and commercial matters"
+   },
+   {
+    "celex": "32017R0543",
+    "act": "Reg 2017/543",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "01",
+    "status": "formalised",
+    "modules": "Statistics/CensusTopics2021",
+    "title": "Commission Implementing Regulation (EU) 2017/543 of 22 March 2017 laying down rules for the application of Regulation (EC) No 763/2008 of the European Parliament and of the Council on population and housing censuses as regards the technical specifications of the topics and of their breakdowns (Text with EEA relevance. )"
    },
    {
     "celex": "32017R0747",
@@ -662,6 +862,16 @@
     "title": "Commission Implementing Regulation (EU) 2021/2179 of 9 December 2021 on the functionalities of the public interface connected to the Internal Market Information System for posting drivers in the road transport sector"
    },
    {
+    "celex": "32021R2223",
+    "act": "Reg 2021/2223",
+    "by": "COM del",
+    "kind": "delegated",
+    "chapter": "19",
+    "status": "partial",
+    "modules": "Migration/CentralRepository",
+    "title": "Commission Delegated Regulation (EU) 2021/2223 of 30 September 2021 supplementing Regulation (EU) 2019/817 of the European Parliament and of the Council with detailed rules on the operation of the central repository for reporting and statistics"
+   },
+   {
     "celex": "32022R0030",
     "act": "Reg 2022/30",
     "by": "COM del",
@@ -670,6 +880,26 @@
     "status": "formalised",
     "modules": "Digital/RadioEquipment",
     "title": "Commission Delegated Regulation (EU) 2022/30 of 29 October 2021 supplementing Directive 2014/53/EU of the European Parliament and of the Council with regard to the application of the essential requirements referred to in Article 3(3), points (d), (e) and (f), of that Directive (Text with EEA relevance)"
+   },
+   {
+    "celex": "32022R0422",
+    "act": "Reg 2022/422",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "19",
+    "status": "formalised",
+    "modules": "CivilJustice/DecentralisedITSystemEvidence",
+    "title": "Commission Implementing Regulation (EU) 2022/422 of 14 March 2022 laying down the technical specifications, measures and other requirements for the implementation of the decentralised IT system referred to in Regulation (EU) 2020/1783 of the European Parliament and of the Council"
+   },
+   {
+    "celex": "32022R0423",
+    "act": "Reg 2022/423",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "19",
+    "status": "formalised",
+    "modules": "CivilJustice/DecentralisedITSystem",
+    "title": "Commission Implementing Regulation (EU) 2022/423 of 14 March 2022 laying down the technical specifications, measures and other requirements for the implementation of the decentralised IT system referred to in Regulation (EU) 2020/1784 of the European Parliament and of the Council"
    },
    {
     "celex": "32022R0720",

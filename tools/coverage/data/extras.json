@@ -1515,6 +1515,7 @@
      "EuLawLean/Citizenship/EPElections.lean",
      "EuLawLean/Citizenship/FamilyMembers.lean",
      "EuLawLean/CriminalProcedure/ECRISTCN.lean",
+     "EuLawLean/Migration/Return.lean",
      "EuLawLean/Social/PostingEnforcement.lean"
     ],
     "21": [
@@ -2179,6 +2180,7 @@
     "EuLawLean/Migration/EuLISA.lean",
     "EuLawLean/Migration/FamilyReunification.lean",
     "EuLawLean/Migration/IntraCorporateTransfer.lean",
+    "EuLawLean/Migration/Return.lean",
     "EuLawLean/Migration/StudentsResearchers.lean",
     "EuLawLean/Nuclear/FoodWater.lean",
     "EuLawLean/Nuclear/Safety.lean",
@@ -2581,9 +2583,9 @@
   }
  },
  "case_law": {
-  "distinct": 1273,
+  "distinct": 1274,
   "by_court": {
-   "Court of Justice": 1230,
+   "Court of Justice": 1231,
    "General Court": 37,
    "Civil Service Tribunal": 6
   },
@@ -5110,6 +5112,9 @@
    "C-527/15": [
     "EuLawLean/Copyright/InfoSoc.lean",
     "EuLawLean/Copyright/InfoSocTests.lean"
+   ],
+   "C-528/15": [
+    "EuLawLean/Migration/Return.lean"
    ],
    "C-562/15": [
     "EuLawLean/Consumer/MisleadingAdvertising.lean",
@@ -8891,6 +8896,11 @@
     "C-291/12",
     "C-446/12"
    ],
+   "EuLawLean/Migration/Return.lean": [
+    "C-357/09",
+    "C-528/15",
+    "C-61/11"
+   ],
    "EuLawLean/Procurement/Concessions.lean": [
     "C-206/08",
     "C-458/14",
@@ -9426,10 +9436,6 @@
    "EuLawLean/Migration/Frontex.lean": [
     "C-136/24",
     "T-136/22"
-   ],
-   "EuLawLean/Migration/Return.lean": [
-    "C-357/09",
-    "C-61/11"
    ],
    "EuLawLean/Migration/SchengenBorders.lean": [
     "C-368/20",

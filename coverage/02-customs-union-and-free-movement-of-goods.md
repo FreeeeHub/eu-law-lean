@@ -2,7 +2,7 @@
 
 [Back to COVERAGE.md](../COVERAGE.md). Generated on 10 December 2026; do not edit by hand.
 
-129 basic acts of the Parliament and Council or of the Council: 26 formalised, 11 partial (a few articles), 92 to do (formalised in Lean: 28.7 %). Articles: 215 of 1,176 covered (18.3 %), 140 partly, in the 37 of 37 modelled acts that have an article list; 23 complete. Cross-references checked, not counted as coverage: 0. Commission acts in this chapter: 841.
+129 basic acts of the Parliament and Council or of the Council: 27 formalised, 10 partial (a few articles), 92 to do (formalised in Lean: 28.7 %). Articles: 218 of 1,176 covered (18.5 %), 140 partly, in the 37 of 37 modelled acts that have an article list; 24 complete. Cross-references checked, not counted as coverage: 0. Commission acts in this chapter: 841.
 
 Citations: acts/case law. Other chapters: all chapters of the act's directory codes. Articles: articles covered/articles in force (see Methodology in COVERAGE.md); blank when the act has no article list.
 
@@ -22,7 +22,7 @@ Citations: acts/case law. Other chapters: all chapters of the act's directory co
 
 | CELEX | Act | By | Short title | Chapters | Citations | Articles | Status |
 |---|---|---|---|---|---:|---|---|
-| [32005R0184](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32005R0184) | Reg 184/2005 | EP+C | on Community statistics concerning balance of payments, international trade in services and foreign direct... | 02, 10 | 6/1 | 11/14 | partial: Balance of payments, services and FDI statistics, Regulation 184/2005 consolidated 2025: three domains (Art. 2), data sources (Art. 3), quality criteria and report (Art. 4); three periodicities with periods per year proved ordered (Art. 6), transmission conformity (Art. 7); confidential exchange only where necessary or to safeguard quality (Art. 8); dissemination with metadata published only for non-confidential data, both cases proved (Art. 9); examination procedure with the chairman not voting (Art. 11); five-yearly reports from 28 February 2018, the 2023 and 2028 reports proved and the spacing proved (Art. 12); CMFB opinion where competent (Art. 12a). Partial: Arts. 5, 10 and 13 left out, the Annexes not modelled. |
+| [32005R0184](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32005R0184) | Reg 184/2005 | EP+C | on Community statistics concerning balance of payments, international trade in services and foreign direct... | 02, 10 | 6/1 | 14/14 | complete: Balance of payments, services and FDI statistics, Regulation 184/2005 consolidated 2025: three domains (Art. 2), data sources (Art. 3), quality criteria and report (Art. 4); three periodicities with periods per year proved ordered (Art. 6), transmission conformity (Art. 7); confidential exchange only where necessary or to safeguard quality (Art. 8); dissemination with metadata published only for non-confidential data, both cases proved (Art. 9); examination procedure with the chairman not voting (Art. 11); five-yearly reports from 28 February 2018, the 2023 and 2028 reports proved and the spacing proved (Art. 12); CMFB opinion where competent (Art. 12a); the five data flows, pilot studies and report by 20 July 2019, extendable by 12 months (Art. 5); the delegation from 19 July 2016 with tacit extension, revocation and the three-month objection period (Art. 10); entry into force on 28 February 2005 (Art. 13). The Annexes are data, not modelled. |
 
 ## 02.10 General customs rules
 

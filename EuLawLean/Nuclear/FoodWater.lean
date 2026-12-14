@@ -63,8 +63,8 @@ first implementing Regulation after an accident at 3 months and requires periodi
 * "Exceeds" is strict throughout; "less than" is strict. Where the text uses both, a value
   exactly at the threshold triggers neither consequence (proved below for gross alpha).
 
-Not modelled: the committee procedure (Reg. 182/2011), the RASFF notification channel and the
-Commission report (Art. 6 of 2016/52) beyond naming them; the CN codes of Annex II of 2016/52
+Not modelled: the RASFF notification channel beyond naming it (the committee procedure and the
+report of Arts. 5 and 6 of 2016/52 are modelled in `MaxLevels` at the end); the CN codes of Annex II of 2016/52
 (only their nature, minor food, is an input); the framework Directive 1999/2/EC on irradiation
 (facility approval, labelling), which is a separate act.
 -/
@@ -873,5 +873,57 @@ theorem exceedance_assessed (r : Bool) : Consequence.assessRisk ∈ onExceedance
   cases r <;> simp [onExceedance]
 
 end DrinkingWater
+
+namespace MaxLevels
+
+/-! ### Definitions, committee, report and repeal (Arts. 2, 5, 6 and 7 of Reg. 2016/52) -/
+
+/-- Art. 2(1), third subparagraph: what is not food. -/
+inductive NotFood where
+  | feed | liveAnimalNotPrepared | plantBeforeHarvest | medicinalProduct | cosmetic | tobacco
+  | narcotic | residuesAndContaminants | drinkingWater
+  deriving DecidableEq, Repr
+
+/-- Art. 2(1): food is any substance intended or reasonably expected to be ingested by humans
+    (drink, chewing gum and substances incorporated during manufacture included), unless it falls
+    in an excluded category; a live animal prepared for placing on the market for human
+    consumption is food. -/
+def isFood (ingestedByHumans : Bool) (excluded : Option NotFood) : Bool :=
+  ingestedByHumans && excluded.isNone
+
+/-- Art. 2(1)(i): drinking water is not food under 2016/52 (it is governed by Directive
+    2013/51/Euratom, see `DrinkingWater`). -/
+theorem water_not_food : isFood true (some .drinkingWater) = false := rfl
+
+/-- Art. 2(5): a radiological emergency is a non-routine situation or event involving a radiation
+    source that needs prompt action to mitigate serious adverse consequences (health, safety,
+    quality of life, property, environment), or a hazard that could cause them. -/
+def isRadiologicalEmergency (nonRoutine radiationSource promptActionNeeded : Bool) : Bool :=
+  nonRoutine && radiationSource && promptActionNeeded
+
+/-- Art. 5: the Standing Committee on Plants, Animals, Food and Feed; Art. 5(2): examination
+    procedure (Art. 5 of Regulation 182/2011); Art. 5(3): immediately applicable acts (Art. 8 with
+    Art. 5 of 182/2011), used for urgency under Art. 3(1). -/
+inductive Procedure where
+  | examination | immediatelyApplicable
+  deriving DecidableEq, Repr
+
+def procedureFor (imperativeUrgency : Bool) : Procedure :=
+  if imperativeUrgency then .immediatelyApplicable else .examination
+
+/-- Art. 6: a report to Parliament and Council is due after a nuclear accident or radiological
+    emergency likely to lead, or having led, to significant contamination of food and feed; it
+    covers the measures notified under Art. 4(2). -/
+def reportDue (accidentOrEmergency significantContamination : Bool) : Bool :=
+  accidentOrEmergency && significantContamination
+
+/-- Art. 7: Regulation 3954/87 and Commission Regulations 944/89 and 770/90 are repealed;
+    references are read through the correlation table of Annex IV (input mapping). -/
+def repealed : List String := ["3954/87", "944/89", "770/90"]
+
+def readReference (correlation : String → Option String) (old : String) : Option String :=
+  if repealed.contains old then correlation old else none
+
+end MaxLevels
 
 end EuLaw.Nuclear.FoodWater

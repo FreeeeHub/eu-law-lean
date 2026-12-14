@@ -551,6 +551,8 @@ import EuLawLean.Environment.LeadScreening
 import EuLawLean.Environment.LeadScreeningTests
 import EuLawLean.Environment.EnvironmentalAccounts
 import EuLawLean.Environment.EnvironmentalAccountsTests
+import EuLawLean.Environment.WasteNonOECD
+import EuLawLean.Environment.WasteNonOECDTests
 import EuLawLean.Environment.NatureRestoration
 import EuLawLean.Environment.NatureRestorationTests
 import EuLawLean.Environment.Nitrates

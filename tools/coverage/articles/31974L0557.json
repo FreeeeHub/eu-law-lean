@@ -1,0 +1,29 @@
+{
+  "31974L0557": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "note": "Annex not modelled (not an article); national product lists are Boolean inputs",
+    "partly": [],
+    "version": "01974L0557-20130701"
+  }
+}

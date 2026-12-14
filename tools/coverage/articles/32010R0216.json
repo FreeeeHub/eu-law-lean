@@ -1,0 +1,15 @@
+{
+  "32010R0216": {
+    "articles": [
+      "1",
+      "2"
+    ],
+    "covered": [
+      "1",
+      "2"
+    ],
+    "note": "The Annex is represented as a list of leaf categories with per-group counts",
+    "partly": [],
+    "version": "32010R0216"
+  }
+}

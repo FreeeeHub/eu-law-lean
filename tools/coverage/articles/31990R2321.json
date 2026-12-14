@@ -1,0 +1,19 @@
+{
+  "31990R2321": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "note": "The Agreement is not modelled; the Note 6 conditions are Boolean inputs",
+    "partly": [],
+    "version": "31990R2321"
+  }
+}

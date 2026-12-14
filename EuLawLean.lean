@@ -328,6 +328,8 @@ import EuLawLean.Tax.VAT.SME
 import EuLawLean.Tax.VAT.Tests
 import EuLawLean.Tax.Pillar2.TopUpTax
 import EuLawLean.Tax.RecoveryAssistance
+import EuLawLean.Tax.ExciseCertificates
+import EuLawLean.Tax.ExciseCertificatesTests
 import EuLawLean.Tax.RecoveryAssistanceTests
 import EuLawLean.Tax.TobaccoExcise
 import EuLawLean.Tax.TobaccoExciseTests

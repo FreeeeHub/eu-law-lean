@@ -21,18 +21,16 @@
       "13",
       "14",
       "15",
+      "15a",
+      "22",
+      "22a",
       "22b",
       "23",
       "23a",
       "24",
       "25"
     ],
-    "note": "Title I (Arts. 1 to 10) deleted by Reg 2016/429 from 21 April 2021; Arts. 13(3), (4), 16 to 21 deleted by Reg 653/2014. Qualitative duties of Arts. 15a, 22, 22a are Boolean inputs.",
-    "partly": [
-      "15a",
-      "22",
-      "22a"
-    ],
+    "note": "Title I (Arts. 1 to 10) deleted by Reg 2016/429 from 21 April 2021; Arts. 13(3), (4), 16 to 21 deleted by Reg 653/2014. Qualitative duties of Arts. 15a, 22, 22a are modelled as compliance checks over Boolean inputs.",
     "version": "02000R1760-20210421"
   }
 }

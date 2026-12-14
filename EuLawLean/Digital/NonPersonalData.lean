@@ -106,8 +106,8 @@ Commission guidance of Art. 8(3) and the evaluation report of Art. 8(1) were not
 * Art. 7(4): "does not consider that the conditions ... have been met" is read objectively:
   the data are communicated exactly when the conditions of Arts. 5(2) and 7(2) are met.
 
-Not modelled: penalties under Art. 5(4) first subparagraph (optional, national), the Commission's
-examination of interim measures, Art. 7(6) (general information to users), Art. 8(2).
+Art. 5(3), the optional penalties and the Commission's examination of Art. 5(4), Art. 6(2),
+Art. 7(3) and (6) and Art. 8(2) are modelled as simple checks at the end of the file.
 -/
 
 namespace EuLaw.Digital.NonPersonalData
@@ -690,5 +690,48 @@ def reportOnTime (submitted : Date) : Bool := decide (submitted ≤ evaluationDu
 /-- Art. 8(3) and recital 37: the guidance date falls one day after the date of application,
     although recital 37 asks for it before the Regulation starts to apply. -/
 theorem guidance_after_application : applicationDate.addDays 1 = guidanceDue := by decide
+
+/-! ## Remaining duties of Arts. 5 to 8 -/
+
+/-- Art. 5(3): access to premises or equipment by the requested authority follows Union law or
+    national procedural law. -/
+def premisesAccessLawful (inAccordanceWithLaw : Bool) : Bool := inAccordanceWithLaw
+
+/-- Art. 5(4), first subparagraph: penalties are optional; if imposed, effective, proportionate
+    and dissuasive. -/
+def penaltiesOk (imposed effective proportionate dissuasive : Bool) : Bool :=
+  !imposed || (effective && proportionate && dissuasive)
+
+/-- Art. 5(4), second subparagraph: once a long re-localisation measure is communicated, the
+    Commission examines it as soon as possible and may act; it shares experience with the single
+    points of contact. -/
+inductive CommissionStep where
+  | examineCompatibility | takeMeasuresWhereAppropriate | exchangeWithContactPoints
+  deriving DecidableEq, Repr
+
+def commissionSteps (i : InterimMeasure) : List CommissionStep :=
+  if i.mustCommunicate then [.examineCompatibility, .takeMeasuresWhereAppropriate,
+    .exchangeWithContactPoints] else []
+
+/-- Art. 6(2): the stakeholders the Commission must involve in the codes of conduct. -/
+inductive Stakeholder where
+  | smeAssociations | startUps | users | cloudProviders
+  deriving DecidableEq, Repr
+
+def codeStakeholders : List Stakeholder := [.smeAssociations, .startUps, .users, .cloudProviders]
+
+/-- Art. 7(3): the single point of contact forwards the request to the relevant competent
+    authority of its State; Art. 7(6): it gives users general information, including on the codes
+    of conduct. -/
+structure ContactPointConduct where
+  forwardsToCompetentAuthority : Bool
+  informsUsers : Bool
+  deriving DecidableEq, Repr
+
+def ContactPointConduct.ok (c : ContactPointConduct) : Bool :=
+  c.forwardsToCompetentAuthority && c.informsUsers
+
+/-- Art. 8(2): Member States provide the information needed for the evaluation report. -/
+def art8_2Met (informationProvided : Bool) : Bool := informationProvided
 
 end EuLaw.Digital.NonPersonalData

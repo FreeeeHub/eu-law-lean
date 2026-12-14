@@ -262,4 +262,12 @@ def app : Application :=
 #guard adoptionDate < entryIntoForce
 #guard transpositionDeadline < firstReportDate
 
+-- Art. 1: a Union citizen sponsor is outside the Directive.
+#guard withinPurpose true true && !withinPurpose false true
+-- Art. 17: a refusal on income grounds that ignores the ties with the country of origin fails.
+#guard !adverseDecisionLawful .rejection true { natureAndSolidityOfRelationships := true, durationOfResidence := true, tiesWithCountryOfOrigin := false }
+#guard adverseDecisionLawful .withdrawal true { natureAndSolidityOfRelationships := true, durationOfResidence := true, tiesWithCountryOfOrigin := true }
+-- Art. 18: a family member may challenge a removal order.
+#guard mayChallenge .removal true
+
 end EuLaw.Migration.FamilyReunificationTests

@@ -1112,4 +1112,55 @@ def art11EntryIntoForce : EuLaw.Time.Date := ⟨2006, 2, 22⟩
 /-- Art. 36 of 32012R0036: Regulation (EU) No 442/2011 is repealed. -/
 def art36Repealed : String := "Regulation (EU) No 442/2011"
 
+/-! ### Implementing Regulation 2024/1517, Art. 1: the amendment of Annex II by entry number -/
+
+/-- A section of Annex II to Regulation 36/2012. -/
+inductive AnnexIISection where
+  | persons | entities
+  deriving DecidableEq, Repr
+
+/-- An Annex II entry, identified by its section and number. -/
+structure AnnexIIEntry where
+  section_ : AnnexIISection
+  number : Nat
+  deriving DecidableEq, Repr
+
+/-- Implementing Regulation 2024/1517, Annex, point (1)(i): the six entries deleted from
+    Section A (persons): Nos 23, 41, 145, 227, 289 and 337. -/
+def deleted2024_1517 : List AnnexIIEntry :=
+  [23, 41, 145, 227, 289, 337].map (⟨.persons, ·⟩)
+
+/-- Implementing Regulation 2024/1517, Annex, point (1)(ii): the 96 Section A entries
+    replaced by new wording. -/
+def replacedPersons2024_1517 : List Nat :=
+  [3, 9, 14, 16, 20, 31, 33, 34, 37, 46, 48, 49, 51, 56, 58, 59, 64, 66, 77, 82, 87, 89, 91,
+   93, 99, 102, 108, 112, 113, 126, 127, 130, 133, 134, 139, 146, 148, 151, 155, 158, 160, 162,
+   163, 164, 165, 172, 188, 190, 193, 204, 206, 207, 209, 210, 211, 213, 218, 219, 221, 223,
+   225, 230, 234, 238, 240, 246, 268, 271, 275, 276, 282, 284, 287, 290, 292, 294, 295, 298,
+   300, 303, 305, 308, 310, 312, 318, 322, 329, 335, 336, 338, 339, 346, 348, 350, 351, 354]
+
+/-- Implementing Regulation 2024/1517, Annex, points (1)(ii) and (2): the entries replaced,
+    the 96 persons and Section B (entities) entry 95. -/
+def replaced2024_1517 : List AnnexIIEntry :=
+  replacedPersons2024_1517.map (⟨.persons, ·⟩) ++ [⟨.entities, 95⟩]
+
+/-- What Art. 1 of Implementing Regulation 2024/1517 does to an entry of Annex II. -/
+inductive EntryChange where
+  | deleted | replaced | unchanged
+  deriving DecidableEq, Repr
+
+/-- Art. 1 of Implementing Regulation 2024/1517: Annex II is amended as set out in its Annex. -/
+def change2024_1517 (e : AnnexIIEntry) : EntryChange :=
+  if deleted2024_1517.contains e then .deleted
+  else if replaced2024_1517.contains e then .replaced
+  else .unchanged
+
+/-- Applying Art. 1 of Implementing Regulation 2024/1517 to the list of entries of Annex II. -/
+def apply2024_1517 (entries : List AnnexIIEntry) : List AnnexIIEntry :=
+  entries.filter (fun e => !deleted2024_1517.contains e)
+
+/-- The entry lists match the counts recorded in `amendments`. -/
+theorem counts_2024_1517 : deleted2024_1517.length = 6 ∧ replacedPersons2024_1517.length = 96 :=
+  ⟨rfl, rfl⟩
+
 end EuLaw.Sanctions.Levant

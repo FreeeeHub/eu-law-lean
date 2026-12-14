@@ -1404,4 +1404,140 @@ theorem expired_exempt_nothing (p : Insurance.Pool) (c : Consortia.Consortium) :
   · have : BER.cber906_2009.inForce ⟨2026, 12, 10⟩ = false := by decide
     simp [Consortia.Consortium.exemptOn, this]
 
+/-! ## Part IV. Enabling acts: amendment, retroactivity, transitional relief, review and repeal
+    (Arts. 2(2), 3, 4 and 8 of 19/65, 2821/71 and 1534/91; Arts. 2(2), 3, 4, 7 and 8 of
+    246/2009) -/
+
+/-- Art. 2(2): a BER may be repealed or amended where the basic facts have changed; under
+    19/65, 2821/71 and 1534/91 a period must then be fixed for modifying the agreements the
+    earlier BER covered (246/2009 does not require it). -/
+def amendmentLawful (act : EnablingAct) (circumstancesChanged modificationPeriodFixed : Bool) :
+    Bool :=
+  circumstancesChanged &&
+    match act with
+    | .reg246_2009 => true
+    | _ => modificationPeriodFixed
+
+/-- Art. 3: the agreement facts relevant to retroactive application of a BER. -/
+structure RetroFacts where
+  /-- 19/65, 2821/71, 1534/91: a retroactive decision under Art. 6 of Regulation No 17 would
+      have applied at the BER's entry into force. -/
+  reg17RetroDecisionWouldApply : Bool
+  /-- 246/2009: the agreement existed at the BER's entry into force. -/
+  existedAtEntryIntoForce : Bool
+  /-- 246/2009: it complies with the BER's conditions. -/
+  compliesWithBER : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 3: a BER providing for retroactive effect may reach the agreement. -/
+def retroactivityAllowed (act : EnablingAct) (f : RetroFacts) : Bool :=
+  match act with
+  | .reg246_2009 => f.existedAtEntryIntoForce && f.compliesWithBER
+  | _ => f.reg17RetroDecisionWouldApply
+
+/-- Art. 4: the occasions of transitional relief: agreements existing on 13 March 1962, or
+    caught by Art. 85(1) EEC (now 101(1) TFEU) by virtue of an accession. -/
+inductive Occasion where
+  | original1962
+  | accession1973
+  | accession1981
+  | accession1986
+  | accession1995
+  deriving DecidableEq, Repr
+
+/-- Art. 4(1): the reference date at which the agreement must already exist. -/
+def Occasion.existingOn : Occasion → Date
+  | .original1962 => ⟨1962, 3, 13⟩
+  | .accession1973 => ⟨1973, 1, 1⟩
+  | .accession1981 => ⟨1981, 1, 1⟩
+  | .accession1986 => ⟨1986, 1, 1⟩
+  | .accession1995 => ⟨1995, 1, 1⟩
+
+/-- Art. 4(1): the occasions each act allows. 1534/91 speaks of "new Member States" generally;
+    its own accessions are 1995 (adopted in 1991). 246/2009 covers the 1995 accession only. -/
+def occasionAllowed : EnablingAct → Occasion → Bool
+  | .reg246_2009, o => o == .accession1995
+  | .reg1534_91, o => o == .original1962 || o == .accession1995
+  | _, _ => true
+
+/-- Art. 4(2): the date before which an agreement subject to notification under Arts. 5 and
+    25 of Regulation No 17 must have been notified (`none`: no notification condition). For the
+    1995 accession, within six months of accession. -/
+def notificationDeadline : EnablingAct → Occasion → Option Date
+  | .reg246_2009, _ => none
+  | _, .original1962 => some ⟨1963, 2, 1⟩
+  | _, .accession1973 => some ⟨1973, 7, 1⟩
+  | _, .accession1981 => some ⟨1981, 7, 1⟩
+  | _, .accession1986 => some ⟨1986, 7, 1⟩
+  | _, .accession1995 => some ⟨1995, 7, 1⟩
+
+/-- The facts of an agreement seeking transitional relief under Art. 4. -/
+structure TransitionalCase where
+  occasion : Occasion
+  createdOn : Date
+  /-- Art. 4(1): it does not satisfy Art. 85(3) as it stands. -/
+  satisfiesArt85_3 : Bool := false
+  /-- Art. 4(2): it had to be notified under Regulation No 17. -/
+  notificationRequired : Bool := false
+  notifiedOn : Option Date := none
+  /-- Months after the BER's entry into force when it was modified to satisfy Art. 85(3). -/
+  modifiedWithinMonths : Option Nat := none
+  /-- Art. 4(1): the modification was notified to the Commission within the BER's time limit. -/
+  modificationNotified : Bool := false
+  /-- 1995 accession: it already fell under Art. 53(1) of the EEA Agreement. -/
+  underEEA53 : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 4(1) and (2): the agreement may benefit from transitional relief provided by a BER.
+    The modification time limit is `art4ModificationMonths` (none for 246/2009, which only fixes
+    a period in the BER). -/
+def transitionalRelief (act : EnablingAct) (c : TransitionalCase) : Bool :=
+  occasionAllowed act c.occasion && decide (c.createdOn ≤ c.occasion.existingOn) &&
+    !c.satisfiesArt85_3 &&
+    !(c.occasion == .accession1995 && c.underEEA53) &&
+    (match art4ModificationMonths act with
+      | none => true
+      | some m =>
+        (match c.modifiedWithinMonths with
+          | some k => decide (k ≤ m)
+          | none => false) && c.modificationNotified) &&
+    (match notificationDeadline act c.occasion with
+      | none => true
+      | some dl =>
+        !c.notificationRequired ||
+          match c.notifiedOn with
+          | some d => decide (d < dl)
+          | none => false)
+
+/-- Art. 4(3) (not in 246/2009): the relief cannot be invoked in actions pending at the BER's
+    entry into force nor to claim damages from third parties. -/
+def reliefInvocable (act : EnablingAct) (pendingAction damagesClaim : Bool) : Bool :=
+  match act with
+  | .reg246_2009 => true
+  | _ => !pendingAction && !damagesClaim
+
+/-- Art. 8 of 19/65: the Commission's proposal for amending the Regulation, before
+    1 January 1970. -/
+def reg19_65ProposalBefore : Date := ⟨1970, 1, 1⟩
+
+/-- Art. 8 of 1534/91: report to Parliament and Council not later than six years after the
+    entry into force of the Commission BER provided for in Art. 1. -/
+def reg1534_91ReportDue (berEntryIntoForce : Date) : Date := berEntryIntoForce.addMonths 72
+
+/-- Art. 7 of 246/2009: Regulation 479/92 is repealed; references to it read as references to
+    246/2009 according to the correlation table of Annex II. -/
+def readReference (actCited : String) : String :=
+  if actCited == "479/92" then "246/2009" else actCited
+
+/-- Art. 8 of 246/2009: entry into force on the twentieth day after publication
+    (OJ L 79, 25 March 2009), i.e. 14 April 2009. -/
+def reg246_2009Published : Date := ⟨2009, 3, 25⟩
+def reg246_2009InForce : Date := reg246_2009Published.addDays 20
+
+/-- Without a modification under Art. 4(1), no relief under the three older acts. -/
+theorem no_relief_without_modification (act : EnablingAct) (c : TransitionalCase)
+    (h : act ≠ .reg246_2009) (hm : c.modifiedWithinMonths = none) :
+    transitionalRelief act c = false := by
+  cases act <;> simp_all [transitionalRelief, art4ModificationMonths]
+
 end EuLaw.Competition.BlockExemptions

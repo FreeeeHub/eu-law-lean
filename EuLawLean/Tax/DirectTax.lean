@@ -612,6 +612,59 @@ theorem transitionalCredit_le (s t : Nat) :
 /-- Art. 7(1): transposition by 1 January 2004. -/
 def transposition : Date := ⟨2004, 1, 1⟩
 
+/-! ## Definitions, review and delimitation (Arts. 2, 8 and 9) -/
+
+/-- Art. 2(a): the sources of interest. -/
+inductive InterestSource where
+  | debtClaim | security | bond | debenture | premiumOrPrize | latePaymentPenalty
+  deriving DecidableEq, Repr
+
+/-- Art. 2(a): "interest" is income from debt-claims of every kind, secured or not, with or
+    without profit participation, including securities, bonds, debentures and their premiums
+    and prizes; penalty charges for late payment are not interest. -/
+def isInterest : InterestSource → Bool
+  | .latePaymentPenalty => false
+  | _ => true
+
+/-- Art. 2(b): what a royalty is paid for. -/
+inductive RoyaltyObject where
+  | copyrightWork | film | software | patent | tradeMark | designOrModel | plan
+  | secretFormulaOrProcess | knowHow | equipment | other
+  deriving DecidableEq, Repr
+
+/-- Art. 2(b): "royalties" are payments for the use of, or right to use, copyright works
+    (films and software included), patents, trade marks, designs or models, plans, secret
+    formulas or processes, information on industrial, commercial or scientific experience, and
+    industrial, commercial or scientific equipment. -/
+def isRoyalty : RoyaltyObject → Bool
+  | .other => false
+  | _ => true
+
+/-- Art. 2: a payment's kind, if any. -/
+def classify (interest : Option InterestSource) (royalty : Option RoyaltyObject) : Option Kind :=
+  match interest, royalty with
+  | some s, _ => if isInterest s then some .interest else none
+  | none, some o => if isRoyalty o then some .royalty else none
+  | none, none => none
+
+/-- Art. 2(a): a late-payment penalty is never relieved as interest. -/
+theorem penalty_not_interest : classify (some .latePaymentPenalty) none = none := rfl
+
+/-- Art. 8: the Commission's report on the operation of the Directive was due by
+    31 December 2006. -/
+def reviewReportDue : Date := ⟨2006, 12, 31⟩
+
+/-- Art. 9: domestic or treaty provisions going beyond the Directive to eliminate or mitigate
+    double taxation of interest and royalties remain applicable. The relief granted is the more
+    generous of the two, as a withholding tax rate in basis points. -/
+def withholdingAfterDelimitation (directiveRate otherRate : Nat) (otherGoesBeyond : Bool) : Nat :=
+  if otherGoesBeyond then min directiveRate otherRate else directiveRate
+
+/-- Art. 9: the Directive never worsens a more favourable domestic or treaty rule. -/
+theorem delimitation_never_worse (a b : Nat) :
+    withholdingAfterDelimitation a b true ≤ b := by
+  simp [withholdingAfterDelimitation]; omega
+
 end IRD
 
 /-! ## Merger Directive 2009/133/EC -/
@@ -848,5 +901,7 @@ def art10EntryIntoForce : EuLaw.Time.Date := ⟨2003, 6, 26⟩
 /-- Art. 11 of 32003L0049: the act is addressed to the Member States, which are bound by it;
     individuals are reached through the national measures. -/
 def art11Addressees : List String := ["Member States"]
+
+
 
 end EuLaw.Tax.DirectTax

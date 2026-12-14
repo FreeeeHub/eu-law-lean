@@ -17,21 +17,22 @@
       "14"
     ],
     "covered": [
+      "1",
       "2",
       "3",
       "4",
       "5",
       "6",
       "7",
+      "8",
+      "9",
+      "10",
       "11",
       "12",
       "13",
       "14"
     ],
-    "note": "Art. 8(1) recording modelled, Art. 8(2) right to challenge not; Arts. 1, 9, 10 and 14 have no computable content.",
-    "partly": [
-      "8"
-    ],
+    "note": "Arts. 1, 9 and 10 modelled as scope, training list and a non-regression floor.",
     "version": "32012L0013"
   }
 }

@@ -770,4 +770,75 @@ theorem replacement_treated_differently :
     individuals are reached through the national measures. -/
 def art9Addressees : List String := ["Member States"]
 
+/-! ## Website, further terms, cooperation and enforcement (Arts. 3(1), 3(9), 3(10), 4 and 5) -/
+
+/-- Art. 3(1), fourth and fifth subparagraphs: the single official national website of
+    Art. 5 of Directive 2014/67/EU. -/
+structure NationalWebsite where
+  publishedWithoutUndueDelay : Bool
+  transparent : Bool
+  includesRemunerationElements : Bool
+  includesLongTermTerms : Bool
+  accurateAndUpToDate : Bool
+  indicatesApplicableTerms : Bool
+  deriving DecidableEq, Repr
+
+def NationalWebsite.compliant (w : NationalWebsite) : Bool :=
+  w.publishedWithoutUndueDelay && w.transparent && w.includesRemunerationElements &&
+    w.includesLongTermTerms && w.accurateAndUpToDate && w.indicatesApplicableTerms
+
+/-- Art. 3(1), sixth subparagraph: a website that does not indicate the applicable terms is
+    taken into account in setting penalties, to keep them proportionate. -/
+def websiteMitigates (w : NationalWebsite) : Bool := !w.indicatesApplicableTerms
+
+/-- Art. 3(9): a host State may extend to agency workers posted under Art. 1(3)(c) further
+    terms applying to temporary agency workers there, beyond those of Art. 3(1b). -/
+def furtherAgencyTermsAllowed (s : Situation) (hostAgencyTerm : Bool) : Bool :=
+  s.measure == .hireOut && hostAgencyTerm
+
+/-- Art. 3(10): terms on other matters may be applied only as public policy provisions, in
+    compliance with the Treaties and equally to national and foreign undertakings. -/
+def publicPolicyTermAllowed (publicPolicy treatyCompliant equalTreatment : Bool) : Bool :=
+  publicPolicy && treatyCompliant && equalTreatment
+
+/-- Art. 4(1), (2) and (4): the cooperation duties of a Member State. -/
+structure Cooperation where
+  liaisonOfficeDesignated : Bool
+  notifiedToStatesAndCommission : Bool
+  answersReasonedRequests : Bool
+  tacklesAbuses : Bool
+  seeksMissingInformation : Bool
+  freeOfCharge : Bool
+  deriving DecidableEq, Repr
+
+def Cooperation.compliant (c : Cooperation) : Bool :=
+  c.liaisonOfficeDesignated && c.notifiedToStatesAndCommission && c.answersReasonedRequests &&
+    c.tacklesAbuses && c.seeksMissingInformation && c.freeOfCharge
+
+/-- Art. 4(2): persistent delays in providing information are reported to the Commission,
+    which takes appropriate measures. -/
+def commissionInformed (persistentDelay : Bool) : Bool := persistentDelay
+
+/-- Art. 4(3): information on the terms of Art. 3 is made generally available. -/
+def art4_3Met (informationGenerallyAvailable : Bool) : Bool := informationGenerallyAvailable
+
+/-- Art. 5, first paragraph: monitoring, control and enforcement fall on both the host and the
+    sending State. -/
+def responsibleStates (s : Situation) : List MemberState :=
+  if s.host == s.normalState then [s.host] else [s.host, s.normalState]
+
+/-- Art. 5, second and third paragraphs: penalties effective, proportionate and dissuasive, and
+    adequate procedures for workers or their representatives. -/
+def art5Compliant (effective proportionate dissuasive proceduresForWorkers : Bool) : Bool :=
+  effective && proportionate && dissuasive && proceduresForWorkers
+
+/-- Art. 5, fourth and fifth paragraphs: where an overall assessment under Art. 4 of Directive
+    2014/67/EU shows a sham posting, the worker gets the relevant law and practice, and never
+    conditions less favourable than a posted worker's. -/
+def shamPostingProtection (shamFound : Bool) (relevantLawLevel postedLevel : Nat) : Nat :=
+  if shamFound then max relevantLawLevel postedLevel else postedLevel
+
+theorem sham_not_less_favourable (r p : Nat) : p ≤ shamPostingProtection true r p := by
+  simp [shamPostingProtection]; omega
+
 end EuLaw.Social.PostingOfWorkers

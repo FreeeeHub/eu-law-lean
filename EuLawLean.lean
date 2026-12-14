@@ -118,6 +118,8 @@ import EuLawLean.Migration.AsylumMigrationIntegrationFund
 import EuLawLean.Migration.AsylumMigrationIntegrationFundTests
 import EuLawLean.Migration.APIRouter
 import EuLawLean.Migration.APIRouterTests
+import EuLawLean.Migration.ReturnRegulation
+import EuLawLean.Migration.ReturnRegulationTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure

@@ -38,6 +38,8 @@ import EuLawLean.Time.Reg1182_71
 import EuLawLean.Trade.AntiCoercion
 import EuLawLean.Trade.AntiCoercionTests
 import EuLawLean.Trade.Brunei
+import EuLawLean.Trade.GATTConcessions
+import EuLawLean.Trade.GATTConcessionsTests
 import EuLawLean.Trade.BruneiTests
 import EuLawLean.Trade.LebanonAgreement
 import EuLawLean.Trade.LebanonAgreementTests

@@ -1364,6 +1364,8 @@ import EuLawLean.Tax.VATAdminTests
 import EuLawLean.Tax.Excise
 import EuLawLean.Tax.ExciseTests
 import EuLawLean.Energy.Nuclear
+import EuLawLean.Energy.BiofuelILUC
+import EuLawLean.Energy.BiofuelILUCTests
 import EuLawLean.Energy.NuclearTests
 import EuLawLean.Energy.Governance
 import EuLawLean.Energy.GovernanceTests

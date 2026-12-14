@@ -1130,6 +1130,8 @@ import EuLawLean.Copyright.OrphanWorksTests
 import EuLawLean.Statistics.Education
 import EuLawLean.Statistics.DemographicDataDelivery
 import EuLawLean.Statistics.DemographicDataDeliveryTests
+import EuLawLean.Statistics.MaterialDeprivationModule
+import EuLawLean.Statistics.MaterialDeprivationModuleTests
 import EuLawLean.Statistics.EducationTests
 import EuLawLean.Statistics.ConfidentialDataAccess
 import EuLawLean.Statistics.ConfidentialDataAccessTests

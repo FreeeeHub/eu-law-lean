@@ -718,4 +718,48 @@ theorem art6_at_application :
     individuals are reached through the national measures. -/
 def art13Addressees : List String := ["Member States"]
 
+/-! ## Subject matter, information exchange and personal data (Arts. 1, 6 and 7) -/
+
+/-- Art. 1: the Directive lays down rules on uses of works and other subject matter without
+    the rightholder's authorisation for the benefit of persons who are blind, visually
+    impaired or otherwise print-disabled. `unauthorisedUse` and `forPrintDisabled` are the two
+    elements; uses with authorisation remain under the general rules. -/
+def withinSubjectMatter (unauthorisedUse forPrintDisabled : Bool) : Bool :=
+  unauthorisedUse && forPrintDisabled
+
+/-- Art. 6(1): the Member State encourages authorised entities established in its territory
+    that carry out the acts of Art. 4 of the Directive or Arts. 3 and 4 of Regulation 2017/1563
+    to communicate their names and contact details. Communication stays voluntary. -/
+def encouragedToCommunicate (e : Entity) (carriesOutCrossBorderActs : Bool) (state : Country) :
+    Bool :=
+  isAuthorisedEntity e && e.establishedIn == state && carriesOutCrossBorderActs
+
+/-- Art. 6(2): the Member State passes on what it received; the Commission publishes it on a
+    central information access point and keeps it up to date. -/
+structure InformationFlow where
+  receivedByState : List String
+  forwardedToCommission : List String
+  publishedOnline : List String
+  deriving DecidableEq, Repr
+
+/-- Art. 6(2): every name received is forwarded and published. -/
+def InformationFlow.dutiesMet (f : InformationFlow) : Bool :=
+  f.receivedByState.all (f.forwardedToCommission.contains ·) &&
+    f.forwardedToCommission.all (f.publishedOnline.contains ·)
+
+/-- Art. 6: the voluntary communication has no effect on whether an entity is authorised
+    (restating `communication_irrelevant` for Art. 6(1)). -/
+theorem art6_voluntary (e : Entity) (b : Bool) :
+    isAuthorisedEntity { e with communicatedToCommission := b } = isAuthorisedEntity e := rfl
+
+/-- Art. 7: personal data processed under the Directive must comply with Directives 95/46/EC
+    and 2002/58/EC; the reference to Directive 95/46/EC is read as one to Regulation 2016/679
+    (Art. 94(2) GDPR). -/
+def dataProtectionRules : List String := ["Regulation (EU) 2016/679", "Directive 2002/58/EC"]
+
+/-- Art. 7: processing is lawful under the Directive only if it complies with both sets of
+    rules (findings). -/
+def processingCompliant (gdprCompliant ePrivacyCompliant : Bool) : Bool :=
+  gdprCompliant && ePrivacyCompliant
+
 end EuLaw.Copyright.Marrakesh

@@ -1,4 +1,5 @@
 import EuLawLean.Institutions.StaffRegulations
+import EuLawLean.Institutions.StaffInvaliditySurvivors
 
 /-!
 # Staff Regulations of Officials: family allowances, sickness and accident cover
@@ -1076,5 +1077,17 @@ inductive AidForm where
 def aidPossible (r : AidRecipient) (cause : Option Hardship) (particularlyDifficult : Bool) :
     Bool :=
   r != .other && cause.isSome && particularlyDifficult
+
+/-- The same four conditions of Annex VII Art. 1(2)(c) as `StaffInvaliditySurvivors.Partnership`,
+    where condition (iv) is stated positively (no access to marriage). -/
+def Partnership.toSurvivors (p : Partnership) : StaffInvaliditySurvivors.Partnership :=
+  ⟨p.legalDocument, p.noOtherRelationship, p.notRelated, !p.accessToMarriage⟩
+
+/-- A partnership recognised for the family allowances is exactly one that qualifies for the
+    survivor's pension: both modules read Art. 1d(1) and Annex VII Art. 1(2)(c) alike. -/
+theorem recognised_iff_qualifies (p : Partnership) :
+    p.recognised = p.toSurvivors.qualifies := by
+  cases p with
+  | mk a b c d => cases a <;> cases b <;> cases c <;> cases d <;> rfl
 
 end EuLaw.Institutions.StaffSocialSecurity

@@ -210,4 +210,11 @@ def van : CITVehicle :=
 #guard midTermEvaluationDeadline = ⟨2025, 1, 1⟩
 #guard objectionPeriodMonths true = 6
 
+-- Regulation 2182/2004, Arts. 1, 6, 7 and 8.
+#guard euroIsLegalCurrency (.thirdCountryWithAgreement "Andorra") && !euroIsLegalCurrency (.thirdCountryWithAgreement "Kosovo")
+#guard isMedalOrToken true false true false && !isMedalOrToken true true true false
+#guard !art6Compliant true true true ⟨2005, 9, 1⟩ true
+#guard reg2182Applies (.memberState croatia)
+#guard reg2182InForce == ⟨2004, 12, 22⟩
+
 end EuLaw.Economy.Euro.Tests

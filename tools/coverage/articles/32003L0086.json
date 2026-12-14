@@ -25,6 +25,7 @@
       "22"
     ],
     "covered": [
+      "1",
       "2",
       "3",
       "4",
@@ -40,15 +41,14 @@
       "14",
       "15",
       "16",
+      "17",
+      "18",
       "19",
       "20",
       "21",
       "22"
     ],
-    "note": "never amended; Art. 17 only as the individual-examination condition of compliance (C-540/03, C-578/08); Art. 18 (legal challenge) not modelled",
-    "partly": [
-      "17"
-    ],
+    "note": "never amended; Art. 1 purpose; Art. 17 individual examination with the three factors as a condition of every adverse decision (C-540/03, C-578/08); Art. 18 legal challenge open to the sponsor and family members against the four adverse decisions.",
     "version": "32003L0086"
   }
 }

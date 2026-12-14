@@ -47,8 +47,9 @@ modelled from the original text, `32008L0104`, retrieved from CELLAR on 11 Decem
 * Art. 9(1): more favourable national rules (the floor of Art. 5(1) is a minimum).
 * Arts. 11 to 13: transposition and review dates, entry into force.
 
-Not modelled: Art. 2 (aim), Art. 6(5) (measures on training and child care), Art. 9(2)
-(non-regression), Art. 10 (penalties and procedures), Art. 14 (addressees).
+Art. 2 (aim), Art. 9(2) (non-regression) and Art. 10 (enforcement, penalties and their
+notification by 5 December 2011) are at the end of the module. Not modelled: the content of the
+Art. 6(5) measures on training and child care.
 
 ## Assumptions
 
@@ -627,5 +628,58 @@ theorem counterexample_not_counted_twice :
 /-- Art. 14 of 32008L0104: the act is addressed to the Member States, which are bound by it;
     individuals are reached through the national measures. -/
 def art14Addressees : List String := ["Member States"]
+
+/-! ## Aim, minimum requirements and penalties (Arts. 2, 9(2) and 10) -/
+
+/-- Art. 2: the aims of the Directive, the protection of temporary agency workers and the
+    quality of temporary agency work, pursued by the equal treatment principle of Art. 5 and by
+    recognising agencies as employers, within a suitable framework for job creation and flexible
+    working. -/
+inductive Aim where
+  | protectWorkers | improveQuality | equalTreatment | agenciesAsEmployers | suitableFramework
+  deriving DecidableEq, Repr
+
+def aims : List Aim :=
+  [.protectWorkers, .improveQuality, .equalTreatment, .agenciesAsEmployers, .suitableFramework]
+
+/-- Art. 9(2): a reduction of the general level of protection may not be justified by the
+    implementation of the Directive; other changes remain possible if the minimum requirements
+    are respected. Levels are an ordinal index of protection. -/
+def reductionLawful (levelBefore levelAfter : Nat) (justifiedByImplementation
+    minimumRequirementsRespected : Bool) : Bool :=
+  minimumRequirementsRespected &&
+    (decide (levelBefore ≤ levelAfter) || !justifiedByImplementation)
+
+/-- Art. 9(2): a reduction justified by implementation is never lawful. -/
+theorem nonRegression (b a : Nat) (h : a < b) (m : Bool) :
+    reductionLawful b a true m = false := by
+  simp [reductionLawful]; intro; omega
+
+/-- Art. 10(1) and (2): the Member State's enforcement duties. -/
+structure Enforcement where
+  /-- Art. 10(1): measures against non-compliance by agencies or user undertakings. -/
+  measuresAgainstAgenciesAndUsers : Bool
+  /-- Art. 10(1): administrative or judicial procedures to enforce the obligations. -/
+  procedures : Bool
+  /-- Art. 10(2): effective, proportionate and dissuasive penalties. -/
+  effective : Bool
+  proportionate : Bool
+  dissuasive : Bool
+  /-- Art. 10(2): adequate means for workers or their representatives. -/
+  workersMeans : Bool
+  /-- Art. 10(2): day the penalty provisions were notified to the Commission. -/
+  notifiedOn : Option Date
+  deriving Repr
+
+/-- Art. 10(2): notification of the penalty provisions by 5 December 2011. -/
+def penaltyNotificationDeadline : Date := ⟨2011, 12, 5⟩
+
+/-- Art. 10: all duties met, notification on time. -/
+def Enforcement.compliant (e : Enforcement) : Bool :=
+  e.measuresAgainstAgenciesAndUsers && e.procedures && e.effective && e.proportionate &&
+    e.dissuasive && e.workersMeans &&
+    (match e.notifiedOn with
+     | some d => decide (d ≤ penaltyNotificationDeadline)
+     | none => false)
 
 end EuLaw.Social.TemporaryAgencyWork

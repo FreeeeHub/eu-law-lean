@@ -205,4 +205,13 @@ private def review : ReviewSystem := { administrativeReview := true, expeditious
 #guard regimeOn ⟨2005, 2, 14⟩ == .dir2003_4
 #guard commissionGuidanceBy == entryIntoForce.addMonths 12
 
+-- Art. 1.
+#guard articleObjective 4 == some .accessRight && articleObjective 7 == some .dissemination
+-- Art. 6: reconsideration within weeks, free of charge, then a court whose decision binds.
+#guard accessToJusticeCompliant { reconsiderationOrIndependentReview := true, expeditious := true, freeOrInexpensive := true } { courtOrIndependentBody := true, decisionsMayBecomeFinal := true, finalDecisionsBinding := true, writtenReasonsForRefusals := true }
+#guard !accessToJusticeCompliant { reconsiderationOrIndependentReview := true, expeditious := true, freeOrInexpensive := false } { courtOrIndependentBody := true, decisionsMayBecomeFinal := true, finalDecisionsBinding := true, writtenReasonsForRefusals := true }
+-- Art. 8.
+#guard qualityMet false false false false && !qualityMet true false true true
+#guard measurementReplyCompliant true false true && !measurementReplyCompliant true false false
+
 end EuLaw.Environment.EnvironmentalInformation

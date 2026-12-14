@@ -134,6 +134,8 @@ import EuLawLean.Migration.ClearanceOfAccounts
 import EuLawLean.Migration.ClearanceOfAccountsTests
 import EuLawLean.Migration.CentralRepository
 import EuLawLean.Migration.CentralRepositoryTests
+import EuLawLean.Migration.ElectronicDataExchange
+import EuLawLean.Migration.ElectronicDataExchangeTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure

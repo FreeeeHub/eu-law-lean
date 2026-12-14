@@ -499,6 +499,8 @@ import EuLawLean.Social.SeafarersWorkingTimeTests
 import EuLawLean.Social.BrexitContingency
 import EuLawLean.Social.BrexitContingencyTests
 import EuLawLean.Environment.Natura2000
+import EuLawLean.Environment.OzoneDepletingSubstances
+import EuLawLean.Environment.OzoneDepletingSubstancesTests
 import EuLawLean.Environment.NatureRestoration
 import EuLawLean.Environment.NatureRestorationTests
 import EuLawLean.Environment.Nitrates

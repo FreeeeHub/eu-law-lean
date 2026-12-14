@@ -766,6 +766,8 @@ import EuLawLean.CivilJustice.JudicialCooperationTests
 import EuLawLean.CivilJustice.Jurisdiction
 import EuLawLean.CivilJustice.LegalAid
 import EuLawLean.CivilJustice.LegalAidTests
+import EuLawLean.CivilJustice.DecentralisedITSystem
+import EuLawLean.CivilJustice.DecentralisedITSystemTests
 import EuLawLean.CivilJustice.LisPendens
 import EuLawLean.CivilJustice.Maintenance
 import EuLawLean.CivilJustice.MaintenanceTests

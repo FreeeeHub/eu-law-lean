@@ -370,6 +370,8 @@ import EuLawLean.InternalMarket.SwissInsuranceImplementation
 import EuLawLean.InternalMarket.SwissInsuranceImplementationTests
 import EuLawLean.InternalMarket.ToxicProducts
 import EuLawLean.InternalMarket.ToxicProductsTests
+import EuLawLean.InternalMarket.ToxicProductsEstablishment
+import EuLawLean.InternalMarket.ToxicProductsEstablishmentTests
 import EuLawLean.InternalMarket.MeasuringInstruments
 import EuLawLean.InternalMarket.MeasuringInstrumentsTests
 import EuLawLean.InternalMarket.PressureEquipment

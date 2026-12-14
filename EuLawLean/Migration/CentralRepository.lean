@@ -14,6 +14,8 @@ Checked figures and rules:
   IP address, email addresses and biometric data.
 * Art. 2: the central repository holds statistical data and reports, technical reports and a
   unique reference number that cannot be used to retrieve the underlying identity files.
+* Art. 3: the technical solution and reporting tool, hosted at eu-LISA's technical site and at
+  the backup site.
 * Art. 4: read-only copies, extracted at least daily, by one-way extraction.
 * Art. 5: only anonymised data are stored; the anonymisation of critical identity data is
   irreversible.

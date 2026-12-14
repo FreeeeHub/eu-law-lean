@@ -116,6 +116,8 @@ import EuLawLean.Migration.CrisisAndForceMajeure
 import EuLawLean.Migration.CrisisAndForceMajeureTests
 import EuLawLean.Migration.AsylumMigrationIntegrationFund
 import EuLawLean.Migration.AsylumMigrationIntegrationFundTests
+import EuLawLean.Migration.APIRouter
+import EuLawLean.Migration.APIRouterTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure

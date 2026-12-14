@@ -61,6 +61,15 @@ class ArticleExtractionTests(unittest.TestCase):
         lines = ["Article 31", "Stay.", "Article32", "Miners.", "Article 33", "Other."]
         self.assertEqual(articles.parse_articles(lines), (["31", "32", "33"], []))
 
+    def test_deletion_mark_followed_by_titles(self):
+        # 01972R0574-20090302: Arts. 87, 89 and 98 print "…" then the next titles.
+        lines = ["Article 86 (8)", "Family allowances.", "Article 87 (8)", "…",
+                 "Implementation of Article 74 of the Regulation", "Article 88 (8)",
+                 "The provisions apply by analogy.", "Article 89 (8)", "…", "CHAPTER 8",
+                 "BENEFITS FOR DEPENDENT CHILDREN OF PENSIONERS", "Article 90", "Claims.",
+                 "Article 91", "…", "2. A paragraph still applies."]
+        self.assertEqual(articles.parse_articles(lines), (["86", "88", "90", "91"], ["87", "89"]))
+
     def test_numeric_oj_quote_does_not_hide_own_article(self):
         quote = ('<table><tr><td><div id="002"><p class="oj-ti-art">‘Article 2</p><p>A.</p></div>'
                  '<div id="003A"><p class="oj-ti-art">Article 3a</p><p>B.’;</p></div></td></tr></table>')

@@ -2,7 +2,7 @@
 
 [Back to COVERAGE.md](../COVERAGE.md). Generated on 10 December 2026; do not edit by hand.
 
-10 basic acts of the Parliament and Council or of the Council: 10 formalised, 0 partial (a few articles), 0 to do (formalised in Lean: 100.0 %). Articles: 96 of 210 covered (45.7 %), 38 partly, in the 10 of 10 modelled acts that have an article list; 3 complete. Cross-references checked, not counted as coverage: 0. Commission acts in this chapter: 13.
+10 basic acts of the Parliament and Council or of the Council: 10 formalised, 0 partial (a few articles), 0 to do (formalised in Lean: 100.0 %). Articles: 99 of 210 covered (47.1 %), 38 partly, in the 10 of 10 modelled acts that have an article list; 4 complete. Cross-references checked, not counted as coverage: 0. Commission acts in this chapter: 13.
 
 Citations: acts/case law. Other chapters: all chapters of the act's directory codes. Articles: articles covered/articles in force (see Methodology in COVERAGE.md); blank when the act has no article list.
 
@@ -13,7 +13,7 @@ Citations: acts/case law. Other chapters: all chapters of the act's directory co
 
 | CELEX | Act | By | Short title | Chapters | Citations | Articles | Status |
 |---|---|---|---|---|---:|---|---|
-| [32008R0452](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32008R0452) | Reg 452/2008 | EP+C | concerning the production and development of statistics on education and lifelong learning | 16 | 1/1 | 5/8 | core provisions: education and lifelong learning statistics as amended by 2019/1700: domains before and after 2021 (Art. 3), actions and quality (Art. 4), micro-data (Art. 5), implementing measures, cost-benefit and derogations (Arts. 6, 7), Annex; UOE data sets, reference periods, deadlines, quality report and Annex I tables of Reg. 912/2013; derogations of Decision 2013/472; spent AES 2016 rules (Reg. 1175/2014, Decision 2014/773) |
+| [32008R0452](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32008R0452) | Reg 452/2008 | EP+C | concerning the production and development of statistics on education and lifelong learning | 16 | 1/1 | 8/8 | complete: education and lifelong learning statistics as amended by 2019/1700: domains before and after 2021 (Art. 3), actions and quality (Art. 4), micro-data (Art. 5), implementing measures, cost-benefit and derogations (Arts. 6, 7), Annex; UOE data sets, reference periods, deadlines, quality report and Annex I tables of Reg. 912/2013; derogations of Decision 2013/472; spent AES 2016 rules (Reg. 1175/2014, Decision 2014/773) |
 
 ## 16.20 Dissemination of information
 
@@ -57,7 +57,7 @@ The 15 most cited of 13; the full list is in `tools/coverage/data/acts.tsv`.
 | [32025R1410](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R1410) | Reg 2025/1410 | COM impl | on the format, template and technical specifications of the labels and transparency notices of political... | 16 | 1/0 |  | to do |
 | [32010R0351](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32010R0351) | Reg 351/2010 | COM | implementing Regulation (EC) No 862/2007 of the European Parliament and of the Council on Community... | 16 | 0/0 |  | to do |
 | [32010R0216](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32010R0216) | Reg 216/2010 | COM | implementing Regulation (EC) No 862/2007 of the European Parliament and of the Council on Community... | 16 | 0/0 |  | to do |
-| [32013R0912](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32013R0912) | Reg 912/2013 | COM | implementing Regulation (EC) No 452/2008 of the European Parliament and of the Council concerning the... | 16 | 0/0 | 3/6 | core provisions: UOE: reference periods and deadlines (Art. 3), quality report (Art. 4, Annex II), Annex I tables, ISCED ranges and breakdowns |
+| [32013R0912](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32013R0912) | Reg 912/2013 | COM | implementing Regulation (EC) No 452/2008 of the European Parliament and of the Council concerning the... | 16 | 0/0 | 6/6 | complete: UOE: reference periods and deadlines (Art. 3), quality report (Art. 4, Annex II), Annex I tables, ISCED ranges and breakdowns |
 | [32014R1175](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R1175) | Reg 1175/2014 | COM | implementing Regulation (EC) No 452/2008 of the European Parliament and of the Council concerning the... | 16 | 0/0 |  | to do |
 | [32019R1974](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019R1974) | Reg 2019/1974 | COM del | supplementing Regulation (EU) No 1295/2013 of the European Parliament and of the Council by establishing... | 16 | 0/0 |  | to do |
 | [32020R1432](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32020R1432) | Reg 2020/1432 | COM del | supplementing Regulation (EU) 2019/1700 of the European Parliament and of the Council by specifying the... | 16 | 0/0 |  | to do |

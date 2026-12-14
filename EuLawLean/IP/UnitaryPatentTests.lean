@@ -171,4 +171,11 @@ def w6 : FeeWindow := window ⟨2020, 3, 20⟩ ⟨2024, 3, 13⟩ ⟨2024, 4, 10�
 -- Art. 13: on EUR 35 555 the EPO keeps EUR 17 777.50.
 #guard epoShare 3555500 == 1777750 && statesShare 3555500 == 1777750
 
+-- Regulation 1260/2012, Arts. 1, 2, 4 and 7.
+#guard reg1260Binding FR && !reg1260Binding ES
+#guard mustTranslate (.byAllegedInfringer IT PL .pl) && !mustTranslate (.byAllegedInfringer IT PL .fi)
+#guard mustTranslate (.byCourt .de .de) && !mustTranslate (.byCourt .de .en)
+#guard reg1260InForce == ⟨2013, 1, 20⟩
+#guard proceedingsLanguages.length == 3
+
 end EuLaw.IP.UnitaryPatent.Tests

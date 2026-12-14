@@ -145,4 +145,11 @@ def germanMinceLabel : Label :=
 #guard writtenProcedureTerminated true 0 27 = true
 #guard writtenProcedureTerminated false 14 27 = true
 
+-- Arts. 15a, 22 and 22a.
+#guard termsDelegationCovers true true true && !termsDelegationCovers false true true
+#guard !art22_1Ok true true { effective := true, dissuasive := false, proportionate := true }
+#guard removalRequired true true && !removalRequired true false
+#guard !reportMayCirculate { withCompetentAuthorities := true, memberStateAssisted := true, outcomeDiscussedBeforeReport := false }
+#guard !art22aScopeOk true true true false
+
 end EuLaw.Agriculture.BovineIdentificationTests

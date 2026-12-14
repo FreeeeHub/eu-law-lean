@@ -180,6 +180,8 @@ import EuLawLean.MDR.PostMarket
 import EuLawLean.MDR.Vigilance
 import EuLawLean.Migration.AdvancePassengerInfo
 import EuLawLean.Migration.AdvancePassengerInfoTests
+import EuLawLean.Migration.ResidencePermitStatistics
+import EuLawLean.Migration.ResidencePermitStatisticsTests
 import EuLawLean.Migration.EntryExitProgressive
 import EuLawLean.Migration.EntryExitProgressiveTests
 import EuLawLean.Migration.TravelDocumentReturn

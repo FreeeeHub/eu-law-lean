@@ -128,6 +128,8 @@ import EuLawLean.Migration.ImplementationReports
 import EuLawLean.Migration.ImplementationReportsTests
 import EuLawLean.Migration.IrregularityReporting
 import EuLawLean.Migration.IrregularityReportingTests
+import EuLawLean.Migration.IrregularityReportingDelegated
+import EuLawLean.Migration.IrregularityReportingDelegatedTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure

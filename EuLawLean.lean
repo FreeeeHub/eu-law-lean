@@ -1136,6 +1136,8 @@ import EuLawLean.Statistics.MaterialDeprivationModule
 import EuLawLean.Statistics.MaterialDeprivationModuleTests
 import EuLawLean.Statistics.CensusSynchronisation
 import EuLawLean.Statistics.CensusSynchronisationTests
+import EuLawLean.Statistics.EarningsStructure
+import EuLawLean.Statistics.EarningsStructureTests
 import EuLawLean.Statistics.EducationTests
 import EuLawLean.Statistics.ConfidentialDataAccess
 import EuLawLean.Statistics.ConfidentialDataAccessTests

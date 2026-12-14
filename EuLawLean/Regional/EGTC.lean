@@ -937,4 +937,77 @@ theorem late_start_amended {d : Date} (h : amendmentDate ≤ d)
     omega
   simp [this]
 
+/-! ## Nature of an EGTC, control of public funds and national provisions (Arts. 1, 6, 16) -/
+
+/-- Art. 1(2): the strands of territorial cooperation an EGTC may pursue, one or more. -/
+inductive Strand where
+  | crossBorder | transnational | interregional
+  deriving DecidableEq, Repr
+
+/-- Art. 1(1) to (4): the attributes of an EGTC: established on Union territory under the
+    Regulation, with the objective of territorial cooperation for cohesion, legal personality,
+    and in every Member State the most extensive capacity of legal persons there. -/
+structure Nature where
+  onUnionTerritory : Bool
+  strands : List Strand
+  legalPersonality : Bool
+  /-- Art. 1(4): may own and dispose of property, employ staff, be a party to proceedings. -/
+  fullCapacityInEachState : Bool
+  deriving DecidableEq, Repr
+
+def Nature.conforms (n : Nature) : Bool :=
+  n.onUnionTerritory && !n.strands.isEmpty && n.legalPersonality && n.fullCapacityInEachState
+
+/-- Art. 1(4): the capacity granted is the most extensive the national law of each State gives
+    legal persons: the EGTC can do in a State whatever a legal person may do there. -/
+def capacityInState (mostExtensiveForLegalPersons : List String) : List String :=
+  mostExtensiveForLegalPersons
+
+/-- Art. 6(1) to (5): control of the management of public funds. -/
+structure FundControl where
+  /-- Art. 6(1): the office State designated the competent authority before approving
+      participation under Art. 4. -/
+  authorityDesignatedBeforeApproval : Bool
+  /-- Art. 6(2): where other States' law requires it, arrangements for their authorities to
+      control acts performed there and to exchange information. -/
+  otherStatesRequireControl : Bool
+  arrangementsMade : Bool
+  /-- Art. 6(3): internationally accepted audit standards. -/
+  internationalStandards : Bool
+  /-- Art. 6(5): other States informed of difficulties encountered. -/
+  difficultiesEncountered : Bool
+  othersInformed : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 6(1) to (5): the office State's duties; with Union co-financing the Union rules apply
+    instead (Art. 6(4), `controller`). -/
+def FundControl.compliant (c : FundControl) (unionCofinanced : Bool) : Bool :=
+  match controller unionCofinanced with
+  | .unionFundRules => true
+  | .officeStateAuthorities =>
+      c.authorityDesignatedBeforeApproval && (!c.otherStatesRequireControl || c.arrangementsMade) &&
+        c.internationalStandards && (!c.difficultiesEncountered || c.othersInformed)
+
+/-- Art. 16(1) and (1a): national provisions for effective application, including the
+    competent approval authorities, submitted to the Commission, which transmits them to the
+    other Member States and the Committee of the Regions; a State linked to an OCT covers it. -/
+structure NationalProvisions where
+  adopted : Bool
+  approvalAuthoritiesDetermined : Bool
+  submittedToCommission : Bool
+  linkedOCT : Bool
+  coversOCT : Bool
+  deriving DecidableEq, Repr
+
+def NationalProvisions.compliant (p : NationalProvisions) : Bool :=
+  p.adopted && p.approvalAuthoritiesDetermined && p.submittedToCommission &&
+    (!p.linkedOCT || p.coversOCT)
+
+/-- Art. 16(1), second subparagraph: a State may list the tasks its members already have for
+    territorial cooperation, where its national law requires it; Art. 16(2) fees. -/
+def taskListPermitted (requiredByNationalLaw : Bool) : Bool := requiredByNationalLaw
+
+/-- Art. 6(4): with Union co-financing the office State's own control duties give way. -/
+theorem union_rules_prevail (c : FundControl) : c.compliant true = true := rfl
+
 end EuLaw.Regional.EGTC

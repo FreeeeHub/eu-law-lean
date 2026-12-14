@@ -1088,4 +1088,62 @@ theorem monitoring_witness :
     Monitoring.ok ⟨true, true, true, true, false, false, [2023, 2024, 2025], true, true⟩
       2023 2025 = true := by decide
 
+/-! ## Regulation 2015/1588: transparency, Advisory Committee and repeal (Arts. 3, 7 and 9) -/
+
+/-- 2015/1588 Art. 3(2) to (4): what a Member State does for exempted aid. -/
+structure TransparencyRecord where
+  /-- Art. 3(2): summaries of each exempted scheme or individual aid outside a scheme forwarded
+      to the Commission for publication on its website. -/
+  summariesForwarded : Bool
+  /-- Art. 3(3): all information on the application of the block exemptions recorded and
+      compiled. -/
+  recordsCompiled : Bool
+  /-- Art. 3(3): information the Commission asks for, when it doubts proper application. -/
+  commissionRequested : Bool
+  requestedInformationSupplied : Bool
+  /-- Art. 3(4): years for which an annual report was supplied. -/
+  reportedYears : List Nat
+  deriving DecidableEq, Repr
+
+/-- Art. 3(2) to (4): the Member State's transparency and monitoring duties for the years
+    `y0` to `y1`. -/
+def TransparencyRecord.compliant (r : TransparencyRecord) (y0 y1 : Nat) : Bool :=
+  r.summariesForwarded && r.recordsCompiled &&
+    (!r.commissionRequested || r.requestedInformationSupplied) && annualReportsOk r.reportedYears y0 y1
+
+/-- Art. 3(1): an exemption regulation adopted under Art. 1 must impose detailed transparency
+    and monitoring rules including those of Art. 3(2) to (4). -/
+def exemptionRegulationLawful (imposesArt3Rules : Bool) : Bool := imposesArt3Rules
+
+/-- Art. 3(4): the Commission gives all Member States access to the reports; the Committee
+    examines and evaluates them once a year. -/
+def art3_4CommissionSide (accessGivenToAll committeeEvaluatedThisYear : Bool) : Bool :=
+  accessGivenToAll && committeeEvaluatedThisYear
+
+/-- Art. 7: the Advisory Committee on State aid: representatives of the Member States, chaired by
+    a representative of the Commission. -/
+structure AdvisoryCommittee where
+  members : List String
+  chairFromCommission : Bool
+  deriving DecidableEq, Repr
+
+def AdvisoryCommittee.wellComposed (c : AdvisoryCommittee) (memberStates : List String) : Bool :=
+  c.chairFromCommission && memberStates.all (c.members.contains ·)
+
+/-- Art. 9: Regulation 994/98 is repealed; a reference to it is read as a reference to
+    2015/1588 under the Annex II correlation table. -/
+def referenceTo (celex : String) : String :=
+  if celex == "31998R0994" then "32015R1588" else celex
+
+/-- Art. 9: the de minimis Regulations 1408/2013 and 717/2014, adopted under 994/98, rest on
+    2015/1588. -/
+theorem old_basis_read_as_new : referenceTo "31998R0994" = "32015R1588" := rfl
+
+/-- Art. 3(3): when the Commission asks, unsupplied information is a breach whatever the
+    reports. -/
+theorem request_must_be_answered (r : TransparencyRecord) (y0 y1 : Nat)
+    (h1 : r.commissionRequested = true) (h2 : r.requestedInformationSupplied = false) :
+    r.compliant y0 y1 = false := by
+  simp [TransparencyRecord.compliant, h1, h2]
+
 end EuLaw.Competition.AidEnabling

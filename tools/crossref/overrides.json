@@ -246,6 +246,14 @@
       "effective": "2024-05-20",
       "reason": "repealed by Art. 85(1) of Regulation (EU) 2024/1157 with effect from 20 May 2024; it continued to apply until 21 May 2026 (Art. 85(2)), its Art. 37 until 21 May 2027, and notifications acknowledged before 21 May 2026 stay under it (Art. 85(3)); CELLAR still flags it in force",
       "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1157"
+    },
+    {
+      "celex": "32007R1393",
+      "inForce": false,
+      "repealedBy": "32020R1784",
+      "effective": "2022-07-01",
+      "reason": "repealed by Art. 36(1) of Regulation (EU) 2020/1784 from 1 July 2022, except Arts. 4 and 6, repealed when Arts. 5, 8 and 10 of the recast apply; CELLAR still flags it in force",
+      "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32020R1784"
     }
   ]
 }

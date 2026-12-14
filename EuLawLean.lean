@@ -120,6 +120,8 @@ import EuLawLean.Migration.APIRouter
 import EuLawLean.Migration.APIRouterTests
 import EuLawLean.Migration.ReturnRegulation
 import EuLawLean.Migration.ReturnRegulationTests
+import EuLawLean.Migration.InformationPublicity
+import EuLawLean.Migration.InformationPublicityTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure

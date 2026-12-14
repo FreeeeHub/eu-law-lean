@@ -818,4 +818,60 @@ end Irradiation
     individuals are reached through the national measures. -/
 def art10Addressees : List String := ["Member States"]
 
+namespace DrinkingWater
+
+/-! ### Subject matter, remaining definitions and general obligations (Arts. 1, 2(2) to (4), 4) -/
+
+/-- Art. 1: what the Directive lays down. -/
+inductive SubjectMatter where
+  | healthProtectionRequirements | parametricValues | monitoringFrequencies | monitoringMethods
+  deriving DecidableEq, Repr
+
+def subjectMatter : List SubjectMatter :=
+  [.healthProtectionRequirements, .parametricValues, .monitoringFrequencies, .monitoringMethods]
+
+/-- Art. 2(2): a radioactive substance contains at least one radionuclide whose activity or
+    concentration cannot be disregarded for radiation protection. -/
+def radioactiveSubstance (nonNegligibleRadionuclides : Nat) : Bool :=
+  decide (0 < nonNegligibleRadionuclides)
+
+/-- Art. 2(3): sources of a detected radionuclide in a supply. -/
+inductive IDContribution where
+  | naturalOrArtificialOther | tritium | potassium40 | radon | shortLivedRadonProgeny
+  deriving DecidableEq, Repr
+
+/-- Art. 2(3): the indicative dose is the committed effective dose for one year of ingestion of
+    all detected radionuclides, natural or artificial, except tritium, potassium-40, radon and
+    short-lived radon decay products. -/
+def countsInID : IDContribution → Bool
+  | .naturalOrArtificialOther => true
+  | _ => false
+
+/-- Art. 2(3): the indicative dose from the yearly committed doses (µSv) of detected nuclides. -/
+def indicativeDose (doses : List (IDContribution × Nat)) : Nat :=
+  ((doses.filter (fun p => countsInID p.1)).map (·.2)).foldl (· + ·) 0
+
+/-- Art. 2(4) and Art. 4: what exceeding a parametric value triggers: an assessment of the risk
+    and, where necessary, remedial action. -/
+inductive Consequence where
+  | assessRisk | remedialAction
+  deriving DecidableEq, Repr
+
+def onExceedance (exceeds riskRequiresAction : Bool) : List Consequence :=
+  if !exceeds then [] else if riskRequiresAction then [.assessRisk, .remedialAction]
+  else [.assessRisk]
+
+/-- Art. 4: the Member State's general obligation: an appropriate monitoring programme ensuring
+    the assessment and, where necessary, remediation of any non-compliance; without prejudice
+    to Art. 6(3)(a) of Directive 96/29 (now Directive 2013/59). -/
+def art4Compliant (monitoringProgramme assessesNonCompliance remediesWhereNecessary : Bool) :
+    Bool :=
+  monitoringProgramme && assessesNonCompliance && remediesWhereNecessary
+
+/-- Exceedance never skips the risk assessment. -/
+theorem exceedance_assessed (r : Bool) : Consequence.assessRisk ∈ onExceedance true r := by
+  cases r <;> simp [onExceedance]
+
+end DrinkingWater
+
 end EuLaw.Nuclear.FoodWater

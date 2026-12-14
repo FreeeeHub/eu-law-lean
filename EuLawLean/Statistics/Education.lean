@@ -1,4 +1,5 @@
 import EuLawLean.Time.Reg1182_71
+import EuLawLean.Institutions.OfficialJournal
 import EuLawLean.Institutions.Population2026
 
 /-!
@@ -643,5 +644,128 @@ theorem aes_ages_disjoint (age : Nat) : !(aesAgeMandatory age && aesAgeOptional 
 /-- Art. 23 of Regulation 2019/1700: obligations of 452/2008 for reference periods falling wholly
     or partly before 1 January 2021 continue. -/
 def obligationContinues (refStart : Date) : Bool := decide (refStart < iessApplication)
+
+/-! ## Regulation 452/2008: subject matter, definitions and entry into force (Arts. 1, 2, 8) -/
+
+/-- Art. 1: the Regulation establishes a common framework for the systematic production of
+    Community statistics in the field of education and lifelong learning. -/
+inductive Field where
+  | education | lifelongLearning | other
+  deriving DecidableEq, Repr
+
+/-- Art. 1: the fields within the framework. -/
+def Field.inFramework : Field → Bool
+  | .education | .lifelongLearning => true
+  | .other => false
+
+/-- Art. 2(d): the elements of "education", organised and sustained communication designed to
+    bring about learning. -/
+structure Activity where
+  organised : Bool
+  sustained : Bool
+  communication : Bool
+  designedToBringAboutLearning : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 2(d): "education". -/
+def Activity.isEducation (a : Activity) : Bool :=
+  a.organised && a.sustained && a.communication && a.designedToBringAboutLearning
+
+/-- Art. 2(e): "lifelong learning" is all learning activity undertaken throughout life with the
+    aim of improving knowledge, skills and competences within a personal, civic, social or
+    employment-related perspective. `learning` marks a learning activity; the perspectives are
+    alternatives ("and/or"). -/
+structure LearningActivity where
+  learning : Bool
+  aimsToImproveKnowledgeSkillsCompetences : Bool
+  personal : Bool
+  civic : Bool
+  social : Bool
+  employmentRelated : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 2(e): "lifelong learning". -/
+def LearningActivity.isLifelongLearning (a : LearningActivity) : Bool :=
+  a.learning && a.aimsToImproveKnowledgeSkillsCompetences &&
+    (a.personal || a.civic || a.social || a.employmentRelated)
+
+/-- Art. 2(e): education in the sense of Art. 2(d) that aims at improving competences in some
+    perspective is lifelong learning; informal learning outside education can be too. -/
+theorem informal_learning_counts (a : LearningActivity) (h1 : a.learning = true)
+    (h2 : a.aimsToImproveKnowledgeSkillsCompetences = true) (h3 : a.civic = true) :
+    a.isLifelongLearning = true := by
+  simp [LearningActivity.isLifelongLearning, h1, h2, h3]
+
+/-- Art. 2(a) to (c), (f), (g): terms defined by reference. Points (a) to (c) refer to the first
+    three indents of Art. 2 of Regulation 322/97, now read as references to Regulation 223/2009
+    (Art. 27 of that Regulation). -/
+inductive DefinedByReference where
+  | communityStatistics | productionOfStatistics | nationalAuthorities
+  deriving DecidableEq, Repr
+
+/-- Art. 2(a) to (c): the act whose definition applies today. -/
+def DefinedByReference.source : DefinedByReference → String
+  | _ => "Regulation (EC) No 223/2009, Art. 2 (replacing Regulation (EC) No 322/97)"
+
+/-- Art. 2(f): "micro-data" are individual statistical records. Art. 2(g): "confidential
+    data" are data which allow only indirect identification of the statistical units. -/
+structure StatRecord where
+  individual : Bool
+  directIdentification : Bool
+  indirectIdentification : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 2(f). -/
+def StatRecord.isMicroData (r : StatRecord) : Bool := r.individual
+
+/-- Art. 2(g): only indirect identification. -/
+def StatRecord.isConfidential (r : StatRecord) : Bool :=
+  r.indirectIdentification && !r.directIdentification
+
+/-- Art. 2(g) with Art. 5: confidential micro-data never allow direct identification, which is
+    what Art. 5 requires of transmitted micro-data. -/
+theorem confidential_not_direct (r : StatRecord) (h : r.isConfidential = true) :
+    r.directIdentification = false := by
+  simp [StatRecord.isConfidential] at h; exact h.2
+
+/-- Art. 8: published in OJ L 145 of 4 June 2008; entry into force on the 20th day following
+    publication. -/
+def published452 : Date := ⟨2008, 6, 4⟩
+
+/-- Art. 8: 24 June 2008. -/
+def entryIntoForce452 : Date :=
+  EuLaw.Institutions.OfficialJournal.entryIntoForce published452 (some .twentiethDay)
+
+theorem entryIntoForce452_eq : entryIntoForce452 = ⟨2008, 6, 24⟩ := by decide
+
+/-! ## Regulation 912/2013: subject matter, repeal and entry into force (Arts. 1, 5, 6) -/
+
+/-- Art. 1 of Regulation 912/2013: it implements Regulation 452/2008 for the collection,
+    transmission and processing of data in Domain 1 (education and training systems) only. -/
+def reg912Domain : Domain := .educationSystems
+
+/-- Art. 6 of Regulation 912/2013: published in OJ L 252 of 24 September 2013, in force on
+    the twentieth day following publication. -/
+def published912 : Date := ⟨2013, 9, 24⟩
+
+/-- Art. 6: 14 October 2013. -/
+def entryIntoForce912 : Date :=
+  EuLaw.Institutions.OfficialJournal.entryIntoForce published912 (some .twentiethDay)
+
+theorem entryIntoForce912_eq : entryIntoForce912 = ⟨2013, 10, 14⟩ := by decide
+
+/-- Art. 5 of Regulation 912/2013: Regulation 88/2011, the earlier implementing rules for
+    Domain 1, is repealed from the entry into force of 912/2013. -/
+def reg88_2011InForce (d : Date) : Bool := decide (d < entryIntoForce912)
+
+/-- Art. 5: the two implementing Regulations never apply on the same day. -/
+theorem no_overlap_88_912 (d : Date) :
+    !(reg88_2011InForce d && decide (entryIntoForce912 ≤ d)) = true := by
+  unfold reg88_2011InForce
+  generalize entryIntoForce912 = e
+  show (!(decide (d.toDays < e.toDays) && decide (e.toDays ≤ d.toDays))) = true
+  by_cases h : d.toDays < e.toDays
+  · simp [h, Nat.not_le.mpr h]
+  · simp [h]
 
 end EuLaw.Statistics.Education

@@ -55,6 +55,8 @@ import EuLawLean.Trade.GuineaBissauFisheries
 import EuLawLean.Trade.GuineaBissauFisheriesTests
 import EuLawLean.Trade.GuineaBissauAmendment
 import EuLawLean.Trade.GuineaBissauAmendmentTests
+import EuLawLean.Trade.IsraelAgreement
+import EuLawLean.Trade.IsraelAgreementTests
 import EuLawLean.Consumer.Dir2011_83
 import EuLawLean.GDPR.Breach
 import EuLawLean.GDPR.LawfulBasis

@@ -132,6 +132,8 @@ import EuLawLean.Migration.IrregularityReportingDelegated
 import EuLawLean.Migration.IrregularityReportingDelegatedTests
 import EuLawLean.Migration.ClearanceOfAccounts
 import EuLawLean.Migration.ClearanceOfAccountsTests
+import EuLawLean.Migration.CentralRepository
+import EuLawLean.Migration.CentralRepositoryTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure

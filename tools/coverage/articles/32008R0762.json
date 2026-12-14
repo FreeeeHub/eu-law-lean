@@ -18,23 +18,21 @@
     ],
     "covered": [
       "1",
+      "2",
       "3",
+      "4",
       "5",
       "6",
       "7",
       "8",
+      "9",
+      "9a",
       "10",
       "11",
       "12",
       "13"
     ],
-    "note": "Selected definitions and annex fields. Technical safeguards, delegation periods and scrutiny, excluding full procedural effects.",
-    "partly": [
-      "2",
-      "4",
-      "9",
-      "9a"
-    ],
+    "note": "Selected Annex fields; the other definitions are in Annex I (Annex data).",
     "version": "02008R0762-20140110"
   }
 }

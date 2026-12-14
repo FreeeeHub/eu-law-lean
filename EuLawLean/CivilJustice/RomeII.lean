@@ -42,9 +42,10 @@ habitual residence (Art. 23), exclusion of renvoi (Art. 24), public policy (Art.
 dates of Arts. 29, 30 and 32. Universal application (Art. 3): the designated law may be that of
 a third country.
 
-Not modelled: States with several legal systems (Art. 25), the relationship with other Union
-conflict rules and with international conventions (Arts. 27 and 28, such as the Hague
-Convention of 4 May 1971 on traffic accidents, which prevails in the Member States party to it).
+States with several legal systems (Art. 25), the relationship with other Union conflict rules
+and with international conventions (Arts. 27 and 28, such as the Hague Convention of 4 May 1971
+on traffic accidents, which prevails in the Member States party to it) and the publication of
+Art. 29(2) are modelled in the last section; which conventions exist is an input.
 
 ## Case law
 
@@ -928,5 +929,50 @@ theorem witness_application_dates :
     appliesInTime ⟨2009, 1, 10⟩ = false ∧ appliesInTime ⟨2009, 1, 11⟩ = true ∧
     appliesInTimeStrict ⟨2009, 1, 11⟩ = false := by
   decide
+
+/-! ## Multi-unit States, other Union rules and conventions (Arts. 25, 27, 28 and 29(2)) -/
+
+/-- Art. 25(1): in a State with several territorial units each having its own law of
+    non-contractual obligations, each unit counts as a country: the law designated is that of the
+    unit, not of the State. -/
+def designatedLaw (state : String) (unit : Option String) : String :=
+  match unit with
+  | some u => u
+  | none => state
+
+theorem unit_counts_as_country : designatedLaw "United Kingdom" (some "Scotland") = "Scotland" :=
+  rfl
+
+/-- Art. 25(2): a Member State need not apply the Regulation to conflicts solely between its own
+    units. -/
+def mustApplyInternally (memberState purelyInterUnit : Bool) : Bool :=
+  !(memberState && purelyInterUnit)
+
+/-- What governs a conflict of laws, in order of precedence under Arts. 27 and 28. -/
+inductive Source where
+  /-- Art. 27: a special Union conflict rule for a particular matter. -/
+  | specialUnionRule
+  /-- Art. 28(2): a convention exclusively between Member States yields to the Regulation. -/
+  | intraEUConvention
+  /-- Art. 28(1): a convention with third States, in force at adoption (11 July 2007). -/
+  | conventionWithThirdStates
+  | romeII
+  deriving DecidableEq, Repr
+
+/-- Arts. 27 and 28: which source governs, given those available. A special Union rule and a
+    convention with third States prevail; a purely intra-EU convention gives way, as between
+    Member States, on matters the Regulation governs. -/
+def governing (specialRule thirdStateConvention : Bool) : Source :=
+  if specialRule then .specialUnionRule
+  else if thirdStateConvention then .conventionWithThirdStates
+  else .romeII
+
+/-- Art. 28(2): an intra-EU convention never governs. -/
+theorem intraEU_never_governs (a b : Bool) : governing a b ≠ .intraEUConvention := by
+  cases a <;> cases b <;> decide
+
+/-- Art. 29(2): the Commission publishes the list and the denunciations within six months of
+    receipt. -/
+def publicationDeadline (received : Date) : Date := received.addMonths 6
 
 end EuLaw.CivilJustice.RomeII

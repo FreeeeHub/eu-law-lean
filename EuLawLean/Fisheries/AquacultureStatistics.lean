@@ -713,4 +713,50 @@ def art51EntryIntoForce : EuLaw.Time.Date := ⟨2013, 12, 29⟩
 /-- Art. 51 of 32013R1380: it applies from 1 January 2014. -/
 def art51Application : EuLaw.Time.Date := ⟨2014, 1, 1⟩
 
+/-! ## Definitions, data and technical provisions completed (Arts. 2, 4, 9 and 9a) -/
+
+/-- Art. 2(1)(a): Community statistics (now European statistics under Regulation 223/2009);
+    (b) aquaculture as in Art. 3(d) of Regulation 1198/2006 (now Art. 4(1)(25) of Regulation
+    1380/2013); (c) capture-based aquaculture collects specimens from the wild for use in
+    aquaculture; (d) production is the output at first sale, hatcheries and nurseries included.
+    Art. 2(2): all other definitions are in Annex I (Annex data). -/
+def isCaptureBased (collectedFromWild usedInAquaculture : Bool) : Bool :=
+  collectedFromWild && usedInAquaculture
+
+/-- Art. 2(1)(d): output counts as production only at first sale; hatchery and nursery output
+    offered for sale is included. -/
+def countsAsProduction (atFirstSale fromHatcheryOrNursery offeredForSale : Bool) : Bool :=
+  atFirstSale || (fromHatcheryOrNursery && offeredForSale)
+
+/-- Art. 4: the four data sets of each reference calendar year. -/
+inductive DataSet where
+  /-- Point (a): annual production, volume and unit value. -/
+  | production
+  /-- Point (b): annual input to capture-based aquaculture, volume and unit value. -/
+  | captureInput
+  /-- Point (c): annual production of hatcheries and nurseries. -/
+  | hatcheries
+  /-- Point (d): structure of the sector. -/
+  | structure
+  deriving DecidableEq, Repr
+
+/-- Art. 4(a), (b): these data sets carry both a volume and a unit value. -/
+def DataSet.needsValue : DataSet → Bool
+  | .production | .captureInput => true
+  | _ => false
+
+/-- Art. 9(1): conditions on a delegated technical amendment: necessary for economic and
+    technical developments, the optional nature of information unchanged, no significant
+    additional burden, duly justified. Art. 9(2): the submission format by implementing act
+    (examination procedure, Art. 10(2)). -/
+def technicalAmendmentAllowed (necessary optionalityUnchanged noBurden justified : Bool) : Bool :=
+  necessary && optionalityUnchanged && noBurden && justified
+
+/-- Art. 9a(3): revocation does not affect delegated acts already in force. -/
+def actSurvivesRevocation (actInForce revocationEffectiveOn : Date) : Bool :=
+  decide (actInForce < revocationEffectiveOn)
+
+/-- Art. 9a(4): simultaneous notification to Parliament and Council. -/
+def notificationSimultaneous (toParliament toCouncil : Date) : Bool := toParliament == toCouncil
+
 end EuLaw.Fisheries.AquacultureStatistics

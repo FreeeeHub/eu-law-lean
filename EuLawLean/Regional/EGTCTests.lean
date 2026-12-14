@@ -247,4 +247,13 @@ def contribs : List Nat := [500, 300, 200]
 #guard originalIndicativeDeadline ⟨2010, 11, 30⟩ == ⟨2011, 2, 28⟩
 #guard originalStatus none 1000000 == .pending
 
+-- Art. 1: a cross-border EGTC with personality and full capacity.
+#guard ({ onUnionTerritory := true, strands := [.crossBorder], legalPersonality := true, fullCapacityInEachState := true } : Nature).conforms
+#guard !({ onUnionTerritory := true, strands := [], legalPersonality := true, fullCapacityInEachState := true } : Nature).conforms
+-- Art. 6: the office State must designate the controller before approving.
+#guard !({ authorityDesignatedBeforeApproval := false, otherStatesRequireControl := false, arrangementsMade := false, internationalStandards := true, difficultiesEncountered := false, othersInformed := false } : FundControl).compliant false
+-- Art. 16(1a): France covering an OCT link.
+#guard ({ adopted := true, approvalAuthoritiesDetermined := true, submittedToCommission := true, linkedOCT := true, coversOCT := true } : NationalProvisions).compliant
+#guard taskListPermitted true
+
 end EuLaw.Regional.EGTCTests

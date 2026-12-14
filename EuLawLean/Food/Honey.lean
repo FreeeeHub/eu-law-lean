@@ -1171,4 +1171,57 @@ def repealedAct : String := "Directive 74/409/EEC"
 /-- Art. 11: the Directive is addressed to the Member States. -/
 def addressees : String := "the Member States"
 
+/-! ## Arts. 3, 4a and 6(3): baker's honey documents, delegated act conditions, revocation -/
+
+/-- Art. 3: the three supports that must show the full name of baker's honey. -/
+structure BakersSupports where
+  bulkContainers : Bool
+  packaging : Bool
+  salesDocumentation : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 3: each support clearly indicates the full name of Annex I, point 3. -/
+def art3AllSupports (p : Product) (s : BakersSupports) : Bool :=
+  art3Ok p (s.bulkContainers && s.packaging && s.salesDocumentation)
+
+/-- Art. 4a: a draft delegated act under paragraph 1 or 2. -/
+structure DelegatedDraft where
+  subject : DelegatedSubject
+  adoptedOn : Date
+  /-- Art. 4a(1), third subparagraph: feasibility study carried out beforehand. -/
+  feasibilityStudy : Bool
+  /-- For point (e): the study analyses digital solutions (e.g. a unique identifier code). -/
+  digitalSolutionsAnalysed : Bool := false
+  /-- Art. 4a(1), fourth subparagraph: transitional arrangements for products already on the
+      market. -/
+  transitionalArrangements : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 4a(1): the draft meets the conditions of the empowerment; the deadline is a duty of
+    the Commission, so a late act is flagged separately (`DelegatedDraft.late`). -/
+def DelegatedDraft.conditionsMet (d : DelegatedDraft) : Bool :=
+  d.feasibilityStudy && d.transitionalArrangements &&
+    (d.subject != .traceability || d.digitalSolutionsAnalysed)
+
+/-- Art. 4a(1), second subparagraph: adopted after 14 June 2029 for points (b) to (e). -/
+def DelegatedDraft.late (d : DelegatedDraft) : Bool :=
+  match delegatedDeadline d.subject with
+  | some dl => decide (dl < d.adoptedOn)
+  | none => false
+
+/-- Art. 4a(2): Annex II may be amended only to adapt its composition criteria to those of a
+    delegated act under point (b) of paragraph 1. -/
+def annexIIAmendmentAllowed (basedOnEnzymeAct : Bool) : Bool := basedOnEnzymeAct
+
+/-- Art. 6(3): a revocation takes effect the day after its publication or on a later date it
+    states; it does not affect delegated acts already in force. -/
+def revocationTakesEffect (published : Date) (stated : Option Date) : Date :=
+  match stated with
+  | some d => if published.addDays 1 ≤ d then d else published.addDays 1
+  | none => published.addDays 1
+
+/-- Art. 6(3): a delegated act in force before the revocation takes effect stays valid. -/
+def actStillValid (actInForce : Date) (published : Date) (stated : Option Date) : Bool :=
+  decide (actInForce < revocationTakesEffect published stated)
+
 end EuLaw.Food.Honey

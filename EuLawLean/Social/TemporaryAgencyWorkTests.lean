@@ -218,4 +218,13 @@ def rotatedWorker : Assignment :=
 #guard transposition == ⟨2011, 12, 5⟩
 #guard commissionReview == ⟨2013, 12, 5⟩
 
+-- Art. 9(2): lowering protection "because the Directive requires it" is unlawful.
+#guard !reductionLawful 5 3 true true
+-- A reform for other reasons that respects the minima is possible.
+#guard reductionLawful 5 3 false true
+#guard aims.length == 5
+-- Art. 10(2): notification on 5 December 2011 is on time, on 6 December late.
+#guard ({ measuresAgainstAgenciesAndUsers := true, procedures := true, effective := true, proportionate := true, dissuasive := true, workersMeans := true, notifiedOn := some ⟨2011, 12, 5⟩ } : Enforcement).compliant
+#guard !({ measuresAgainstAgenciesAndUsers := true, procedures := true, effective := true, proportionate := true, dissuasive := true, workersMeans := true, notifiedOn := some ⟨2011, 12, 6⟩ } : Enforcement).compliant
+
 end EuLaw.Social.TemporaryAgencyWorkTests

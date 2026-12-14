@@ -125,7 +125,7 @@ of suspension or withdrawal; Art. 46c(5), to which Art. 39(5) also refers (rules
 acquisition of a right, as Art. 55(3) of 883/2004 is not modelled in `Invalidity`); increases and
 supplements for children, which Art. 37(1) leaves to Chapter 8; the deduction of contributions of
 unemployed persons that Art. 39(6) authorises; and the procedure of Regulation (EEC) No 574/72
-(Arts. 35 to 59), which is cited, not modelled.
+(Arts. 35 to 59), which is in `OldPensionProcedure`.
 -/
 
 namespace EuLaw.Social.OldInvalidity

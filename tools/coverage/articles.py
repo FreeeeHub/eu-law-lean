@@ -171,6 +171,20 @@ NOTES_RE = re.compile(r"^(Article\s+\d+\s*[a-z]{0,3})(?:\s*\(\s*(?:\d+|[A-Za-z])
                       re.I)
 
 
+# Old consolidations print a deleted article as "…" followed by the titles of the next
+# chapter or article ("Article 87", "…", "Implementation of Article 74 of the Regulation").
+TITLE_MAX = 150
+ELLIPSIS_RE = re.compile(r"^(\u2026|\.\.\.)$")
+
+
+def deleted_under_titles(body):
+    """An ellipsis mark with only short unpunctuated title lines around it."""
+    marks = [x for x in body if ELLIPSIS_RE.match(x)]
+    rest = [x for x in body if not ELLIPSIS_RE.match(x)]
+    return bool(marks) and all(len(x) <= TITLE_MAX and not x.endswith((".", ";", ":", ","))
+                               for x in rest)
+
+
 def parse_articles(lines):
     """(articles in force, deleted articles) from the text lines of an act."""
     out = []
@@ -196,7 +210,7 @@ def parse_articles(lines):
         seen.add(aid)
         end = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
         body = [x for x in lines[i + 1:end] if x]
-        if not body or all(DELETED_RE.match(x) for x in body):
+        if not body or all(DELETED_RE.match(x) for x in body) or deleted_under_titles(body):
             deleted.append(aid)
         else:
             arts.append(aid)

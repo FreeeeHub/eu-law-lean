@@ -13,17 +13,16 @@
     ],
     "covered": [
       "1",
+      "2",
       "3",
       "4",
       "5",
+      "6",
       "7",
+      "8",
       "9"
     ],
-    "note": "Annex Sections I to IV modelled; qualitative criteria (autonomy, control, ancillary conditions) as inputs; Art. 8 not modelled.",
-    "partly": [
-      "2",
-      "6"
-    ],
+    "note": "Annex Sections I to IV modelled; qualitative criteria (autonomy, control, ancillary conditions) as inputs. Art. 2: duty of the Member States and the Commission to use the definitions for collecting, transmitting, publishing and analysing data on the production system. Art. 6: Commission measures on units, criteria and Annex definitions under the regulatory procedure with scrutiny, non-essential elements only. Art. 8: interpretation of units named in other statistical acts.",
     "version": "01993R0696-20081211"
   }
 }

@@ -174,4 +174,69 @@ theorem formula_only_silence (food : Food) (p : Presentation)
     presentationAllowed food p = (p.primary.isEmpty && p.accompanying.isEmpty) := by
   cases h : p.primary.isEmpty <;> simp [presentationAllowed, h, formula]
 
+/-! ## Art. 2: definitions of gluten and wheat -/
+
+/-- Art. 2(b): "wheat" means any Triticum species. A grain is identified by its genus, with
+    the other cereals named in Art. 2(a). -/
+inductive Grain where
+  | triticum (species : String) | rye | barley | oats | crossbredOfListed | other
+  deriving Repr, DecidableEq
+
+/-- Art. 2(a) and (b): the cereals from which gluten is defined: wheat (any Triticum species),
+    rye, barley, oats, or their crossbred varieties. -/
+def Grain.listed : Grain → Bool
+  | .triticum _ | .rye | .barley | .oats | .crossbredOfListed => true
+  | .other => false
+
+/-- Art. 2(a): the properties of a protein fraction that the definition of gluten requires.
+    `fromDerivative` marks a fraction taken from a derivative of a listed cereal. -/
+structure ProteinFraction where
+  grain : Grain
+  fromDerivative : Bool
+  somePersonsIntolerant : Bool
+  insolubleInWater : Bool
+  insolubleIn05MSodiumChloride : Bool
+  deriving Repr
+
+/-- Art. 2(a): "gluten" means a protein fraction from wheat, rye, barley, oats or their
+    crossbred varieties and derivatives thereof, to which some persons are intolerant and which
+    is insoluble in water and 0,5 M sodium chloride solution. A fraction from a derivative
+    counts if the derivative comes from a listed cereal. -/
+def ProteinFraction.isGluten (f : ProteinFraction) : Bool :=
+  f.grain.listed && f.somePersonsIntolerant && f.insolubleInWater &&
+    f.insolubleIn05MSodiumChloride
+
+/-- Art. 2(b): every Triticum species is wheat, whatever its species name (spelt, khorasan,
+    durum), so its fraction is gluten on the same conditions. -/
+theorem triticum_species_alike (a b : String) (f : ProteinFraction) :
+    ({ f with grain := .triticum a }).isGluten = ({ f with grain := .triticum b }).isGluten := by
+  simp [ProteinFraction.isGluten, Grain.listed]
+
+/-- Art. 2(a): a fraction soluble in water, or in 0,5 M sodium chloride solution, is not
+    gluten within the meaning of the Regulation, whatever its grain. -/
+theorem soluble_not_gluten (f : ProteinFraction)
+    (h : f.insolubleInWater = false ∨ f.insolubleIn05MSodiumChloride = false) :
+    f.isGluten = false := by
+  rcases h with h | h <;> simp [ProteinFraction.isGluten, h]
+
+/-- Art. 2(a): a protein fraction from a cereal outside the list (for example maize or rice) is
+    never gluten. -/
+theorem unlisted_not_gluten (f : ProteinFraction) (h : f.grain = .other) :
+    f.isGluten = false := by
+  simp [ProteinFraction.isGluten, h, Grain.listed]
+
+/-- Art. 2(a) and the `Source` used for Annex A and B: the grain of an ingredient source. -/
+def Source.grain : Source → Grain
+  | .triticum => .triticum ""
+  | .rye => .rye
+  | .barley => .barley
+  | .oats _ => .oats
+  | .crossbredOfListedGrains => .crossbredOfListed
+  | .other => .other
+
+/-- The sources treated as gluten-containing in Annex A and B are exactly the grains of
+    Art. 2(a). -/
+theorem source_listed (s : Source) : s.grain.listed = !(match s with | .other => true | _ => false) := by
+  cases s <;> rfl
+
 end EuLaw.Food.GlutenStatements

@@ -125,9 +125,9 @@ codified by Regulation (EEC) No 2001/83 or by Regulation 118/97, in the wording 
   a consent given for more than 12 months has effect for 12 months only.
 * Art. 14(2)(a): point (ii) (principal employment in the State of residence) prevails over
   point (i) (branch or permanent representation).
-* Art. 14a(2): the main activity is an input (the criteria are in Art. 12a of Regulation (EEC)
-  No 574/72, not modelled); when it is not given, the State with the largest share is used, as
-  `SocialSecurity.art13_2` does for the centre of interest.
+* Art. 14a(2): the main activity is an input (the criteria of Art. 12a of Regulation (EEC)
+  No 574/72 are modelled in `OldImplementingProvisions`); when it is not given, the State with
+  the largest share is used, as `SocialSecurity.art13_2` does for the centre of interest.
 * Art. 14a(4): "the other Member State which would apply apart from these particular provisions"
   is a State of self-employment other than the one designated; with several, the common
   agreement is an input.
@@ -406,8 +406,8 @@ theorem banks_no_similar_activity (p : OldPosting) (hs : p.selfEmployed = true)
 
 /-! ## The E 101 certificate (Cases C-202/97 FTS and C-178/97 Banks) -/
 
-/-- An E 101 certificate (Arts. 11 and 11a of Regulation 574/72, not modelled) certifying that
-    the person is subject to the legislation of `state` for a period. -/
+/-- An E 101 certificate (Arts. 11 and 11a of Regulation 574/72, `OldImplementingProvisions`)
+    certifying that the person is subject to the legislation of `state` for a period. -/
 structure Certificate where
   state : MemberState
   validFrom : Date
@@ -636,7 +636,8 @@ theorem mission_option_abolished (m : MissionEmployment) (d : Date) (seat : Memb
     the State of employment, of the State last applicable or of the State of nationality, with
     effect from entry into employment, except for family allowances. The type of
     `CoordinationDefinitions` is reused; the first choice for an eligible State counts (the time
-    of the option under Regulation 574/72 is not modelled, so `atConclusion` is ignored). -/
+    of the option under Art. 14 of Regulation 574/72 is in `OldImplementingProvisions`; here
+    `atConclusion` is ignored). -/
 def auxiliaryOption (c : CoordinationDefinitions.ContractStaff) : Option MemberState :=
   (c.choices.find? fun o => c.eligible o.state).map (·.state)
 

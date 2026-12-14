@@ -16,10 +16,13 @@
       "13"
     ],
     "covered": [
+      "1",
       "2",
       "3",
       "4",
       "5",
+      "6",
+      "7",
       "8",
       "9",
       "10",
@@ -27,10 +30,7 @@
       "12",
       "13"
     ],
-    "note": "Art. 6 only the voluntary nature of communication; Arts. 1, 7, 13 not modelled",
-    "partly": [
-      "6"
-    ],
+    "note": "Arts. 1 to 13 of the Directive: subject matter (Art. 1), definitions, exception, cross-border exchange, obligations, voluntary communication and the Art. 6(2) forwarding and publication duties, data protection rules (Art. 7, 95/46 read as the GDPR), dates.",
     "version": "32017L1564"
   }
 }

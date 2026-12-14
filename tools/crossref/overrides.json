@@ -16,6 +16,14 @@
       "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023L2225"
     },
     {
+      "celex": "32008L0099",
+      "inForce": false,
+      "repealedBy": "32024L1203",
+      "effective": "2026-05-21",
+      "reason": "replaced by Directive (EU) 2024/1203 (Art. 26) for the Member States bound by it, whose transposition deadline is 21 May 2026 (Art. 28); the successor is already modelled in Environment/EnvironmentalCrime; CELLAR still flags it in force",
+      "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024L1203"
+    },
+    {
       "celex": "31985L0374",
       "inForce": false,
       "repealedBy": "32024L2853",

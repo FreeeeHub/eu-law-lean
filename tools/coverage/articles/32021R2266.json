@@ -1,0 +1,21 @@
+{
+  "32021R2266": {
+    "articles": [
+      "1",
+      "2",
+      "4",
+      "5",
+      "7"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "4",
+      "5",
+      "7"
+    ],
+    "note": "The Annex form is not modelled; producer categories are data",
+    "partly": [],
+    "version": "02021R2266-20240213"
+  }
+}

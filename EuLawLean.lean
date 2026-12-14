@@ -319,6 +319,8 @@ import EuLawLean.Food.FoodContactMaterialsTests
 import EuLawLean.Food.FoodHygiene
 import EuLawLean.Food.FoodHygieneTests
 import EuLawLean.Tax.DAC.DAC6
+import EuLawLean.Tax.DAC.DAC7Equivalence
+import EuLawLean.Tax.DAC.DAC7EquivalenceTests
 import EuLawLean.Tax.DAC.DAC7
 import EuLawLean.Tax.DAC.DAC8
 import EuLawLean.Tax.VAT.Basic

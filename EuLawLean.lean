@@ -557,6 +557,8 @@ import EuLawLean.Environment.WasteNonOECD
 import EuLawLean.Environment.WasteNonOECDTests
 import EuLawLean.Environment.OzoneDepletingSubstances
 import EuLawLean.Environment.OzoneDepletingSubstancesTests
+import EuLawLean.Environment.SoilMonitoring
+import EuLawLean.Environment.SoilMonitoringTests
 import EuLawLean.Environment.NatureRestoration
 import EuLawLean.Environment.NatureRestorationTests
 import EuLawLean.Environment.Nitrates

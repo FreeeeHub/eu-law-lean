@@ -1,0 +1,29 @@
+{
+  "32014R0215": {
+    "articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "covered": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "note": "Coefficients are in basis points and tracked by their exact numerator; the Annex tables are not modelled",
+    "partly": [],
+    "version": "02014R0215-20210313"
+  }
+}

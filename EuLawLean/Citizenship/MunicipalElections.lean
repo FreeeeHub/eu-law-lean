@@ -67,8 +67,8 @@ amendment. Pending proposals were not checked against their text; none is modell
   (c) a valid identity document, (d) a statement that he holds no office incompatible under
   Art. 6(2), (e) his last address in the home State.
 * Art. 10: information in good time on the action taken; remedies on similar terms as nationals.
-  Art. 11: information on the conditions and arrangements. Both are duties without a figure and
-  are modelled only as Boolean inputs.
+  Art. 11: information on the conditions and arrangements. Remedies are compared refusal by
+  refusal with those of nationals; good time means before the closing date of the roll.
 * Art. 12(1): where, on 1 January 1996, non-national Union citizens of voting age exceed 20 % of
   all Union citizens of voting age residing in a Member State, it may (a) restrict voting to those
   who have resided in that State for a minimum period not longer than the term of the
@@ -828,5 +828,44 @@ theorem witness :
 /-- Art. 16 of 31994L0080: the act is addressed to the Member States, which are bound by it;
     individuals are reached through the national measures. -/
 def art16Addressees : List String := ["Member States"]
+
+/-! ## Scope, information and remedies (Arts. 1, 10 and 11) -/
+
+/-- Art. 1(1): the Directive governs the exercise by a Union citizen residing in a Member State
+    of which he is not a national of the right to vote and stand in municipal elections there. -/
+def withinDirective (unionCitizen nationalOfResidenceState : Bool) : Bool :=
+  unionCitizen && !nationalOfResidenceState
+
+/-- Art. 1(2): the Directive does not affect a Member State's rules on its own nationals
+    residing abroad or on third-country nationals residing in it. -/
+inductive OtherVoter where
+  | nationalAbroad | thirdCountryNational
+  deriving DecidableEq, Repr
+
+def affectedByDirective : OtherVoter → Bool
+  | _ => false
+
+/-- Art. 10(2): the remedies open to a non-national are those the law of the State of residence
+    gives its nationals in the same position. Each refusal kind is checked separately. -/
+inductive Refusal where
+  | notEntered | entryRefused | candidacyRejected
+  deriving DecidableEq, Repr
+
+/-- Art. 10(2): the remedy available to the non-national for a refusal is the nationals'
+    remedy for that refusal (`some` remedy, or `none`). -/
+def remedyFor (nationalsRemedy : Refusal → Option String) (r : Refusal) : Option String :=
+  nationalsRemedy r
+
+/-- Art. 10(2): never fewer remedies than nationals ("similar terms"). -/
+theorem remedy_like_nationals (f : Refusal → Option String) (r : Refusal) :
+    remedyFor f r = f r := rfl
+
+/-- Art. 10(1): information on the action taken on an application must reach the person in
+    good time, here before the closing date for the roll or nominations (`deadline`). -/
+def informedInGoodTime (informedOn deadline : Date) : Bool := decide (informedOn < deadline)
+
+/-- Art. 11: voters and candidates within Art. 3 are informed in good time and in an
+    appropriate manner of the conditions and arrangements; both conditions are needed. -/
+def art11Met (inGoodTime appropriateManner : Bool) : Bool := inGoodTime && appropriateManner
 
 end EuLaw.Citizenship.MunicipalElections

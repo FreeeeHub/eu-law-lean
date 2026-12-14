@@ -157,4 +157,11 @@ def noBases : AssistanceRequest := { request with legalBases := false }
 #guard allDesignated MemberState.all
 #guard !allDesignated (MemberState.all.filter (· != .MT))
 
+-- Remaining duties of Arts. 5 to 8.
+#guard penaltiesOk false false false false && !penaltiesOk true true false true
+#guard codeStakeholders.length == 4
+#guard !({ forwardsToCompetentAuthority := true, informsUsers := false } : ContactPointConduct).ok
+#guard (commissionSteps { abuseOfRights := true, urgency := true, strictlyProportionate := true, relocalisation := true, durationDays := 200 }).length == 3
+#guard commissionSteps { abuseOfRights := true, urgency := true, strictlyProportionate := true, relocalisation := true, durationDays := 90 } == []
+
 end EuLaw.Digital.NonPersonalDataTests

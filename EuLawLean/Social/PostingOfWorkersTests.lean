@@ -226,4 +226,18 @@ def onward : OnwardPosting :=
 #guard Source.counts { generallyApplicable := true } .generallyApplicable
 #guard !Source.counts { mostRepresentative := true } .otherAgreement
 
+/-! ## Website, further terms, cooperation and enforcement (Arts. 3(1), 3(9), 3(10), 4, 5) -/
+
+#guard !({ publishedWithoutUndueDelay := true, transparent := true, includesRemunerationElements := true, includesLongTermTerms := true, accurateAndUpToDate := true, indicatesApplicableTerms := false } : NationalWebsite).compliant
+#guard websiteMitigates { publishedWithoutUndueDelay := true, transparent := true, includesRemunerationElements := true, includesLongTermTerms := true, accurateAndUpToDate := true, indicatesApplicableTerms := false }
+-- Art. 3(9): only for agency workers.
+#guard !furtherAgencyTermsAllowed electrician true
+#guard furtherAgencyTermsAllowed { electrician with measure := .hireOut } true
+#guard publicPolicyTermAllowed true true true && !publicPolicyTermAllowed true true false
+#guard !({ liaisonOfficeDesignated := true, notifiedToStatesAndCommission := true, answersReasonedRequests := true, tacklesAbuses := true, seeksMissingInformation := true, freeOfCharge := false } : Cooperation).compliant
+-- Art. 5: Finland and Poland are both responsible for the electrician's posting.
+#guard responsibleStates electrician == [.FI, .PL]
+#guard art5Compliant true true true true && !art5Compliant true true true false
+#guard shamPostingProtection true 120 100 == 120 && shamPostingProtection true 90 100 == 100
+
 end EuLaw.Social.PostingOfWorkersTests

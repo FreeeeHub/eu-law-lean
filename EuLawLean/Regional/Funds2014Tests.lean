@@ -218,4 +218,15 @@ def cbAlloc : Alloc := fun t => match t with
 #guard contribution 1000000 85 == 850000
 #guard minContributionMeets 200000 1000000 && !minContributionMeets 199999 1000000
 
+-- CF Art. 1(2).
+#guard cfSupportsGoal .investmentForGrowthAndJobs && !cfSupportsGoal .europeanTerritorialCooperation
+-- CF Art. 5(2): km of TEN-T rail, baseline 0, cumulative target for 2023.
+#guard ({ kind := .commonOutput, baseline := 0, latestData := false, targetYear := 2023, cumulativeQuantified := true } : Indicator).valid
+#guard !({ kind := .commonOutput, baseline := 12, latestData := false, targetYear := 2023, cumulativeQuantified := true } : Indicator).valid
+-- Art. 5(3): a result indicator with a 2023 qualitative target.
+#guard ({ kind := .programmeSpecificResult, baseline := 41, latestData := true, targetYear := 2023, cumulativeQuantified := false } : Indicator).valid
+-- Art. 6.
+#guard cfGoverningAct true == "Regulation (EC) No 1084/2006"
+#guard cfIndicatorDelegationAllowed true true && !cfIndicatorDelegationAllowed false true
+
 end EuLaw.Regional.Funds2014Tests

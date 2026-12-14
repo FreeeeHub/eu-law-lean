@@ -188,4 +188,13 @@ def frenchInBrussels : Citizen :=
 #guard !mayVote beUnits refDate frenchInBrussels
 #guard mayStand beUnits refDate frenchInBrussels
 
+-- Art. 1: a Belgian residing in France votes in French municipal elections under the Directive.
+#guard withinDirective true false && !withinDirective true true
+#guard !affectedByDirective .thirdCountryNational
+-- Art. 10(2): the same remedy as French voters.
+#guard remedyFor (fun _ => some "recours devant le tribunal judiciaire") .candidacyRejected == some "recours devant le tribunal judiciaire"
+-- Art. 10(1): informed on 2 March for a roll closing on 6 March.
+#guard informedInGoodTime ⟨2026, 3, 2⟩ ⟨2026, 3, 6⟩ && !informedInGoodTime ⟨2026, 3, 7⟩ ⟨2026, 3, 6⟩
+#guard !art11Met true false
+
 end EuLaw.Citizenship.MunicipalElectionsTests

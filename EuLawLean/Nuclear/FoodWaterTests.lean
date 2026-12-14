@@ -173,4 +173,14 @@ open Irradiation
 
 end Irradiation
 
+section DrinkingWaterGeneral
+open DrinkingWater
+-- Arts. 1, 2 and 4 of Directive 2013/51: tritium and radon left out of the ID.
+#guard subjectMatter.length == 4
+#guard radioactiveSubstance 1 && !radioactiveSubstance 0
+#guard indicativeDose [(.naturalOrArtificialOther, 40), (.tritium, 30), (.radon, 500), (.naturalOrArtificialOther, 25)] == 65
+#guard onExceedance true false == [.assessRisk] && onExceedance false true == []
+#guard !art4Compliant true true false
+end DrinkingWaterGeneral
+
 end EuLaw.Nuclear.FoodWaterTests

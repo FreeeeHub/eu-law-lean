@@ -158,6 +158,8 @@ def spouseInPortugal : FamilyMember38 :=
 
 -- Art. 43(2): the only other institution enters periods, own amount and pro rata amounts; it may
 -- return the first two at once if the pro rata calculation takes appreciably longer.
+#guard supportingDocumentsNeeded42 false
+#guard !supportingDocumentsNeeded42 true
 #guard firstReturn43 false true false false == [.periods, .ownAmount, .proRataAmounts]
 #guard firstReturn43 false true true true == [.periods, .ownAmount]
 -- Art. 43(3): one of several other institutions enters its periods first.

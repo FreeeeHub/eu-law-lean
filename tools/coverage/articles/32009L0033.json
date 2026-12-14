@@ -14,19 +14,19 @@
       "13"
     ],
     "covered": [
+      "1",
       "2",
       "3",
       "4",
       "5",
+      "8",
+      "9",
+      "10",
       "11",
       "12",
       "13"
     ],
     "note": "consolidated version 02009L0033-20240520 (Directive 2019/1161, Decision 2024/1254); the Annex still lists the United Kingdom; alternative-fuel and ILUC status are inputs",
-    "partly": [
-      "9",
-      "10"
-    ],
     "version": "02009L0033-20240520"
   }
 }

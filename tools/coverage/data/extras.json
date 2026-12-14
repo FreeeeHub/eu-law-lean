@@ -8,13 +8,13 @@
    "other (mostly pre-Lisbon)": 1749
   },
   "modelled_by_kind": {
-   "delegated": 23,
-   "implementing": 43,
-   "other (mostly pre-Lisbon)": 45
+   "delegated": 24,
+   "implementing": 46,
+   "other (mostly pre-Lisbon)": 46
   },
-  "modelled": 111,
+  "modelled": 116,
   "modelled_by_status": {
-   "formalised": 71,
+   "formalised": 76,
    "partial": 40
   },
   "chapters": [
@@ -94,7 +94,7 @@
     "chapter": "09",
     "name": "Taxation",
     "total": 21,
-    "modelled": 0,
+    "modelled": 5,
     "delegated": 5,
     "implementing": 15,
     "other (mostly pre-Lisbon)": 1
@@ -210,6 +210,16 @@
     "status": "formalised",
     "modules": "Food/QuickFrozenInspection",
     "title": "Commission Directive 92/2/EEC of 13 January 1992 laying down the sampling procedure and the Community method of analysis for the official control of the temperatures of quick-frozen foods intended for human consumption"
+   },
+   {
+    "celex": "31993R3199",
+    "act": "Reg 3199/93",
+    "by": "COM",
+    "kind": "other (mostly pre-Lisbon)",
+    "chapter": "09",
+    "status": "formalised",
+    "modules": "Tax/AlcoholDenaturing",
+    "title": "Commission Regulation (EC) No 3199/93 of 22 November 1993 on the mutual recognition of procedures for the complete denaturing of alcohol for the purposes of exemption from excise duty"
    },
    {
     "celex": "31994R1179",
@@ -540,6 +550,16 @@
     "status": "formalised",
     "modules": "Statistics/ConfidentialDataAccess",
     "title": "Commission Regulation (EU) No 557/2013 of 17 June 2013 implementing Regulation (EC) No 223/2009 of the European Parliament and of the Council on European Statistics as regards access to confidential data for scientific purposes and repealing Commission Regulation (EC) No 831/2002  Text with EEA relevance"
+   },
+   {
+    "celex": "32013R0612",
+    "act": "Reg 612/2013",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "09",
+    "status": "formalised",
+    "modules": "Tax/SEEDRegister",
+    "title": "Commission Implementing Regulation (EU) No 612/2013 of 25 June 2013 on the operation of the register of economic operators and tax warehouses, related statistics and reporting pursuant to Council Regulation (EU) No 389/2012 on administrative cooperation in the field of excise duties"
    },
    {
     "celex": "32013R0912",
@@ -1032,6 +1052,16 @@
     "title": "Commission Delegated Regulation (EU) 2021/2223 of 30 September 2021 supplementing Regulation (EU) 2019/817 of the European Parliament and of the Council with detailed rules on the operation of the central repository for reporting and statistics"
    },
    {
+    "celex": "32021R2266",
+    "act": "Reg 2021/2266",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "09",
+    "status": "formalised",
+    "modules": "Tax/ExciseCertificates",
+    "title": "Commission Implementing Regulation (EU) 2021/2266 of 17 December 2021 laying down rules for the application of Council Directive 92/83/EEC as regards the certification and self-certification of independent small producers of alcoholic beverages for excise duty purposes"
+   },
+   {
     "celex": "32022R0030",
     "act": "Reg 2022/30",
     "by": "COM del",
@@ -1092,6 +1122,16 @@
     "title": "Commission Delegated Regulation (EU) 2022/1172 of 4 May 2022 supplementing Regulation (EU) 2021/2116 of the European Parliament and of the Council with regard to the integrated administration and control system in the common agricultural policy and the application and calculation of administrative penalties for conditionality"
    },
    {
+    "celex": "32022R1636",
+    "act": "Reg 2022/1636",
+    "by": "COM del",
+    "kind": "delegated",
+    "chapter": "09",
+    "status": "formalised",
+    "modules": "Tax/ExciseMovementDocuments",
+    "title": "Commission Delegated Regulation (EU) 2022/1636 of 5 July 2022 supplementing Council Directive (EU) 2020/262 by establishing the structure and content of the documents exchanged in the context of movement of excise goods, and establishing a threshold for the losses due to the nature of the goods"
+   },
+   {
     "celex": "32022R1988",
     "act": "Reg 2022/1988",
     "by": "COM del",
@@ -1100,6 +1140,16 @@
     "status": "formalised",
     "modules": "Finance/CrowdfundingTransition, Crowdfunding",
     "title": "Commission Delegated Regulation (EU) 2022/1988 of 12 July 2022 extending the transitional period for continuing to provide crowdfunding services in accordance with national law as referred to in Article 48(1) of Regulation (EU) 2020/1503 of the European Parliament and of the Council (Text with EEA relevance)"
+   },
+   {
+    "celex": "32023R0823",
+    "act": "Reg 2023/823",
+    "by": "COM impl",
+    "kind": "implementing",
+    "chapter": "09",
+    "status": "formalised",
+    "modules": "Tax/DAC/DAC7Equivalence",
+    "title": "Commission Implementing Regulation (EU) 2023/823 of 13 April 2023 laying down detailed rules for implementing certain provisions of Council Directive 2011/16/EU as regards the assessment and determination of equivalence of information in an agreement between the competent authorities of a Member State and a non-Union jurisdiction"
    },
    {
     "celex": "32023R0914",

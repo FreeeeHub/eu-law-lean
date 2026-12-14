@@ -122,6 +122,8 @@ import EuLawLean.Migration.ReturnRegulation
 import EuLawLean.Migration.ReturnRegulationTests
 import EuLawLean.Migration.InformationPublicity
 import EuLawLean.Migration.InformationPublicityTests
+import EuLawLean.Migration.PaymentBalanceModels
+import EuLawLean.Migration.PaymentBalanceModelsTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure

@@ -24,12 +24,15 @@
       "5",
       "6",
       "7",
+      "8",
+      "9",
       "10",
+      "11",
       "12",
-      "13"
+      "13",
+      "14"
     ],
-    "note": "Art. 5(4) (misuse of insolvency proceedings), Arts. 8, 9, 11 and 14 not modelled",
-    "partly": [],
+    "note": "Art. 5(4) read as its effect: misused insolvency proceedings do not trigger Art. 5. Art. 8 as a floor; Arts. 9, 11 and 14 as simple checks.",
     "version": "02001L0023-20151009"
   }
 }

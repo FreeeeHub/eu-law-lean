@@ -709,4 +709,49 @@ theorem shares_sum (t : Nat) :
     epoShare t + statesShare t = t ∧ epoShare t ≤ statesShare t ∧ statesShare t ≤ epoShare t + 1 := by
   unfold statesShare epoShare; omega
 
+/-! ## Regulation 1260/2012: subject matter, definitions, court translations, entry into force
+    (Arts. 1, 2, 4(2), 4(3) and 7) -/
+
+/-- Art. 1: the Regulation implements the enhanced cooperation authorised by Decision
+    2011/167/EU, for translation arrangements only (the substance is in 1257/2012). -/
+inductive Reg1260Matter where
+  | translationArrangements
+  deriving DecidableEq, Repr
+
+/-- Art. 1 and Art. 7, last sentence: binding in the participating Member States only. -/
+def reg1260Binding (s : MemberState) : Bool := participating s
+
+/-- Art. 2(a): a European patent with unitary effect benefits from unitary effect in the
+    participating States by virtue of 1257/2012 (registration within the scope of `inScope`). -/
+def isUnitaryPatent (europeanPatent unitaryEffectRegistered : Bool) : Bool :=
+  europeanPatent && unitaryEffectRegistered
+
+/-- Art. 2(b): the language of the proceedings is one of the EPO's official languages
+    (Art. 14(3) EPC): `ProcLanguage`. -/
+def proceedingsLanguages : List ProcLanguage := [.en, .fr, .de]
+
+/-- Art. 4(1) and (2): who requests a full translation in a dispute and into which language. -/
+inductive TranslationRequest where
+  /-- Art. 4(1): an alleged infringer, at its choice of language (`infringerMayChoose`). -/
+  | byAllegedInfringer (infringementState domicile : MemberState) (l : Language)
+  /-- Art. 4(2): a competent court, into the language of its proceedings. -/
+  | byCourt (courtLanguage l : Language)
+
+/-- Art. 4(1) and (2): the proprietor must provide the full translation requested. -/
+def mustTranslate : TranslationRequest → Bool
+  | .byAllegedInfringer s d l => infringerMayChoose s d l
+  | .byCourt c l => c == l
+
+/-- Art. 4(3): who bears the cost of the translations of Art. 4(1) and (2). -/
+def translationCostBorneBy (_r : TranslationRequest) : String := "patent proprietor"
+
+/-- Art. 7(1): publication in OJ L 361 of 31 December 2012; entry into force on the twentieth
+    day following, 20 January 2013. -/
+def reg1260Published : Date := ⟨2012, 12, 31⟩
+def reg1260InForce : Date := reg1260Published.addDays 20
+
+/-- Art. 7(2): it applies from the same date as 1257/2012, 1 June 2023 (`applicationFrom`),
+    long after its entry into force. -/
+theorem reg1260_inForce_before_application : reg1260InForce < applicationFrom := by decide
+
 end EuLaw.IP.UnitaryPatent

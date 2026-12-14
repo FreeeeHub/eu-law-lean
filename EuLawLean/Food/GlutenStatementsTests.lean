@@ -88,4 +88,16 @@ private def infantProduct (kind : SpecificGroups.Kind) : Food :=
 #guard presentationAllowed (infantProduct .followOnFormula) { free with primary := [] }
 #guard presentationAllowed (infantProduct .processedCerealBasedFood) free
 
+-- Art. 2(a): the prolamin fraction of spelt (a Triticum species, Art. 2(b)) is gluten.
+private def speltGliadin : ProteinFraction :=
+  { grain := .triticum "spelta", fromDerivative := false, somePersonsIntolerant := true,
+    insolubleInWater := true, insolubleIn05MSodiumChloride := true }
+#guard speltGliadin.isGluten
+-- The same fraction from a derivative (wheat starch) is still gluten.
+#guard ({ speltGliadin with fromDerivative := true }).isGluten
+-- Maize zein is not gluten: maize is not a listed cereal.
+#guard !({ speltGliadin with grain := .other }).isGluten
+-- Water-soluble albumins of wheat are not gluten.
+#guard !({ speltGliadin with insolubleInWater := false }).isGluten
+
 end EuLaw.Food.GlutenStatements.Tests

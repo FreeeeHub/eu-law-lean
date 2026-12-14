@@ -214,10 +214,10 @@ Operative parts read on CELLAR on 13 December 2026:
 National conditions of entitlement and amounts; the content of Annexes VI and VIII (inputs);
 Art. 10 of Regulation 574/72 (overlap with rights not based on an occupation, rights under
 Arts. 77 and 78 against an activity in the State of residence, cost sharing of Art. 10(3)) and the
-procedures of that Regulation; Art. 94(9) (transitional rule for France); the agreements under
-Art. 8 themselves; the determination of the theoretical amount (Art. 46(2), an input reused from
-`SocialSecurity.PensionClaim`); a supplement where the State designated is not the State of
-residence, which the judgments read do not address.
+procedures of that Regulation; Art. 94(9) (transitional rule for France, in `OldFinalProvisions`);
+the agreements under Art. 8 themselves; the determination of the theoretical amount (Art. 46(2),
+an input reused from `SocialSecurity.PensionClaim`); a supplement where the State designated is
+not the State of residence, which the judgments read do not address.
 -/
 
 namespace EuLaw.Social.OldFamilyBenefits
@@ -501,8 +501,9 @@ def Payments76.total (p : Payments76) : Nat := p.residencePays + p.competentPays
     the amount it provides. Para. 2: if no application is made in the State of residence, the
     competent institution of the other State may (`useParagraph2`) apply para. 1 as if benefits
     were granted there. `none`: the right in the State of residence is not based on an occupation;
-    Art. 10(1)(a) of Regulation 574/72 then governs (not modelled). Case C-16/09 Schwemmer: no
-    rule lets the State of residence act as if the other State's benefits were granted. -/
+    Art. 10(1)(a) of Regulation 574/72 then governs (`OldImplementingProvisions`). Case C-16/09
+    Schwemmer: no rule lets the State of residence act as if the other State's benefits were
+    granted. -/
 def art76 (o : Overlap76) (useParagraph2 : Bool := true) : Option Payments76 :=
   if !o.byOccupation then none
   else if o.appliedThere then

@@ -935,6 +935,8 @@ import EuLawLean.Copyright.OrphanWorks
 import EuLawLean.Copyright.OrphanWorksTests
 import EuLawLean.Statistics.Education
 import EuLawLean.Statistics.EducationTests
+import EuLawLean.Statistics.CensusTopics
+import EuLawLean.Statistics.CensusTopicsTests
 import EuLawLean.Statistics.EuropeanStatistics
 import EuLawLean.Statistics.EuropeanStatisticsTests
 import EuLawLean.Statistics.Migration

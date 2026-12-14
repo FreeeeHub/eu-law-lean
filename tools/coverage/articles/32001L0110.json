@@ -18,21 +18,19 @@
     "covered": [
       "1",
       "2",
+      "3",
       "4",
+      "4a",
       "4b",
       "5",
+      "6",
       "7",
       "8",
       "9",
       "10",
       "11"
     ],
-    "note": "Art. 6 still refers to Art. 4(2), replaced by 2024/1438; Art. 4a feasibility studies and Art. 6(3) revocation not modelled; Art. 3 is a Boolean input.",
-    "partly": [
-      "3",
-      "4a",
-      "6"
-    ],
+    "note": "Art. 6 still refers to Art. 4(2), replaced by 2024/1438; its procedure is applied to the delegated acts of Art. 4a.",
     "version": "02001L0110-20260614"
   }
 }

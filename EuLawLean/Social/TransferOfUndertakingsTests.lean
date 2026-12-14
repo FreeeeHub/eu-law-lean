@@ -300,4 +300,9 @@ def noDelegate : InfoFacts :=
 #guard transposition98_50 > inForce
 #guard commissionAnalysisBefore == ⟨2006, 7, 17⟩
 
+-- Arts. 5(4), 8, 9, 11, 14.
+#guard arts3and4Apply {} ((({ proceedings := true, withViewToLiquidation := true, publicSupervision := true } : Insolvency)).effective true)
+#guard protectionApplied 3 5 == 5 && protectionApplied 3 1 == 3
+#guard judicialRouteAvailable "representative" false && !judicialRouteAvailable "competitor" true
+
 end EuLaw.Social.TransferOfUndertakingsTests

@@ -17,6 +17,7 @@
       "14"
     ],
     "covered": [
+      "1",
       "2",
       "3",
       "4",
@@ -31,10 +32,7 @@
       "13",
       "14"
     ],
-    "note": "Art. 1 (subject matter) only described in the module docstring; Art. 9 reuses the cable retransmission definition of InfoSoc",
-    "partly": [
-      "1"
-    ],
+    "note": "Art. 9 reuses the cable retransmission definition of InfoSoc",
     "version": "32019L0789"
   }
 }

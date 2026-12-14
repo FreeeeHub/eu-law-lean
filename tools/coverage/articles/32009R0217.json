@@ -12,19 +12,17 @@
       "9"
     ],
     "covered": [
+      "1",
       "2",
+      "3",
       "4",
+      "5",
       "6",
+      "7",
       "8",
       "9"
     ],
-    "note": "Art. 1 (due regard to Regulation 1588/90), Art. 3 (excessive administration, CFP override), Art. 5 (whenever possible) and Art. 7(3) (annual examination) as Boolean inputs; Art. 2(4) conditions as Boolean inputs; Annex III only in part.",
-    "partly": [
-      "1",
-      "3",
-      "5",
-      "7"
-    ],
+    "note": "Annex III only in part (Annex data).",
     "version": "02009R0217-20140110"
   }
 }

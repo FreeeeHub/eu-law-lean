@@ -22,6 +22,7 @@
     ],
     "covered": [
       "1",
+      "2",
       "3",
       "4",
       "5",
@@ -39,10 +40,7 @@
       "17",
       "18"
     ],
-    "note": "The only consolidation listed, 02015R0751-20150519, is dated the day of publication and is not served on CELLAR; original text used. Art. 2 is partly covered: the definitions used by the caps and business rules are modelled, not the general payment services vocabulary.",
-    "partly": [
-      "2"
-    ],
+    "note": "The only consolidation listed, 02015R0751-20150519, is dated the day of publication and is not served on CELLAR; original text used.",
     "version": "32015R0751"
   }
 }

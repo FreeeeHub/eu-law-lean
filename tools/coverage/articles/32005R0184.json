@@ -21,16 +21,18 @@
       "2",
       "3",
       "4",
+      "5",
       "6",
       "7",
       "8",
       "9",
+      "10",
       "11",
       "12",
-      "12a"
+      "12a",
+      "13"
     ],
-    "note": "Partial: Arts. 5, 10 and 13 left out, the Annexes not modelled",
-    "partly": [],
+    "note": "The Annexes are data, not modelled",
     "version": "02005R0184-20250101"
   }
 }

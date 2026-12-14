@@ -173,8 +173,7 @@ self-employed persons on 1 July 1982 is the one of `SelfEmployedExtension`, whos
 
 ## Not modelled
 
-Art. 1, points (h), (i), (l) to (q), (sa), (t) and (v) (names, or worded as Art. 1 of 883/2004
-and modelled there); the content of Annexes I, II and IIa (the Annex IIa entries are inputs:
+The content of Annexes I, II and IIa (the Annex IIa entries are inputs:
 every Member State of 2008 has one); Art. 4(3) (shipowner's liability, which Title III leaves
 intact); the notification and publication under Art. 97; the provision-level content of the
 Annex III entries (which article of which convention), except the time conditions of the
@@ -1396,5 +1395,86 @@ def netherlandsInvalidity (pension contribution : Nat) (contributes : Bool) : Na
 theorem netherlands_total (p c : Nat) (h : c ≤ p) : netherlandsInvalidity p c true + c = p := by
   simp [netherlandsInvalidity]
   omega
+
+/-! ## The remaining definitions of Art. 1
+
+Points (h), (i), (l) to (q), (sa), (t) and (v), which complete Art. 1. -/
+
+/-- Art. 1(h) and (i): residence is habitual residence, stay is temporary residence. -/
+inductive Presence where
+  | residence | stay
+  deriving DecidableEq, Repr
+
+/-- Art. 1(h), (i): the place where a person is habitually resident is their residence; any other
+    place where they are is a stay. -/
+def presenceAt (habitual : Bool) : Presence := if habitual then .residence else .stay
+
+/-- Art. 1(l), (m), (n): the competent authority (the minister responsible for social security),
+    the Administrative Commission of Art. 80 and an institution (the body administering all or
+    part of the legislation) are named bodies. -/
+inductive Body where
+  | competentAuthority | administrativeCommission | institution
+  deriving DecidableEq, Repr
+
+/-- Art. 1(o): the facts that make an institution competent. -/
+structure InstitutionFacts where
+  /-- Point (i): the person is insured with it when applying. -/
+  insuredWithAtApplication : Bool
+  /-- Point (ii): the person would be entitled to benefits from it if resident (or with family
+      resident) in its State. -/
+  entitledIfResident : Bool
+  /-- Point (iii): designated by the competent authority of the State concerned. -/
+  designated : Bool
+  /-- Point (iv), for employers' liability for accidents at work and occupational diseases: the
+      body or authority, or the employer or insurer, liable under that scheme. -/
+  liableUnderEmployersLiability : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 1(o): an institution is competent on any of the four grounds. -/
+def InstitutionFacts.competent (f : InstitutionFacts) : Bool :=
+  f.insuredWithAtApplication || f.entitledIfResident || f.designated ||
+    f.liableUnderEmployersLiability
+
+/-- Art. 1(o)(ii): an institution with which the person is not insured can still be competent. -/
+theorem competent_without_insurance :
+    (InstitutionFacts.mk false true false false).competent = true := rfl
+
+/-- Art. 1(p): the institution of the place of residence or stay is the one competent to provide
+    benefits there under its legislation, or, where none exists, the one designated by the
+    competent authority. -/
+def placeInstitution (competentThere designatedOne : Option Nat) : Option Nat :=
+  match competentThere with
+  | some i => some i
+  | none => designatedOne
+
+theorem placeInstitution_fallback (d : Option Nat) : placeInstitution none d = d := rfl
+
+/-- Art. 1(q): the competent State is the State where the competent institution is situated. -/
+def competentState (institutionSeat : MemberState) : MemberState := institutionSeat
+
+/-- Art. 1(sa): periods of residence are those defined or recognised as such by the legislation
+    under which they were completed or treated as completed. -/
+def isPeriodOfResidence (recognisedByThatLegislation : Bool) : Bool := recognisedByThatLegislation
+
+/-- Art. 1(t) and (v): the elements of "benefits and pensions" and death grants. -/
+inductive BenefitElement where
+  | publicFundsElement | revalorisation | supplementaryAllowance
+  /-- Lump sums paid in lieu of pensions. -/
+  | lumpSumInLieu
+  | reimbursementOfContributions
+  /-- Art. 1(v): a once-for-all payment on death. -/
+  | deathGrant
+  deriving DecidableEq, Repr
+
+/-- Art. 1(t): every element listed is part of "benefits and pensions" (subject to Title III). -/
+def isBenefitOrPension : BenefitElement → Bool
+  | .deathGrant => false
+  | _ => true
+
+/-- Art. 1(v): a death grant excludes the lump sums of point (t). -/
+def isDeathGrant (onceForAll onDeath lumpSumOfPointT : Bool) : Bool :=
+  onceForAll && onDeath && !lumpSumOfPointT
+
+theorem lumpSum_not_deathGrant : isDeathGrant true true true = false := rfl
 
 end EuLaw.Social.OldCoordinationPrinciples

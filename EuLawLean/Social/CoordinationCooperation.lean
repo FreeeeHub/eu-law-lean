@@ -33,7 +33,8 @@ consolidated text `02009R0987-20261101`).
    body of another Member State.
 7. Art. 82, with Art. 87(1), (2) and (6) of Regulation 987/2009: medical examinations in another
    Member State, the binding findings and the refund of their cost.
-8. Art. 83: the version of Annex XI applicable on a date.
+8. Art. 83: the version of Annex XI applicable on a date, and the Annex XI entries applied to the
+   outcome of the general rules (the entries are Annex data).
 9. Art. 84: recovery with the guarantees and privileges of the Member State where it takes place,
    recognition of enforceable decisions, and the rank of a foreign institution's claim in
    enforcement, bankruptcy or settlement proceedings (non-discrimination proved on a
@@ -524,6 +525,21 @@ def annexXIAmended (d : Date) : Bool := decide (annexXIAmendment ≤ d)
 
 /-- On 12 December 2026 the amended Annex XI applies. -/
 theorem annexXI_amended_now : annexXIAmended ⟨2026, 12, 12⟩ = true := by decide
+
+/-- Art. 83: the legislation of a Member State is implemented with the special provisions of
+    Annex XI for that State, where there are any, applied to the outcome of the general rules;
+    for a State with no entry in Annex XI the general rules apply unchanged. The entries
+    themselves are Annex data, passed as a function. -/
+def implement {α : Type} (general : α) (annexXIEntry : Option (α → α)) : α :=
+  match annexXIEntry with
+  | some f => f general
+  | none => general
+
+/-- Art. 83: no Annex XI entry, no special provision. -/
+theorem implement_none {α : Type} (g : α) : implement g none = g := rfl
+
+/-- Art. 83: an Annex XI entry displaces the general outcome for that State. -/
+theorem implement_some {α : Type} (g : α) (f : α → α) : implement g (some f) = f g := rfl
 
 /-! ## Collection of contributions and recovery of benefits (Art. 84) -/
 

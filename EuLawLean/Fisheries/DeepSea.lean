@@ -780,4 +780,43 @@ theorem permit_lapsed_outside (r : PermitReading) {issued : Date} (v : Venue)
   have h : decide ((⟨2018, 1, 13⟩ : Date) ≤ permitValidityEnd) = false := by decide
   simp only [permitValid, hi, h, hv, ↓reduceIte, Bool.and_false, Bool.or_false]
 
+/-! ## Detailed rules, observer duties, follow-up and committee (Arts. 6, 8, 10 and 11) -/
+
+/-- Arts. 6(4) and 8(3): detailed rules are adopted under the procedure of Art. 11(2), the
+    management procedure (Arts. 4 and 7 of Decision 1999/468/EC): measures apply at once, but
+    if not in accordance with the committee opinion the Council may take a different decision
+    within three months of communication. -/
+def managementOutcome (inAccordanceWithOpinion councilDecidedWithin3Months : Bool) : Bool :=
+  inAccordanceWithOpinion || !councilDecidedWithin3Months
+
+/-- Art. 11(1), (3): the committee of Art. 17 of Regulation 3760/92 (now Art. 47 of Regulation
+    1380/2013), which adopts its rules of procedure. -/
+def committeeOf : String := "Committee for Fisheries and Aquaculture"
+
+/-- Art. 8(4): the observer's three duties: an independent logbook of the Art. 5 information,
+    the report within 20 days (copy to the Commission on request within 30 days), and the
+    additional duties of the sampling plan. -/
+structure ObserverDuties where
+  independentLogbook : Bool
+  reportWithin20Days : Bool
+  copyWithin30DaysOnRequest : Bool
+  samplingPlanDuties : Bool
+  deriving DecidableEq, Repr
+
+def ObserverDuties.fulfilled (d : ObserverDuties) : Bool :=
+  d.independentLogbook && d.reportWithin20Days && d.copyWithin30DaysOnRequest &&
+    d.samplingPlanDuties
+
+/-- Art. 8(1), (2): observers are assigned to permit vessels under a sampling plan that ensures
+    representative data and is approved by the Commission. -/
+def observerAssignmentValid (permitVessel planApproved representative : Bool) : Bool :=
+  permitVessel && planApproved && representative
+
+/-- Art. 10: on the basis of the report the Commission proposes any necessary amendments; a
+    proposal is due only where the report finds amendments necessary. -/
+def amendmentProposalDue (reportFindsNeed : Bool) : Bool := reportFindsNeed
+
+/-- Art. 6(1): the report goes to both the flag and the coastal Member State. -/
+def positionReportRecipients (flag coastal : String) : List String := [flag, coastal]
+
 end EuLaw.Fisheries.DeepSea

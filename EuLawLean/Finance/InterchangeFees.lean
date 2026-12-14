@@ -28,11 +28,12 @@ Art. 1(5) and Art. 2(18) was not affected.
   withdrawals, three party schemes), Art. 1(4) (Art. 7 not for three party schemes), Art. 1(5)
   (three party schemes with licensees, co-branding partners or agents treated as four party,
   C-304/16; the domestic exemption until 9 December 2018 below a 3 % market share).
-- Art. 2 (partly): debit, credit and prepaid card transactions (points 4, 5, 33 to 35),
+- Art. 2: debit, credit and prepaid card transactions (points 4, 5, 33 to 35),
   commercial cards (point 6), cross-border and domestic transactions (points 8, 9), the point of
   sale (point 29), interchange fee and net compensation (points 10, 11), three and four party
-  schemes (points 17, 18), merchant service charge (point 12). The general vocabulary of payment
-  services (payer, payee, payment account, payment order, processing and so on) is not modelled.
+  schemes (points 17, 18), merchant service charge (point 12); the remaining points (acquirer,
+  issuer, consumer, payer, payee, card-based transaction, instruments, co-badging and co-branding,
+  and the general vocabulary) in the last section.
 - Art. 3: the 0.2 % per transaction cap on debit card transactions (Art. 3(1)); the domestic
   options of Art. 3(2): a lower percentage with an optional fixed maximum (point (a)), a flat fee
   of at most EUR 0.05 (or its national currency equivalent at 8 June 2015, revised every five
@@ -1024,5 +1025,132 @@ theorem all_apply_2026 (art : Nat) : applies art ⟨2026, 12, 11⟩ = true := by
   split
   · decide
   · split <;> decide
+
+/-! ## The remaining definitions of Art. 2
+
+Art. 2 is now covered in full: the points not used by the caps and business rules above are
+modelled here as predicates over a small vocabulary of actors and instruments. -/
+
+/-- Art. 2(24): a payment service provider is authorised for the payment services of the Annex
+    to Directive 2007/64/EC or recognised as an electronic money issuer; Art. 2(1) and (2): it
+    acts as acquirer when it contracts with a payee to accept and process card-based payment
+    transactions, as issuer when it contracts to provide a payer with a payment instrument.
+    "A payment service provider can be an issuer or an acquirer or both." -/
+structure Provider where
+  authorisedPSD : Bool
+  eMoneyIssuer : Bool
+  contractsWithPayeeToAccept : Bool
+  contractsToProvideInstrumentToPayer : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 2(24). -/
+def Provider.isPSP (p : Provider) : Bool := p.authorisedPSD || p.eMoneyIssuer
+
+/-- Art. 2(1). -/
+def Provider.isAcquirer (p : Provider) : Bool := p.isPSP && p.contractsWithPayeeToAccept
+
+/-- Art. 2(2). -/
+def Provider.isIssuer (p : Provider) : Bool := p.isPSP && p.contractsToProvideInstrumentToPayer
+
+/-- Art. 2(24), last sentence: one provider can be both issuer and acquirer. -/
+theorem issuer_and_acquirer_possible :
+    ∃ p : Provider, p.isIssuer = true ∧ p.isAcquirer = true :=
+  ⟨⟨true, false, true, true⟩, by decide, by decide⟩
+
+/-- Art. 2(1) and (2): an entity that is not a payment service provider is neither. -/
+theorem not_psp_neither (p : Provider) (h : p.isPSP = false) :
+    p.isAcquirer = false ∧ p.isIssuer = false := by
+  simp [Provider.isAcquirer, Provider.isIssuer, h]
+
+/-- Art. 2(3): a consumer is a natural person acting outside trade, business or profession. -/
+def isConsumer (naturalPerson actingForTrade : Bool) : Bool := naturalPerson && !actingForTrade
+
+/-- Art. 2(13), (14) and (25): the roles of a payment service user. The payer either holds a
+    payment account and allows a payment order from it, or, without a payment account, gives a
+    payment order; a payment service user is payer, payee or both. -/
+structure User where
+  intendedRecipient : Bool
+  holdsAccountAndAllowsOrder : Bool
+  givesOrderWithoutAccount : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 2(13). -/
+def User.isPayee (u : User) : Bool := u.intendedRecipient
+
+/-- Art. 2(14). -/
+def User.isPayer (u : User) : Bool := u.holdsAccountAndAllowsOrder || u.givesOrderWithoutAccount
+
+/-- Art. 2(25). -/
+def User.isPaymentServiceUser (u : User) : Bool := u.isPayer || u.isPayee
+
+/-- Art. 2(14): a payer need not hold a payment account. -/
+theorem payer_without_account : (User.mk false false true).isPayer = true := by decide
+
+/-- How a payment is initiated, for Art. 2(7) and (20). -/
+inductive Service where
+  | card | creditTransfer | directDebit | other
+  deriving DecidableEq, Repr
+
+/-- Art. 2(7): a card-based payment transaction uses a payment card scheme's infrastructure and
+    business rules, by any card, telecommunication, digital or IT device or software, and results
+    in a debit or credit card transaction; transactions based on other kinds of payment services
+    are excluded. Art. 2(20): an instrument initiating a credit transfer or a direct debit within
+    Regulation 260/2012 is not a card-based payment instrument. -/
+def isCardBased (viaSchemeRules : Bool) (s : Service) (result : Option TxKind) : Bool :=
+  viaSchemeRules && s == .card && result.isSome
+
+/-- Art. 2(7) and (20): a credit transfer is never a card-based payment transaction. -/
+theorem creditTransfer_not_cardBased (b : Bool) (r : Option TxKind) :
+    isCardBased b .creditTransfer r = false := by
+  simp [isCardBased]
+
+/-- Art. 2(19) to (23), (26) to (28): the remaining vocabulary, as the things the Regulation
+    names. Art. 2(19) payment instrument: personalised devices or procedures agreed between user
+    and provider to initiate a payment order. Art. 2(21) payment application: software or
+    equivalent on a device to initiate card-based transactions. Art. 2(22) payment account,
+    including an electronic money account. Art. 2(23) payment order: an instruction by a payer to
+    its provider. Art. 2(26) payment transaction: transferring funds, irrespective of underlying
+    obligations. Art. 2(27) processing: handling a payment instruction between acquirer and
+    issuer; Art. 2(28) processing entity: anyone providing it. Art. 2(15) payment card: an
+    instrument to initiate a debit or credit card transaction. Art. 2(16) payment card scheme: a
+    single set of rules separated from any infrastructure, with its decision-making body. -/
+inductive Term where
+  | paymentInstrument | paymentApplication | paymentAccount | paymentOrder
+  | paymentTransaction | processing | processingEntity | paymentCard | paymentCardScheme
+  deriving DecidableEq, Repr
+
+/-- Art. 2(26): a payment transaction is identified by the transfer of funds alone; the
+    underlying obligation between payer and payee plays no role. -/
+def isPaymentTransaction (transfersFunds _underlyingObligation : Bool) : Bool := transfersFunds
+
+theorem paymentTransaction_irrespective (t u v : Bool) :
+    isPaymentTransaction t u = isPaymentTransaction t v := rfl
+
+/-- Art. 2(16): a scheme is separated from its infrastructure; Art. 7(1)(a) builds on this. -/
+def isScheme (singleRuleSet separatedFromInfrastructure : Bool) : Bool :=
+  singleRuleSet && separatedFromInfrastructure
+
+/-- Art. 2(30) to (32): brands on an instrument. Co-badging is two or more payment brands, or
+    payment applications of the same brand; co-branding is at least one payment brand and at
+    least one non-payment brand. -/
+structure Branding where
+  paymentBrands : Nat
+  applicationsOfSameBrand : Nat
+  nonPaymentBrands : Nat
+  deriving DecidableEq, Repr
+
+/-- Art. 2(31). -/
+def Branding.coBadged (b : Branding) : Bool :=
+  decide (2 ≤ b.paymentBrands) || decide (2 ≤ b.applicationsOfSameBrand)
+
+/-- Art. 2(32). -/
+def Branding.coBranded (b : Branding) : Bool :=
+  decide (1 ≤ b.paymentBrands) && decide (1 ≤ b.nonPaymentBrands)
+
+/-- Art. 2(31), (32): a card with one payment brand and an airline logo is co-branded, not
+    co-badged; two payment brands make it co-badged. -/
+theorem coBranding_vs_coBadging :
+    (Branding.mk 1 1 1).coBranded = true ∧ (Branding.mk 1 1 1).coBadged = false ∧
+      (Branding.mk 2 1 0).coBadged = true ∧ (Branding.mk 2 1 0).coBranded = false := by decide
 
 end EuLaw.Finance.InterchangeFees

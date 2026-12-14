@@ -41,8 +41,10 @@ Assumptions:
 * The EES start date is an input; day counts are counted from it.
 * The estimated number of border crossings and the percentage registered are inputs.
 
-Not modelled in detail: Art. 5 (the other derogations from Regulations 2017/2226 and 2016/399)
-and Art. 6 (access to the EES data).
+* Art. 5: the other derogations (systematic stamping, which of stamp and EES data prevails, the
+  presumption of irregular stay and its rebuttal, VIS access, disregarded outputs, suspended
+  provisions, the transitional period, the border check regime, the Programme Management
+  Board). Art. 6: access to the EES data (incompleteness, carriers, completion, Frontex).
 -/
 
 namespace EuLaw.Migration.EntryExitProgressive
@@ -243,5 +245,162 @@ theorem cease_before_210 (start : Date) : start.addDays 180 ≤ sunset210 start 
 theorem sunsets_ordered (start : Date) :
     start.addDays 210 ≤ start.addDays 330 ∧ start.addDays 330 ≤ start.addDays 360 := by
   constructor <;> (unfold Date.addDays; exact ofDays_le_ofDays (Nat.add_le_add_left (by decide) _))
+
+/-! ## Other derogations (Art. 5) -/
+
+/-- Art. 5(1): the rules of Art. 5 apply during the progressive start whatever way a Member State
+    chooses to start operating the EES. -/
+def art5Applies (_wayOfStart : Nat) (duringProgressiveStart : Bool) : Bool := duringProgressiveStart
+
+/-- Art. 5(2): travel documents of third-country nationals within Art. 2(1) and (2) of
+    Regulation 2017/2226 are stamped systematically on entry and exit. -/
+def mustStamp (inScope2017_2226 : Bool) : Bool := inScope2017_2226
+
+/-- Art. 5(3): what the authority has before it when entering, amending, erasing or consulting. -/
+inductive Evidence where
+  /-- No relevant EES data. -/
+  | noEESData
+  /-- Discrepancy between a file with biometric data and the stamp. -/
+  | biometricFileVsStamp
+  /-- The stamp is missing. -/
+  | stampMissing
+  /-- Discrepancy between a file without biometric data and the stamp. -/
+  | nonBiometricFileVsStamp
+  /-- A case of Art. 16(4) of Regulation 2017/2226. -/
+  | art16_4Case
+  deriving DecidableEq, Repr
+
+/-- Art. 5(3): which source prevails. -/
+inductive Prevails where
+  | stamp | eesData | caseByCase
+  deriving DecidableEq, Repr
+
+/-- Art. 5(3)(a) to (c). -/
+def prevails : Evidence → Prevails
+  | .noEESData => .stamp
+  | .biometricFileVsStamp => .eesData
+  | .stampMissing => .eesData
+  | .nonBiometricFileVsStamp => .caseByCase
+  | .art16_4Case => .caseByCase
+
+/-- Art. 5(3), last subparagraph: no adverse decision solely because no entry or exit is
+    registered in the EES. -/
+def adverseDecisionAllowed (onlyGroundIsMissingRegistration : Bool) : Bool :=
+  !onlyGroundIsMissingRegistration
+
+/-- Art. 5(4): the facts for the presumption of irregular stay. -/
+structure PresenceFacts where
+  stamped : Bool
+  hasEESFile : Bool
+  /-- Second subparagraph: credible evidence of free movement, a residence permit or a long-stay
+      visa. -/
+  freeMovementOrPermitShown : Bool
+  /-- Third subparagraph: credible evidence of respecting the short-stay duration. -/
+  shortStayRespectedShown : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 5(4): the authorities may presume irregular stay without stamp and without EES file,
+    unless the person shows free movement or a permit or long-stay visa, or rebuts it. -/
+def mayPresumeIrregular (f : PresenceFacts) : Bool :=
+  !f.stamped && !f.hasEESFile && !f.freeMovementOrPermitShown && !f.shortStayRespectedShown
+
+/-- Art. 5(4): a stamp alone prevents the presumption. -/
+theorem stamp_prevents_presumption (f : PresenceFacts) (h : f.stamped = true) :
+    mayPresumeIrregular f = false := by simp [mayPresumeIrregular, h]
+
+/-- Art. 5(4), fourth subparagraph: once rebutted, the tasks the authorities may perform. -/
+inductive FollowUp where
+  | createFile | updateLastRecord | eraseUnderArt35
+  deriving DecidableEq, Repr
+
+/-- Art. 5(5): how the VIS is accessed at a border crossing point. -/
+inductive VISAccess where
+  | throughEESInteroperability | direct
+  deriving DecidableEq, Repr
+
+/-- Art. 5(5): interoperability only where the EES is operated and not suspended under Art. 7;
+    otherwise direct access continues. -/
+def visAccess (eesOperatedHere eesSuspended : Bool) : VISAccess :=
+  if eesOperatedHere && !eesSuspended then .throughEESInteroperability else .direct
+
+/-- Art. 5(6): the outputs disregarded during the progressive start. -/
+def disregarded : List String := ["automated calculator", "list of overstayers"]
+
+/-- Art. 5(7): processing under this Regulation is not unlawful for Arts. 45 and 48 of
+    Regulation 2017/2226. -/
+def processingLawful (underThisRegulation : Bool) : Bool := underThisRegulation
+
+/-- Art. 5(8): verification under Art. 23 of Regulation 2017/2226 is carried out where the EES
+    is operated with biometric functionalities, self-service systems included. -/
+def art23Verification (biometricFunctionalities : Bool) : Bool := biometricFunctionalities
+
+/-- Art. 5(9) to (11): information to travellers: the supplemented template, the EES website
+    adapted by the Commission and the information campaign. -/
+inductive Information where
+  | templateSupplement | websiteAdapted | campaignAdapted
+  deriving DecidableEq, Repr
+
+/-- Art. 5(12): the provisions suspended during the progressive start, as (regulation, article)
+    pairs: Arts. 11(3), 12(1) and (2), 13(1) and (2), 20 and 21 of 2017/2226 and Art. 8(9) of
+    2016/399 (Art. 5(14), last subparagraph, adds Arts. 9(3) and 12 of 2016/399). -/
+def suspended : List (String × String) :=
+  [("2017/2226", "11(3)"), ("2017/2226", "12(1)"), ("2017/2226", "12(2)"),
+    ("2017/2226", "13(1)"), ("2017/2226", "13(2)"), ("2017/2226", "20"), ("2017/2226", "21"),
+    ("2016/399", "8(9)"), ("2016/399", "9(3)"), ("2016/399", "12")]
+
+/-- Art. 5(13): the transitional period of Art. 22 of 2017/2226 and Art. 12a of 2016/399 starts
+    the first day after the end of the progressive start. -/
+def transitionalPeriodStart (start : Date) : Date := (ceaseDate start).addDays 1
+
+/-- Art. 5(14): the border check regime at a crossing point. -/
+inductive CheckRegime where
+  /-- First subparagraph: the Schengen Borders Code as on the day before the EES start. -/
+  | codeAsBeforeEES
+  /-- Second subparagraph: both Regulations. -/
+  | eesAndCode
+  /-- Third subparagraph: both, without the biometric verification provisions. -/
+  | eesAndCodeWithoutBiometrics
+  deriving DecidableEq, Repr
+
+/-- Art. 5(14). -/
+def checkRegime (eesOperated biometric : Bool) : CheckRegime :=
+  if !eesOperated then .codeAsBeforeEES
+  else if biometric then .eesAndCode else .eesAndCodeWithoutBiometrics
+
+/-- Art. 5(15): the eu-LISA Programme Management Board continues until the end of the
+    progressive start, by derogation from Art. 37 of 2017/2226. -/
+def boardActive (start d : Date) : Bool := decide (d ≤ ceaseDate start)
+
+/-! ## Access to the EES data (Art. 6) -/
+
+/-- Art. 6(1): those who take the possible incompleteness of the data into account. -/
+inductive DataUser where
+  | nationalAuthorityOrEuropol | communicatingAuthority | etiasCentralUnit | statistics
+  deriving DecidableEq, Repr
+
+/-- Art. 6(1)(a) to (d): every listed user takes incompleteness into account. -/
+def takesIncompletenessIntoAccount (_ : DataUser) : Bool := true
+
+/-- Art. 6(2), first subparagraph: carriers may use the web service from the 90th day of the
+    progressive start (day 1 being the start). -/
+def webServiceFrom (start : Date) : Date := start.addDays 89
+
+/-- Art. 6(2): carriers verify stamps during the progressive start and for 180 days after its
+    end. -/
+def carriersVerifyStamps (start d : Date) : Bool :=
+  decide (start ≤ d) && decide (d ≤ (ceaseDate start).addDays 180)
+
+/-- Art. 6(2): with a start on 12 October 2025, stamps are still verified 180 days after the end
+    of the progressive start, and no longer the day after. -/
+theorem stamps_after_end :
+    carriersVerifyStamps ⟨2025, 10, 12⟩ ((ceaseDate ⟨2025, 10, 12⟩).addDays 180) = true ∧
+      carriersVerifyStamps ⟨2025, 10, 12⟩ ((ceaseDate ⟨2025, 10, 12⟩).addDays 181) = false := by
+  decide
+
+/-- Art. 6(3): personal data are completed only to the extent possible. -/
+def completeTo (needed available : Nat) : Nat := min needed available
+
+/-- Art. 6(4): Frontex staff have no access for risk analyses or vulnerability assessments. -/
+def frontexRiskAnalysisAccess : Bool := false
 
 end EuLaw.Migration.EntryExitProgressive

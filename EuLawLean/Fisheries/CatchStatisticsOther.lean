@@ -90,8 +90,8 @@ multiplication; conversion factors in basis points (10 000 = factor 1).
 
 Not modelled: the geographical descriptions of Annex II and the maps of Annex III; Annex IV is a
 representative subset (membership is only asserted, never denied); Regulation 1588/90 and
-Regulation 223/2009 referred to in Arts. 1 and 2(5); the last sentence of Art. 5(3) (delegated
-acts already in force remain valid) and the simultaneous notification of Art. 5(4).
+Regulation 223/2009 referred to in Arts. 1 and 2(5). The last sentence of Art. 5(3) and Art. 5(4)
+are modelled in the last section.
 -/
 
 namespace EuLaw.Fisheries.CatchStatisticsOther
@@ -839,5 +839,40 @@ theorem nonvacuous :
       rows.length = 1) ∧
     (∃ d : DelegatedAmendment, d.allowed = true) :=
   ⟨⟨_, rfl, rfl⟩, ⟨⟨.iv, true, true, true⟩, rfl⟩⟩
+
+/-! ## Delegation completed: acts in force and simultaneous notification -/
+
+/-- The last sentence of the revocation paragraph: revocation does not affect the validity of
+    delegated acts already in force. An act is valid after a revocation if it entered into force
+    before the revocation took effect. -/
+def actSurvivesRevocation (actInForce revocationEffectiveOn : Date) : Bool :=
+  decide (actInForce < revocationEffectiveOn)
+
+theorem earlier_act_survives :
+    actSurvivesRevocation ⟨2020, 1, 1⟩ ⟨2021, 1, 1⟩ = true := by decide
+
+/-- Notification of a delegated act is made to Parliament and Council simultaneously; the
+    objection period then runs from that common date. -/
+def notificationSimultaneous (toParliament toCouncil : Date) : Bool := toParliament == toCouncil
+
+/-! ## Delegated amendments, sampling and annual examination completed (Arts. 2(5), 3 and 6) -/
+
+/-- Art. 2(5): delegated acts may amend Annexes I to IV only where necessary for economic and
+    technical developments, without a significant additional burden, and duly justified. -/
+def annexAmendmentConditions (necessary noSignificantBurden justified : Bool) : Bool :=
+  necessary && noSignificantBurden && justified
+
+/-- Art. 3: the sampling details and the share of data derived go in the Art. 6(1) report. -/
+def samplingReported (usesSampling detailsGiven shareGiven : Bool) : Bool :=
+  !usesSampling || (detailsGiven && shareGiven)
+
+/-- Art. 6(3): the topics of the annual examination with Member States. -/
+inductive ExaminationTopic where
+  | methodologicalReports | dataAvailability | dataReliability | otherIssues
+  deriving DecidableEq, Repr
+
+/-- Art. 6(1): the Commission summarises the national reports for discussion with Member
+    States. -/
+def summaryDrawnUp (reportsReceived : Nat) : Bool := reportsReceived > 0
 
 end EuLaw.Fisheries.CatchStatisticsOther

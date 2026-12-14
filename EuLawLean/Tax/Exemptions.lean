@@ -387,6 +387,33 @@ theorem reduced_narrows (o : Options) (h : o.Valid) (c : Consignment) (p : Produ
 theorem cigarettes_between_traveller_limits :
     40 < limit .cigarettes ∧ limit .cigarettes < 200 := by decide
 
+/-! ### Annual conversion, communication, repeal, entry into force (Arts. 4(1), 5 to 8) -/
+
+/-- Art. 4(1): the national-currency equivalent is fixed once a year, at the rate of the first
+    working day of October, applying from 1 January of the following year. -/
+def conversionApplies (rateYear : Nat) : Date := ⟨rateYear + 1, 1, 1⟩
+
+theorem october2025_rate_applies_2026 : conversionApplies 2025 = ⟨2026, 1, 1⟩ := rfl
+
+/-- Art. 5: main national provisions are communicated to the Commission, which informs the other
+    Member States. -/
+def communicationDone (toCommission forwardedToOthers : Bool) : Bool :=
+  toCommission && forwardedToOthers
+
+/-- Art. 6: Directive 78/1035/EEC is repealed; references are read through the correlation table
+    of Annex II (input mapping). -/
+def repealedDirective : String := "78/1035/EEC"
+
+/-- Art. 7: in force on the 20th day following publication in OJ L 286 of 17 October 2006. -/
+def published : Date := ⟨2006, 10, 17⟩
+
+def inForce : Date := published.addDays 20
+
+theorem inForce_date : inForce = ⟨2006, 11, 6⟩ := by decide
+
+/-- Art. 8: addressed to the Member States. -/
+def addressees : List String := ["Member States"]
+
 end SmallConsignments
 
 /-! ## Directive 2009/132/EC: VAT exemption on final importation of certain goods -/

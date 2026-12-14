@@ -1146,4 +1146,57 @@ theorem objection_example :
     objectionEnd ⟨2027, 1, 15⟩ false = ⟨2027, 3, 15⟩ ∧
     objectionEnd ⟨2027, 1, 15⟩ true = ⟨2027, 5, 15⟩ := by decide
 
+/-! ## Production processes, checks and information completed (Arts. 4, 31 and 32) -/
+
+/-- Art. 4(3): the method of analysis to use. Union methods are based on OIV methods unless
+    these would be ineffective or inappropriate; pending Union methods, those allowed by the
+    Member State apply. -/
+inductive Method where
+  | unionBasedOnOIV | unionOther | national
+  deriving DecidableEq, Repr
+
+/-- Art. 4(3). -/
+def methodToUse (unionMethodAdopted oivRelevantAndEffective : Bool) : Method :=
+  if !unionMethodAdopted then .national
+  else if oivRelevantAndEffective then .unionBasedOnOIV else .unionOther
+
+theorem national_pending : methodToUse false true = .national := rfl
+
+/-- Art. 4(2): the Commission takes account of consumers' expectations and of the OIV processes
+    when establishing authorised production processes. -/
+def processDelegatedActInOrder (consumerExpectations oivProcessesConsidered : Bool) : Bool :=
+  consumerExpectations && oivProcessesConsidered
+
+/-- Art. 4(1) and (4): a product complies when made under Annexes I and II and when its
+    grapevine products respect the oenological practices and restrictions of Arts. 74, 75(4)
+    and 80 of Regulation 1308/2013. -/
+def productionCompliant (annexesIandII oenologicalPractices1308 : Bool) : Bool :=
+  annexesIandII && oenologicalPractices1308
+
+/-- Art. 31(1): each Member State is responsible for checks and designates the competent
+    authority or authorities under Regulation 882/2004 (now Regulation 2017/625). -/
+def checksOrganised (competentAuthorityDesignated measuresTaken : Bool) : Bool :=
+  competentAuthorityDesignated && measuresTaken
+
+/-- Art. 32(1): who may receive information notified between Member States and the Commission. -/
+inductive Recipient where
+  | memberStateOrCommission | thirdCountryAuthority | generalPublic
+  deriving DecidableEq, Repr
+
+/-- Art. 32(1): the information is notified between Member States and the Commission; where
+    appropriate it may also go to third-country authorities or be made public. -/
+def mayReceive (appropriate : Bool) : Recipient → Bool
+  | .memberStateOrCommission => true
+  | _ => appropriate
+
+/-- Art. 32(2)(a) to (d): the matters a delegated act on notifications may lay down. -/
+inductive NotificationRule where
+  | natureAndType | methods | accessRights | publication
+  deriving DecidableEq, Repr
+
+/-- Art. 32(3)(a) to (c): the matters of the implementing acts on information. -/
+inductive InformationImplementing where
+  | providing | managementContentFormTiming | transmissionAndAvailability
+  deriving DecidableEq, Repr
+
 end EuLaw.Food.AromatisedWine

@@ -84,8 +84,8 @@ Commercial Practices Directive; it is not adopted and is not modelled.
 * Art. 8b amounts are in whole euros; 4 % compliance is checked as `100 * max ≥ 4 * turnover`,
   with no rounding, and the smallest compliant maximum is `4 * turnover / 100` rounded up.
 
-Not modelled: Art. 7(3) (actions against several
-traders), the Art. 8a information duty, national procedural rules on res judicata.
+Arts. 7, 8a, 9 and 10 are completed in the last section. Not modelled: national procedural
+rules on res judicata.
 -/
 
 namespace EuLaw.Consumer.UnfairTerms
@@ -816,5 +816,61 @@ theorem floor_vs_fallback (t : Nat) :
 /-- Art. 11 of 31993L0013: the act is addressed to the Member States, which are bound by it;
     individuals are reached through the national measures. -/
 def art11Addressees : List String := ["Member States"]
+
+/-! ## Collective actions, information, report and transposition (Arts. 7, 8a, 9 and 10) -/
+
+/-- Art. 7(2), (3): a collective action on terms drawn up for general use: the claimant has a
+    legitimate interest under national law, and the defendants are one or more traders of the
+    same sector, or their associations, using or recommending the same or similar terms. -/
+structure CollectiveAction where
+  claimantLegitimateInterest : Bool
+  termsForGeneralUse : Bool
+  /-- Defendants: (sector, uses or recommends the terms). -/
+  defendants : List (Nat × Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 7(2), (3): admissible when the claimant has standing, the terms are for general use and
+    the defendants (separately or jointly) are all of one sector and all use or recommend the
+    terms. -/
+def CollectiveAction.admissible (a : CollectiveAction) : Bool :=
+  a.claimantLegitimateInterest && a.termsForGeneralUse && !a.defendants.isEmpty &&
+    a.defendants.all (fun d => d.2 && d.1 == (a.defendants.head?.map (·.1)).getD d.1)
+
+/-- Art. 7(3): two traders of different sectors cannot be sued jointly. -/
+theorem joint_needs_same_sector :
+    (CollectiveAction.mk true true [(1, true), (2, true)]).admissible = false := by decide
+
+/-- Art. 7(3): an association recommending the terms can be a defendant with traders. -/
+theorem association_with_traders :
+    (CollectiveAction.mk true true [(1, true), (1, true)]).admissible = true := by decide
+
+/-- Art. 8a(1): what a Member State that adopts stricter provisions under Art. 8 notifies. -/
+structure StricterProvisions where
+  extendsToNegotiatedTermsOrPrice : Bool
+  containsListsOfUnfairTerms : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 8a(1): any provision adopted under Art. 8, and any later change, is notified (the two
+    indents are examples, "in particular"). -/
+def mustInform (adoptedUnderArt8 : Bool) (_ : StricterProvisions) : Bool := adoptedUnderArt8
+
+/-- Art. 8a(2), (3): the Commission makes the information easily accessible (a dedicated
+    website), forwards it to the other Member States and Parliament and consults stakeholders. -/
+def commissionFollowUp (accessible forwarded consulted : Bool) : Bool :=
+  accessible && forwarded && consulted
+
+/-- Art. 10(1): the transposition deadline. -/
+def transpositionDeadline : Date := ⟨1994, 12, 31⟩
+
+/-- Art. 9: the Commission's report five years at the latest after 31 December 1994. -/
+def reportDeadline : Date := ⟨1999, 12, 31⟩
+
+theorem report_five_years : reportDeadline = transpositionDeadline.addMonths 60 := by decide
+
+/-- Art. 10(2), (3): national measures refer to the Directive and their main provisions are
+    communicated to the Commission. -/
+def transpositionInOrder (inForceBy : Date) (referenceMade mainProvisionsCommunicated : Bool) :
+    Bool :=
+  decide (inForceBy ≤ transpositionDeadline) && referenceMade && mainProvisionsCommunicated
 
 end EuLaw.Consumer.UnfairTerms

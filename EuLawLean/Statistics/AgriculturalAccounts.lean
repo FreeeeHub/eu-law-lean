@@ -449,4 +449,44 @@ def essCommitteeOutcome (votes : Ballot) : Comitology.Outcome :=
 def entryIntoForce : Date :=
   OfficialJournal.entryIntoForce ⟨2004, 2, 5⟩ (some .twentiethDay)
 
+/-! ## Methodology, quality, delegation and derogations completed (Arts. 2, 3b, 4 and 4b) -/
+
+/-- Art. 2(1): the EAA methodology is that of Annex I (Annex data; the accounting rules used are
+    in `Accounts`). Art. 2(2): a delegated act may only specify and improve Annex I for a
+    harmonised interpretation or international comparability, without changing its concepts,
+    needing additional resources or imposing a significant burden. -/
+def methodologyActAllowed (specifiesOrImproves conceptsUnchanged noExtraResources
+    noSignificantBurden justified : Bool) : Bool :=
+  specifiesOrImproves && conceptsUnchanged && noExtraResources && noSignificantBurden && justified
+
+/-- Art. 3b(1): Member States take the measures needed for the quality of data and metadata. -/
+def qualityMeasuresTaken (dataQuality metadataQuality : Bool) : Bool :=
+  dataQuality && metadataQuality
+
+/-- Art. 3b(3): quality reports by 31 December 2025 and every five years thereafter. -/
+def qualityReportDue (n : Nat) : Date := ⟨2025 + 5 * n, 12, 31⟩
+
+theorem second_quality_report : qualityReportDue 1 = ⟨2030, 12, 31⟩ := rfl
+
+/-- Art. 4(2): the extension is tacit unless either institution opposes it no later than three
+    months before the end of the term (the third component of `delegationTerm`). -/
+def termExtended (k : Nat) (opposition : Option Date) : Bool :=
+  match opposition with
+  | none => true
+  | some d => !decide (d ≤ (delegationTerm k).2.2)
+
+/-- Art. 4(3): revocation takes effect the day after publication of the decision, or a later
+    date it specifies, without affecting delegated acts already in force. -/
+def revocationEffective (published : Date) (later : Option Date) : Date :=
+  match later with
+  | some d => if published.addDays 1 ≤ d then d else published.addDays 1
+  | none => published.addDays 1
+
+/-- Art. 4(4): notification of a delegated act to Parliament and Council is simultaneous. -/
+def notificationSimultaneous (toParliament toCouncil : Date) : Bool := toParliament == toCouncil
+
+/-- Art. 4b(3): Union financial contributions to national statistical authorities may cover the
+    costs where setting up REAA requires major adaptations. -/
+def contributionEligible (majorAdaptationsForREAA : Bool) : Bool := majorAdaptationsForREAA
+
 end EuLaw.Statistics.AgriculturalAccounts

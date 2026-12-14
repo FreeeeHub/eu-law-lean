@@ -26,7 +26,10 @@
       "23"
     ],
     "covered": [
+      "1",
       "2",
+      "3",
+      "4",
       "5",
       "6",
       "7",
@@ -47,11 +50,7 @@
       "22",
       "23"
     ],
-    "note": "Art. 3 only through the definitions used as inputs, Art. 4 only para. 4; Arts. 1 and 23 not modelled; repealed from 17 October 2027 by Regulation (EU) 2026/2280",
-    "partly": [
-      "3",
-      "4"
-    ],
+    "note": "Repealed from 17 October 2027 by Regulation (EU) 2026/2280 for the Member States it binds",
     "version": "32008L0115"
   }
 }

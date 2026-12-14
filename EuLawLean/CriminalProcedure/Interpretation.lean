@@ -76,7 +76,7 @@ Directive) and the Member State type from `PresumptionOfInnocence`.
   below that of the more protective source.
 
 Not modelled: Art. 1(4) (national law on counsel and access to documents is left untouched),
-Art. 9(2) and (3) (communication and reference to the Directive), the national
+the national
 procedures for challenges and complaints, and the case law of the Court of Justice (no judgment
 was read for this module, so none is cited).
 -/
@@ -589,5 +589,20 @@ theorem witness_compliant :
     interpretationCompliant true ⟨true, true, witnessQuality⟩ = true ∧
     translationRequired .criminal witnessPerson (fun _ => false) .judgment = true ∧
     translationCompliant true witnessTranslation = true := by decide
+
+/-! ## Transposition completed (Art. 9(2), (3)) and the register once established (Art. 5(2)) -/
+
+/-- Art. 9(2), (3): the text of the measures is transmitted to the Commission and the measures
+    refer to the Directive. With Art. 9(1), transposition is in order when all three hold. -/
+def transpositionComplete (inForceBy : Date) (transmitted referenceMade : Bool) : Bool :=
+  decide (inForceBy ≤ ⟨2013, 10, 27⟩) && transmitted && referenceMade
+
+theorem untransmitted_incomplete (d : Date) (r : Bool) :
+    transpositionComplete d false r = false := by simp [transpositionComplete]
+
+/-- Art. 5(2), second sentence: once a register is established, it is made available, where
+    appropriate, to legal counsel and relevant authorities. -/
+def registerAvailable (established appropriate madeAvailable : Bool) : Bool :=
+  !established || !appropriate || madeAvailable
 
 end EuLaw.CriminalProcedure.Interpretation

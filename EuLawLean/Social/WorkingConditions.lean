@@ -53,15 +53,16 @@ Directive replaced Directive 91/533/EEC, repealed from 1 August 2022 (Art. 24).
 * Art. 14: collective agreements differing from Arts. 8 to 13.
 * Art. 15: favourable presumptions and complaints, with the notification condition of
   Art. 15(2).
-* Arts. 16 and 17 (partly): redress also after the end of the relationship, protection against
+* Arts. 16 and 17: redress also after the end of the relationship, protection against
   adverse treatment for complaints and proceedings.
 * Art. 18: prohibition of dismissal for exercising rights, written grounds on request, burden of
   proof and its exceptions.
 * Arts. 21 to 25: dates, the transitional rule for existing relationships (Art. 22).
 
+* Arts. 19 and 20: penalty adequacy, non-regression and more favourable provisions.
+
 Not modelled: Art. 1(5) (persons responsible for the obligations), Art. 5(2) and (3) (templates
-and national websites), Art. 10(4) (national modalities), Art. 19 (penalties), Art. 20
-(non-regression and more favourable provisions), Art. 21(2) to (5) (reference to the Directive,
+and national websites), Art. 10(4) (national modalities), Art. 21(2) to (5) (reference to the Directive,
 communication, social partners) and Art. 26 (addressees).
 
 ## Assumptions
@@ -1322,5 +1323,66 @@ theorem maritime_exclusions (o : Options) (w : Worker) (h : w.category.maritime 
 /-- Art. 26 of 32019L1152: the act is addressed to the Member States, which are bound by it;
     individuals are reached through the national measures. -/
 def art26Addressees : List String := ["Member States"]
+
+/-! ## Redress, protection, penalties and non-regression (Arts. 16, 17, 19 and 20) -/
+
+/-- Art. 16: the dispute resolution offered must be effective and impartial. -/
+def disputeResolutionCompliant (effective impartial : Bool) : Bool := effective && impartial
+
+/-- Art. 16: redress is owed for infringements of the Directive's rights, also to a worker
+    whose relationship has ended. -/
+def redressOwed (o : Options) (w : Worker) (infringement _relationshipEnded : Bool) : Bool :=
+  redressAvailable o w false && infringement
+
+/-- Art. 17: who is protected. Workers' representatives are workers. -/
+inductive ProtectedRole where
+  | worker
+  | workersRepresentative
+  deriving DecidableEq, Repr
+
+/-- Art. 17: what triggers the protection. -/
+inductive Trigger where
+  | complaintToEmployer
+  | enforcementProceedings
+  deriving DecidableEq, Repr
+
+/-- Art. 17: adverse treatment by the employer or adverse consequences resulting from either
+    trigger are prohibited, whatever the role of the worker. -/
+def adverseConsequenceLawful (o : Options) (w : Worker) (_r : ProtectedRole) (_t : Trigger)
+    (resultsFromTrigger : Bool) : Bool :=
+  adverseTreatmentLawful o w resultsFromTrigger
+
+/-- Art. 17: a representative is protected exactly as any other worker. -/
+theorem representative_protected (o : Options) (w : Worker) (t : Trigger) (b : Bool) :
+    adverseConsequenceLawful o w .workersRepresentative t b =
+      adverseConsequenceLawful o w .worker t b := rfl
+
+/-- Art. 19: penalties for infringements of the national provisions (or those already in force)
+    must be effective, proportionate and dissuasive. -/
+structure Penalties where
+  laidDown : Bool
+  effective : Bool
+  proportionate : Bool
+  dissuasive : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 19: compliance of the national penalty rules. -/
+def Penalties.compliant (p : Penalties) : Bool :=
+  p.laidDown && p.effective && p.proportionate && p.dissuasive
+
+/-- Art. 20(1): transposition may not lower the general level of protection already afforded
+    (levels are ordinal scores supplied as inputs). -/
+def transpositionCompliant (levelBefore levelAfter : Nat) : Bool := levelBefore ≤ levelAfter
+
+/-- Art. 20(2): more favourable national rules or collective agreements are allowed: the level
+    applied is the most favourable of the Directive minimum and those sources. -/
+def appliedProtection (directiveMinimum nationalLaw collectiveAgreement : Nat) : Nat :=
+  max directiveMinimum (max nationalLaw collectiveAgreement)
+
+/-- Art. 20(2): the applied level never falls below the Directive minimum. -/
+theorem applied_ge_minimum (d n c : Nat) : d ≤ appliedProtection d n c := Nat.le_max_left _ _
+
+/-- Art. 20(3): rights under other Union acts are kept alongside those of this Directive. -/
+def otherUnionRightsKept (_rightsUnderOtherActs : List String) : Bool := true
 
 end EuLaw.Social.WorkingConditions

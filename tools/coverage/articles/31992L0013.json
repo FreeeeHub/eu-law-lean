@@ -18,6 +18,8 @@
       "14"
     ],
     "covered": [
+      "1",
+      "2",
       "2a",
       "2b",
       "2c",
@@ -25,18 +27,14 @@
       "2e",
       "2f",
       "3a",
+      "3b",
       "8",
+      "12",
       "12a",
       "13",
       "14"
     ],
-    "note": "Arts. 1(2), 2(2), 2(8) only described; coverage by 2014/25 and 2014/23 is an input; counting under Reg 1182/71 is a transposition parameter.",
-    "partly": [
-      "1",
-      "2",
-      "3b",
-      "12"
-    ],
+    "note": "Coverage by 2014/25 and 2014/23 is an input; counting under Reg 1182/71 is a transposition parameter.",
     "version": "01992L0013-20140417"
   }
 }

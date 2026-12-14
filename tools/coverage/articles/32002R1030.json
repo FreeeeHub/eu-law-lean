@@ -23,15 +23,14 @@
       "4a",
       "4b",
       "5",
+      "5a",
+      "6",
+      "7",
+      "8",
       "9",
       "10"
     ],
-    "note": "consolidated 02002R1030-20171121; Arts. 2 and 3 of Reg 2017/1954 modelled with the specification adoption date as a parameter; Art. 5a and the committee rules (Arts. 6, 7) only as inputs; Art. 8 not modelled",
-    "partly": [
-      "5a",
-      "6",
-      "7"
-    ],
+    "note": "consolidated 02002R1030-20171121; Arts. 2 and 3 of Reg 2017/1954 modelled with the specification adoption date as a parameter",
     "version": "02002R1030-20171121"
   }
 }

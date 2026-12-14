@@ -37,8 +37,10 @@ Assumptions:
 * Project countries and percentages are inputs.
 * The qualitative criteria of Art. 8(3) are Boolean inputs.
 
-Not modelled: the content of the annual work programme (Art. 8(1)), dissemination measures
-(Art. 11(2)), and the detailed grant-agreement rules (Art. 14).
+* Arts. 4, 9 and 11: third countries, financing decisions and grant agreements, dissemination.
+
+Not modelled: the content of the annual work programme (Art. 8(1)) and the detailed
+grant-agreement rules (Art. 14), which are inputs.
 -/
 
 namespace EuLaw.CivilJustice.JudicialCooperation
@@ -310,5 +312,60 @@ def entryIntoForce : Date := published
 
 /-- Art. 16: entry into force on 1 May 2002. -/
 theorem entryIntoForce_eq : entryIntoForce = ⟨2002, 5, 1⟩ := rfl
+
+/-! ## Third countries, financing decisions and dissemination (Arts. 4, 9 and 11) -/
+
+/-- Art. 4: the third countries that may participate, and on what basis. -/
+inductive ThirdCountry where
+  /-- Point 1: candidate countries of central and eastern Europe, under the Europe Agreements,
+      their additional protocols and Association Council decisions. -/
+  | ceec
+  /-- Point 2: Cyprus, Malta and Turkey, under bilateral agreements to be concluded. -/
+  | cyprusMaltaTurkey
+  /-- Point 3: other countries, where agreements and procedures so allow. -/
+  | other
+  deriving DecidableEq, Repr
+
+/-- Art. 4: participation needs the legal basis named for each group. -/
+def mayParticipate : ThirdCountry → (legalBasisInPlace : Bool) → Bool
+  | _, b => b
+
+/-- Art. 4, point 2: without a concluded bilateral agreement Cyprus, Malta and Turkey cannot
+    participate. -/
+theorem cmt_needs_agreement : mayParticipate .cyprusMaltaTurkey false = false := rfl
+
+/-- Art. 9(1): a financing decision under Art. 3(2) or (3) is followed by a grant agreement with
+    the beneficiary; Art. 9(2): both are subject to Commission financial control and Court of
+    Auditors audits. -/
+structure Financing where
+  underArt3_2or3 : Bool
+  grantAgreement : Bool
+  commissionControl : Bool
+  courtOfAuditorsAudit : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 9. -/
+def Financing.compliant (f : Financing) : Bool :=
+  !f.underArt3_2or3 || (f.grantAgreement && f.commissionControl && f.courtOfAuditorsAudit)
+
+theorem financing_needs_agreement (c a : Bool) : (Financing.mk true false c a).compliant = false := by
+  simp [Financing.compliant]
+
+/-- Art. 11(1): the yearly list of beneficiaries and activities, with the amount of support. -/
+structure BeneficiaryEntry where
+  beneficiary : String
+  activity : String
+  amountEuro : Nat
+  deriving DecidableEq, Repr
+
+/-- Art. 11(2): the Commission may take dissemination measures for an Art. 3(2) project that
+    does not provide for it, where this contributes to an Art. 2 objective. -/
+def commissionMayDisseminate (art3_2Project providesDissemination contributesToObjective : Bool) :
+    Bool :=
+  art3_2Project && !providesDissemination && contributesToObjective
+
+/-- Art. 11(3): at the beginning of each year, information to the Art. 12 Committee on the
+    Art. 3(1) activities of the previous year. -/
+def committeeInformationYear (reportingYear : Nat) : Nat := reportingYear - 1
 
 end EuLaw.CivilJustice.JudicialCooperation

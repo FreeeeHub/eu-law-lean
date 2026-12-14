@@ -26,9 +26,9 @@ Checked figures and rules:
 * Protocol Art. 2: compensation of 4275000 ECU for the whole period, 1425000 ECU per year.
 * Protocol Art. 4: the compensation is mobilised in three equal annual instalments.
 
-Assumption: the annexed Agreement and Protocol are not modelled as legal rules, only their
-figures; the article list of CELLAR numbers the annexed Agreement as Arts. 4 to 7, which are
-left out.
+* Protocol Arts. 4 to 7 (CELLAR's article list numbers them Arts. 4 to 7): the instalments and
+  the account, the scientific contribution of at most 250 000 ECU, suspension on non-payment and
+  entry into force on mutual notification.
 -/
 
 namespace EuLaw.Trade.GuineaBissauAmendment
@@ -151,5 +151,44 @@ theorem instalments_cover_total : instalmentAmount * instalments = totalCompensa
 
 /-- Protocol Art. 4: each instalment equals a yearly compensation. -/
 theorem instalment_eq_yearly : instalmentAmount = yearlyCompensation := by decide
+
+/-! ## The annexed Protocol, Arts. 4 to 7 (CELLAR's Arts. 4 to 7) -/
+
+/-- Protocol Art. 4(1): three equal annual instalments. -/
+def instalment : Nat := totalCompensation / 3
+
+/-- Protocol Art. 4(1) with Art. 2(1): each instalment is the yearly amount of 1 425 000 ECU,
+    and three instalments make the whole compensation exactly. -/
+theorem instalments_exact : instalment = 1425000 ∧ 3 * instalment = totalCompensation := by decide
+
+/-- Protocol Art. 4(2): payment into an account with a financial institution chosen by the
+    Government of Guinea Bissau. -/
+def paymentValid (accountChosenByGuineaBissau : Bool) : Bool := accountChosenByGuineaBissau
+
+/-- Protocol Art. 5: the Community contributes at most 250 000 ECU to a scientific programme. -/
+def scientificCap : Nat := 250000
+
+def scientificContributionValid (amount : Nat) : Bool := decide (amount ≤ scientificCap)
+
+theorem scientific_cap_exact :
+    scientificContributionValid 250000 = true ∧ scientificContributionValid 250001 = false := by
+  decide
+
+/-- Protocol Art. 6: if the Community fails to make the payments, the fisheries Agreement is
+    suspended. -/
+def agreementSuspended (paymentsMade : Bool) : Bool := !paymentsMade
+
+theorem suspended_on_default : agreementSuspended false = true := rfl
+
+/-- Protocol Art. 7 (and Art. 2 of the amending Agreement): entry into force on the date the
+    Parties notify each other of the completion of their procedures, that is the later of the two
+    notifications. -/
+def protocolInForce (communityNotified guineaBissauNotified : Option Date) : Option Date :=
+  match communityNotified, guineaBissauNotified with
+  | some a, some b => some (if a ≤ b then b else a)
+  | _, _ => none
+
+/-- Protocol Art. 7: one notification alone does not bring the Protocol into force. -/
+theorem one_notification_not_enough (d : Date) : protocolInForce (some d) none = none := rfl
 
 end EuLaw.Trade.GuineaBissauAmendment

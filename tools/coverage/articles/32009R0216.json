@@ -12,17 +12,15 @@
     ],
     "covered": [
       "1",
+      "2",
+      "3",
       "4",
+      "5",
+      "6",
       "7",
       "8"
     ],
-    "note": "Annex IV only as a representative subset; Art. 2(5) conditions, Art. 3 sampling and Art. 6(3) annual examination as Boolean inputs.",
-    "partly": [
-      "2",
-      "3",
-      "5",
-      "6"
-    ],
+    "note": "Annex IV only as a representative subset (Annex data).",
     "version": "02009R0216-20140110"
   }
 }

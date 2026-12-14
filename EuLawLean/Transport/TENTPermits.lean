@@ -731,4 +731,57 @@ def transpositionComplies (effective : Date) (immediatelyInformed referenceInMea
   effective ≤ transposition && immediatelyInformed &&
     (referenceInMeasures || referenceAtPublication) && mainTextsCommunicated
 
+/-! ## Definitions and competences completed (Arts. 2 and 4) -/
+
+/-- Art. 2(1): who takes a decision that may form part of the authorising decision. -/
+inductive Decider where
+  | nationalAuthority
+  | administrativeAppealAuthority
+  | judicialAppealAuthority
+  deriving DecidableEq, Repr
+
+/-- Art. 2(1): an authorising decision is one decision or a set of decisions, simultaneous or
+    successive, possibly administrative, taken by authorities of a Member State (not appeal
+    authorities), that determines whether the promoter may implement the project in the area
+    concerned. -/
+structure DecisionSet where
+  deciders : List Decider
+  determinesEntitlementToImplement : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 2(1). -/
+def DecisionSet.isAuthorisingDecision (d : DecisionSet) : Bool :=
+  !d.deciders.isEmpty && d.deciders.all (· == .nationalAuthority) &&
+    d.determinesEntitlementToImplement
+
+/-- Art. 2(1): a decision of an appeal authority is not part of the authorising decision, which
+    is without prejudice to it. -/
+theorem appeal_not_authorising (d : DecisionSet) (h : Decider.judicialAppealAuthority ∈ d.deciders) :
+    d.isAuthorisingDecision = false := by
+  simp only [DecisionSet.isAuthorisingDecision, Bool.and_eq_false_iff]
+  left; right
+  simp only [List.all_eq_false]
+  exact ⟨_, h, by decide⟩
+
+/-- Art. 2(5): the project promoter is the applicant for authorisation or the public authority
+    initiating the project. -/
+def isPromoter (applicant initiatingPublicAuthority : Bool) : Bool :=
+  applicant || initiatingPublicAuthority
+
+/-- Art. 4(7), second subparagraph: after a rejected notification (Art. 6(1)) the designated
+    authority may, without being obliged to, advise on the missing information or documents.
+    Art. 4(8): paragraph 7 leaves the other authorities' competences intact and the promoter may
+    still contact them directly for specific permits, decisions or opinions. -/
+structure ContactRights where
+  mayAdviseAfterRejection : Bool
+  otherAuthoritiesKeepCompetence : Bool
+  promoterMayContactIssuersDirectly : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 4(7) second subparagraph and Art. 4(8): the position under the Directive. -/
+def contactRights : ContactRights := ⟨true, true, true⟩
+
+/-- Art. 4(8): the one-stop contact of Art. 4(7)(a) is not exclusive. -/
+theorem contact_not_exclusive : contactRights.promoterMayContactIssuersDirectly = true := rfl
+
 end EuLaw.Transport.TENTPermits

@@ -841,4 +841,39 @@ def inForce : Date := entryIntoForce published none
 /-- Art. 9: the Regulation entered into force on 20 April 2009. -/
 theorem inForce_eq : inForce = ⟨2009, 4, 20⟩ := by decide
 
+/-! ## Delegation completed: acts in force and simultaneous notification -/
+
+/-- The last sentence of the revocation paragraph: revocation does not affect the validity of
+    delegated acts already in force. An act is valid after a revocation if it entered into force
+    before the revocation took effect. -/
+def actSurvivesRevocation (actInForce revocationEffectiveOn : Date) : Bool :=
+  decide (actInForce < revocationEffectiveOn)
+
+theorem earlier_act_survives :
+    actSurvivesRevocation ⟨2020, 1, 1⟩ ⟨2021, 1, 1⟩ = true := by decide
+
+/-- Notification of a delegated act is made to Parliament and Council simultaneously; the
+    objection period then runs from that common date. -/
+def notificationSimultaneous (toParliament toCouncil : Date) : Bool := toParliament == toCouncil
+
+/-! ## Confidentiality, NAFO transmission and annual examination (Arts. 1, 5 and 7) -/
+
+/-- Art. 1, first subparagraph: data are submitted with due regard to the rules on statistical
+    confidentiality (Regulation 1588/90, now Chapter V of Regulation 223/2009): confidential data
+    are flagged as such when transmitted. -/
+def submissionInOrder (containsConfidential flagged : Bool) : Bool := !containsConfidential || flagged
+
+/-- Art. 5: the Commission transmits to NAFO within 24 hours of receipt "whenever possible":
+    where possible the deadline is 24 hours, otherwise none is fixed (`none`). -/
+def nafoDeadlineHours (possible : Bool) : Option Nat := if possible then some 24 else none
+
+/-- Art. 7(3): the annual examination with Member States covers the methodological reports,
+    data availability, data reliability and other relevant issues. -/
+inductive ExaminationTopic where
+  | methodologicalReports | dataAvailability | dataReliability | otherIssues
+  deriving DecidableEq, Repr
+
+/-- Art. 7(3): examinations held once a year: one per year. -/
+def examinationsDue (years : Nat) : Nat := years
+
 end EuLaw.Fisheries.CatchStatisticsNWA

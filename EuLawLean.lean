@@ -542,6 +542,8 @@ import EuLawLean.Environment.WEEE
 import EuLawLean.Environment.WEEETests
 import EuLawLean.Environment.Waste
 import EuLawLean.Environment.WasteTests
+import EuLawLean.Environment.ControlledSubstances
+import EuLawLean.Environment.ControlledSubstancesTests
 import EuLawLean.Environment.WasteShipments
 import EuLawLean.Environment.WasteShipments2006
 import EuLawLean.Environment.WasteShipments2006Tests

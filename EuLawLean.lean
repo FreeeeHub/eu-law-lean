@@ -567,6 +567,8 @@ import EuLawLean.Environment.Detergents
 import EuLawLean.Environment.DetergentsTests
 import EuLawLean.Environment.OffshoreSafety
 import EuLawLean.Environment.OffshoreSafetyTests
+import EuLawLean.Environment.CITESImplementation
+import EuLawLean.Environment.CITESImplementationTests
 import EuLawLean.Environment.NatureRestoration
 import EuLawLean.Environment.NatureRestorationTests
 import EuLawLean.Environment.Nitrates

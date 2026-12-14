@@ -2,7 +2,7 @@
 
 [Back to COVERAGE.md](../COVERAGE.md). Generated on 10 December 2026; do not edit by hand.
 
-129 basic acts of the Parliament and Council or of the Council: 24 formalised, 10 partial (a few articles), 95 to do (formalised in Lean: 26.4 %). Articles: 194 of 1,152 covered (16.8 %), 140 partly, in the 34 of 34 modelled acts that have an article list; 21 complete. Cross-references checked, not counted as coverage: 0. Commission acts in this chapter: 841.
+129 basic acts of the Parliament and Council or of the Council: 26 formalised, 11 partial (a few articles), 92 to do (formalised in Lean: 28.7 %). Articles: 215 of 1,176 covered (18.3 %), 140 partly, in the 37 of 37 modelled acts that have an article list; 23 complete. Cross-references checked, not counted as coverage: 0. Commission acts in this chapter: 841.
 
 Citations: acts/case law. Other chapters: all chapters of the act's directory codes. Articles: articles covered/articles in force (see Methodology in COVERAGE.md); blank when the act has no article list.
 
@@ -18,30 +18,30 @@ Citations: acts/case law. Other chapters: all chapters of the act's directory co
 
 ## 02.07 Statistics
 
-1 acts, 1 to do.
+1 acts, 0 to do.
 
 | CELEX | Act | By | Short title | Chapters | Citations | Articles | Status |
 |---|---|---|---|---|---:|---|---|
-| [32005R0184](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32005R0184) | Reg 184/2005 | EP+C | on Community statistics concerning balance of payments, international trade in services and foreign direct... | 02, 10 | 6/1 |  | to do |
+| [32005R0184](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32005R0184) | Reg 184/2005 | EP+C | on Community statistics concerning balance of payments, international trade in services and foreign direct... | 02, 10 | 6/1 | 11/14 | partial: Balance of payments, services and FDI statistics, Regulation 184/2005 consolidated 2025: three domains (Art. 2), data sources (Art. 3), quality criteria and report (Art. 4); three periodicities with periods per year proved ordered (Art. 6), transmission conformity (Art. 7); confidential exchange only where necessary or to safeguard quality (Art. 8); dissemination with metadata published only for non-confidential data, both cases proved (Art. 9); examination procedure with the chairman not voting (Art. 11); five-yearly reports from 28 February 2018, the 2023 and 2028 reports proved and the spacing proved (Art. 12); CMFB opinion where competent (Art. 12a). Partial: Arts. 5, 10 and 13 left out, the Annexes not modelled. |
 
 ## 02.10 General customs rules
 
-4 acts, 1 to do.
+4 acts, 0 to do.
 
 | CELEX | Act | By | Short title | Chapters | Citations | Articles | Status |
 |---|---|---|---|---|---:|---|---|
-| [32013R0479](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32013R0479) | Reg 479/2013 | C | on the waiver from the requirement to submit entry and exit summary declarations for Union goods that are... | 02 | 0/0 |  | to do |
+| [32013R0479](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32013R0479) | Reg 479/2013 | C | on the waiver from the requirement to submit entry and exit summary declarations for Union goods that are... | 02 | 0/0 | 8/8 | complete: Waiver from summary declarations for the Neum corridor, Regulation 479/2013 consolidated 2017: the corridor as third territory and the two Croatian parts proved distinct (Arts. 1, 2), the waiver applying only with the Art. 4 conditions (Art. 3); the EUR 15 000 consignment threshold proved on both sides and the three documentary conditions proved all needed, with no waiver above the threshold (Art. 4); time limit, sealing and risk analysis (Art. 5); information by 1 March 2014 proved on both sides and the two-year report limit proved on both sides, with the assumption of the 1 July 2013 accession giving the information deadline before the report limit (Arts. 6, 7); entry into force with the Treaty of Accession (Art. 8). |
 | [32013R0952](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32013R0952) | Reg 952/2013 | EP+C | laying down the Union Customs Code (recast) | 02 | 288/212 | 5/290, 5 partly | partial: BTI validity (Arts. 33, 34), customs value (Arts. 70 to 74), customs debt on release (Arts. 77, 85) |
 | [32022R2399](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2399) | Reg 2022/2399 | EP+C | establishing the European Union Single Window Environment for Customs and amending Regulation (EU) No 952/2013 | 02 | 24/0 | 17/24, 7 partly | core provisions: EU Single Window Environment for Customs: components (Art. 3), EU CSW-CERTEX links (Art. 4), connection duties and dates of the Commission and Member States with the Annex as replaced by Delegated Regulation 2024/2514 (Art. 5, Part A 3 March 2025 to 1 January 2026, Part B voluntary), personal data purposes, subjects, categories, storage and location (Art. 6), joint controllers (Art. 7), national single window functionalities (Art. 8), breach notification (Art. 9), exchange purposes, content-preserving format transformation and quantity management (Art. 10), streamlining all-or-nothing rule (Art. 11), determination criteria (Art. 12), data sets (Art. 13), deemed integrated declaration (Art. 14), EORI use (Arts. 15, 16), coordinators, costs, work programme review, annual and triennial reports (Arts. 17 to 20), delegation and objection period (Art. 21), examination procedure (Art. 22), amendments to the UCC (Art. 23), entry into force 12 December 2022 and deferred application from 13 December 2031 (Art. 24); not modelled: design duties of Art. 3(2), content of the implementing and delegated acts, national processing rules of Art. 9(1) and (2). |
 | [32026R2108](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R2108) | Reg 2026/2108 | EP+C | establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation... | 02 | 3/0 | 0/287, 1 partly | partial: Union handling fee (Art. 20) and application dates |
 
 ## 02.20 Basic customs instruments
 
-34 acts, 30 to do.
+34 acts, 29 to do.
 
 | CELEX | Act | By | Short title | Chapters | Citations | Articles | Status |
 |---|---|---|---|---|---:|---|---|
-| [31979R0561](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31979R0561) | Reg 561/79 | C | on the application of EEC-Tunisia Cooperation Council Decision No 3/78 amending the Protocol on the... | 02 | 0/0 |  | to do |
+| [31979R0561](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31979R0561) | Reg 561/79 | C | on the application of EEC-Tunisia Cooperation Council Decision No 3/78 amending the Protocol on the... | 02 | 0/0 | 2/2 | complete: Application of EEC-Tunisia Cooperation Council Decision 3/78, Regulation 561/79: the Decision applies only with its annexed text, both cases proved (Art. 1); the third-day entry into force under Regulation 1182/71 (proved at least three days), and the application from 1 January 1979 proved to precede the OJ publication of 31 March 1979, hence retroactive, with dates before and after the application date checked (Art. 2). The origin rules themselves are not modelled. |
 | [31980R2742](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31980R2742) | Reg 2742/80 | C | on the application of EEC-Lebanon Cooperation Council Decision No 3/80 amending the Protocol on the... | 02 | 0/0 |  | to do |
 | [31981R0042](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31981R0042) | Reg 42/81 | C | authorizing the Hellenic Republic to include national subdivisions for certain agricultural products... | 02, 03 | 0/0 |  | to do |
 | [31982R1531](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31982R1531) | Reg 1531/82 | C | on the application of Decision No 5/81 of the EEC-Iceland Joint Committee amending Protocols 1 and 2 to... | 02, 11 | 0/0 |  | to do |

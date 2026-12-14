@@ -24,6 +24,12 @@
       "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32018R0848"
     },
     {
+      "celex": "32008L0099",
+      "inForce": true,
+      "reason": "kept in force: Art. 26 of Directive (EU) 2024/1203 replaces it only 'with regard to the Member States bound by this Directive', and adds that Member States not bound (Denmark, under Protocol No 22) 'shall remain bound by Directive 2008/99/EC'; a reference to it is therefore not dangling, and the partial replacement is recorded here without changing the in-force flag",
+      "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024L1203"
+    },
+    {
       "celex": "31985L0374",
       "inForce": false,
       "repealedBy": "32024L2853",

@@ -36,6 +36,8 @@ import EuLawLean.CrossRef.Report
 import EuLawLean.Time.Calendar
 import EuLawLean.Time.Reg1182_71
 import EuLawLean.Trade.AntiCoercion
+import EuLawLean.Trade.TunisiaOriginDecision
+import EuLawLean.Trade.TunisiaOriginDecisionTests
 import EuLawLean.Trade.AntiCoercionTests
 import EuLawLean.Trade.Brunei
 import EuLawLean.Trade.GATTConcessions
@@ -319,6 +321,8 @@ import EuLawLean.Food.FoodContactMaterialsTests
 import EuLawLean.Food.FoodHygiene
 import EuLawLean.Food.FoodHygieneTests
 import EuLawLean.Tax.DAC.DAC6
+import EuLawLean.Tax.DAC.DAC7Equivalence
+import EuLawLean.Tax.DAC.DAC7EquivalenceTests
 import EuLawLean.Tax.DAC.DAC7
 import EuLawLean.Tax.DAC.DAC8
 import EuLawLean.Tax.VAT.Basic
@@ -328,6 +332,14 @@ import EuLawLean.Tax.VAT.SME
 import EuLawLean.Tax.VAT.Tests
 import EuLawLean.Tax.Pillar2.TopUpTax
 import EuLawLean.Tax.RecoveryAssistance
+import EuLawLean.Tax.AlcoholDenaturing
+import EuLawLean.Tax.AlcoholDenaturingTests
+import EuLawLean.Tax.ExciseCertificates
+import EuLawLean.Tax.ExciseCertificatesTests
+import EuLawLean.Tax.SEEDRegister
+import EuLawLean.Tax.SEEDRegisterTests
+import EuLawLean.Tax.ExciseMovementDocuments
+import EuLawLean.Tax.ExciseMovementDocumentsTests
 import EuLawLean.Tax.RecoveryAssistanceTests
 import EuLawLean.Tax.TobaccoExcise
 import EuLawLean.Tax.TobaccoExciseTests
@@ -747,6 +759,10 @@ import EuLawLean.Banking.InvestmentFirmsDirective
 import EuLawLean.Banking.InvestmentFirmsDirectiveTests
 import EuLawLean.Banking.Tests
 import EuLawLean.Customs.Nomenclature
+import EuLawLean.Customs.GreenLine
+import EuLawLean.Customs.GreenLineTests
+import EuLawLean.Customs.NeumCorridorWaiver
+import EuLawLean.Customs.NeumCorridorWaiverTests
 import EuLawLean.Customs.ClassificationVehicles
 import EuLawLean.Customs.ClassificationVehiclesTests
 import EuLawLean.Customs.SingleWindow
@@ -1138,6 +1154,8 @@ import EuLawLean.Citizenship.ConsularProtectionTests
 import EuLawLean.Copyright.OrphanWorks
 import EuLawLean.Copyright.OrphanWorksTests
 import EuLawLean.Statistics.Education
+import EuLawLean.Statistics.BalanceOfPayments
+import EuLawLean.Statistics.BalanceOfPaymentsTests
 import EuLawLean.Statistics.DemographicDataDelivery
 import EuLawLean.Statistics.DemographicDataDeliveryTests
 import EuLawLean.Statistics.MaterialDeprivationModule
@@ -1150,6 +1168,8 @@ import EuLawLean.Statistics.LabourCostIndex
 import EuLawLean.Statistics.LabourCostIndexTests
 import EuLawLean.Statistics.PopulationHousingCensus
 import EuLawLean.Statistics.PopulationHousingCensusTests
+import EuLawLean.Statistics.CPAClassification
+import EuLawLean.Statistics.CPAClassificationTests
 import EuLawLean.Statistics.EducationTests
 import EuLawLean.Statistics.ConfidentialDataAccess
 import EuLawLean.Statistics.ConfidentialDataAccessTests

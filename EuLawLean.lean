@@ -73,6 +73,8 @@ import EuLawLean.Trade.CoteDIvoireFisheries
 import EuLawLean.Trade.CoteDIvoireFisheriesTests
 import EuLawLean.Trade.SwissTransit1982
 import EuLawLean.Trade.SwissTransit1982Tests
+import EuLawLean.Trade.CapeVerdeFisheries
+import EuLawLean.Trade.CapeVerdeFisheriesTests
 import EuLawLean.Consumer.Dir2011_83
 import EuLawLean.GDPR.Breach
 import EuLawLean.GDPR.LawfulBasis

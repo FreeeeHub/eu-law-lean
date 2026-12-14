@@ -96,6 +96,8 @@ import EuLawLean.Trade.RomaniaAgreement1980Tests
 import EuLawLean.Trade.SwissAgreement1972
 import EuLawLean.Trade.SwissAgreement1972Tests
 import EuLawLean.Transport.InfrastructureSupport
+import EuLawLean.Transport.TENTGuidelines2024
+import EuLawLean.Transport.TENTGuidelines2024Tests
 import EuLawLean.Transport.InfrastructureSupportTests
 import EuLawLean.Transport.InfrastructureSupport1986
 import EuLawLean.Transport.InfrastructureSupport1986Tests

@@ -1132,6 +1132,8 @@ import EuLawLean.Statistics.DemographicDataDelivery
 import EuLawLean.Statistics.DemographicDataDeliveryTests
 import EuLawLean.Statistics.MaterialDeprivationModule
 import EuLawLean.Statistics.MaterialDeprivationModuleTests
+import EuLawLean.Statistics.CensusSynchronisation
+import EuLawLean.Statistics.CensusSynchronisationTests
 import EuLawLean.Statistics.EducationTests
 import EuLawLean.Statistics.ConfidentialDataAccess
 import EuLawLean.Statistics.ConfidentialDataAccessTests

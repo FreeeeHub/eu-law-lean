@@ -108,4 +108,11 @@ private def old : EarlierStock := {labelledOn := some ⟨1992, 6, 30⟩, remaini
 #guard successorReference .art8 == some (9, none)
 #guard addressees == "the Member States"
 
+-- Art. 6: list of specific provisions (for example eggs marketing standards) kept up to date.
+private def eggs : CommissionList :=
+  { published := true, listed := ["Reg 2023/2465"], inForce := ["Reg 2023/2465"] }
+#guard eggs.dutyMet
+#guard !({ eggs with inForce := ["Reg 2023/2465", "Reg 1308/2013"] }).dutyMet
+#guard specificIndicationsApply { eggs with listed := [] }
+
 end EuLaw.Food.LotIdentification.Tests

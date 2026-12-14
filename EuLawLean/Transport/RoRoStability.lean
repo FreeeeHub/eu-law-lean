@@ -933,4 +933,51 @@ theorem notification_items :
     ((notificationParts .sectionA).map AnnexIIIPart.items).foldr (· + ·) 0 = 10 ∧
     ((notificationParts .sectionB).map AnnexIIIPart.items).foldr (· + ·) 0 = 16 := by decide
 
+/-! ## Sea areas agreed between States, Annex amendments and penalties (Arts. 5, 10 and 12) -/
+
+/-- Art. 5(2): who defines the sea areas and their Hs: the Member States at both ends of the
+    route, or, where applicable and possible, a Member State with the third country at the
+    other end. -/
+structure SeaAreaAgreement where
+  endA : String
+  endB : String
+  endAMemberState : Bool
+  endBMemberState : Bool
+  agreedByBothEnds : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 5(2): the values are validly defined when agreed by the States at both ends; with a
+    third country at one end, agreement is required "wherever applicable and possible", so a
+    Member State may otherwise define the values alone (`thirdCountryAgreementPossible`). -/
+def SeaAreaAgreement.valid (a : SeaAreaAgreement) (thirdCountryAgreementPossible : Bool) : Bool :=
+  if a.endAMemberState && a.endBMemberState then a.agreedByBothEnds
+  else a.agreedByBothEnds || !thirdCountryAgreementPossible
+
+/-- Art. 5(3): an update of the list is notified to the Commission with its reasons. -/
+structure ListUpdate where
+  notifiedToCommission : Bool
+  reasonsGiven : Bool
+  deriving DecidableEq, Repr
+
+def ListUpdate.compliant (u : ListUpdate) : Bool := u.notifiedToCommission && u.reasonsGiven
+
+/-- Art. 5: the Port State's duties as a whole: the list, each update and the route values. -/
+def art5Compliant (l : SeaAreaList) (updates : List ListUpdate) (agreements : List SeaAreaAgreement)
+    (thirdCountryAgreementPossible : Bool) : Bool :=
+  l.compliant && updates.all ListUpdate.compliant &&
+    agreements.all (·.valid thirdCountryAgreementPossible)
+
+/-- Art. 10: what a delegated act may amend: the Annexes only, and only for the two purposes. -/
+def delegatedAmendmentAllowed (amendsAnnex : Bool) (_p : DelegationPurpose) : Bool := amendsAnnex
+
+/-- Art. 10: an amendment of the articles needs the legislature. -/
+theorem articles_not_delegated (p : DelegationPurpose) :
+    delegatedAmendmentAllowed false p = false := rfl
+
+/-- Art. 5(2): between two Member States there is no unilateral definition. -/
+theorem two_member_states_need_agreement (a : SeaAreaAgreement) (b : Bool)
+    (h1 : a.endAMemberState = true) (h2 : a.endBMemberState = true)
+    (h3 : a.agreedByBothEnds = false) : a.valid b = false := by
+  simp [SeaAreaAgreement.valid, h1, h2, h3]
+
 end EuLaw.Transport.RoRoStability

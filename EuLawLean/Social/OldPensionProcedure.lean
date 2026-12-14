@@ -48,8 +48,8 @@ as in point (a)(vi).
 6. Arts. 39 to 41 and 44: investigation of claims under Art. 39 of 1408/71, the degree of
    invalidity and the investigating institution with the order of referral (Case C-279/97
    Voeten and Beckers).
-7. Art. 43: what each institution enters on the form, by number of institutions involved and
-   for a postponed legislation.
+7. Arts. 42 and 43: the form that takes the place of supporting documents, and what each
+   institution enters on it, by number of institutions involved and for a postponed legislation.
 8. Arts. 45 and 49(1): the single provisional payer, the recoverable advance, the information
    given to the claimant (Cases 53/79 Damiani, 111/80 Fanara).
 9. Arts. 46 and 47: the increase for periods of voluntary or optional continued insurance and the
@@ -747,6 +747,14 @@ inductive FormEntry where
   /-- The theoretical and actual amounts under Art. 46(2) of 1408/71. -/
   | proRataAmounts
   deriving DecidableEq, Repr
+
+/-- Art. 42(2): once forwarded to the institution of another Member State, the form of Art. 42(1)
+    takes the place of supporting documents: that institution asks for supporting documents of
+    the periods stated on it only where no form has reached it. -/
+def supportingDocumentsNeeded42 (formForwarded : Bool) : Bool := !formForwarded
+
+/-- Art. 42(2): a forwarded form is never followed by a request for supporting documents. -/
+theorem form_replaces_documents : supportingDocumentsNeeded42 true = false := rfl
 
 /-- Art. 43(2), (3) and (5): what an institution other than the investigating institution enters on
     the form when it first returns it. A postponed legislation: its periods only (para. 5). The

@@ -541,6 +541,8 @@ import EuLawLean.Environment.Zoos
 import EuLawLean.Environment.ZoosTests
 import EuLawLean.Environment.GLP
 import EuLawLean.Environment.GLPTests
+import EuLawLean.Environment.PRTR
+import EuLawLean.Environment.PRTRTests
 import EuLawLean.Environment.NatureRestoration
 import EuLawLean.Environment.NatureRestorationTests
 import EuLawLean.Environment.Nitrates

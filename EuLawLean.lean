@@ -1190,6 +1190,8 @@ import EuLawLean.Citizenship.EPElectionsTests
 import EuLawLean.Citizenship.PublicDocuments
 import EuLawLean.Citizenship.PublicDocumentsTests
 import EuLawLean.Regional.BridgeForEU
+import EuLawLean.Regional.StructuralFundsImplementation2007
+import EuLawLean.Regional.StructuralFundsImplementation2007Tests
 import EuLawLean.Regional.BridgeForEUTests
 import EuLawLean.Regional.EuroBudgetManagement
 import EuLawLean.Regional.EuroBudgetManagementTests

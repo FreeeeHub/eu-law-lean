@@ -729,4 +729,22 @@ theorem objectionEnd_extended_later (n : Date) (hn : n.Valid) :
       ((n.year * 12 + (n.month - 1) + 4) % 12 + 1) * 100 := by omega
   omega
 
+/-! ## Purpose (Art. 1) -/
+
+/-- Art. 1: the two aims of the Regulation. -/
+inductive Purpose where
+  /-- An accelerated phasing-in of the double-hull or equivalent design requirements of
+      MARPOL 73/78 for single-hull oil tankers. -/
+  | acceleratedPhasingIn
+  /-- A ban on transporting heavy grade oil to or from Member State ports in single-hull oil
+      tankers. -/
+  | heavyGradeOilBan
+  deriving DecidableEq, Repr
+
+/-- Art. 1: the ships concerned by both aims are single-hull oil tankers. -/
+def purposeConcerns (singleHullOilTanker : Bool) (_p : Purpose) : Bool := singleHullOilTanker
+
+/-- Art. 1: a double-hull tanker is outside both aims. -/
+theorem doubleHull_outside (p : Purpose) : purposeConcerns false p = false := rfl
+
 end EuLaw.Transport.SingleHullTankers

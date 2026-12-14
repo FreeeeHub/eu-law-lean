@@ -611,6 +611,8 @@ import EuLawLean.Environment.CITESImplementation
 import EuLawLean.Environment.CITESImplementationTests
 import EuLawLean.Environment.UnionRegistry
 import EuLawLean.Environment.UnionRegistryTests
+import EuLawLean.Environment.GMESDataAccess
+import EuLawLean.Environment.GMESDataAccessTests
 import EuLawLean.Environment.NatureRestoration
 import EuLawLean.Environment.NatureRestorationTests
 import EuLawLean.Environment.Nitrates

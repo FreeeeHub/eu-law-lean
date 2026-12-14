@@ -1150,6 +1150,8 @@ import EuLawLean.Statistics.LabourCostIndex
 import EuLawLean.Statistics.LabourCostIndexTests
 import EuLawLean.Statistics.PopulationHousingCensus
 import EuLawLean.Statistics.PopulationHousingCensusTests
+import EuLawLean.Statistics.CPAClassification
+import EuLawLean.Statistics.CPAClassificationTests
 import EuLawLean.Statistics.EducationTests
 import EuLawLean.Statistics.ConfidentialDataAccess
 import EuLawLean.Statistics.ConfidentialDataAccessTests

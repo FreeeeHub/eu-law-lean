@@ -101,6 +101,8 @@ import EuLawLean.Transport.InfrastructureSupport1986
 import EuLawLean.Transport.InfrastructureSupport1986Tests
 import EuLawLean.Transport.InfrastructureSupport1987
 import EuLawLean.Transport.InfrastructureSupport1987Tests
+import EuLawLean.Transport.InfrastructureSupport1984
+import EuLawLean.Transport.InfrastructureSupport1984Tests
 import EuLawLean.Consumer.Dir2011_83
 import EuLawLean.GDPR.Breach
 import EuLawLean.GDPR.LawfulBasis

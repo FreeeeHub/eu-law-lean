@@ -16,6 +16,14 @@
       "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023L2225"
     },
     {
+      "celex": "32007R0834",
+      "inForce": false,
+      "repealedBy": "32018R0848",
+      "effective": "2022-01-01",
+      "reason": "repealed by Art. 56 of Regulation (EU) 2018/848, which applies from 1 January 2022 (Art. 61, consolidated text); it continues to apply only to pending applications from third countries (Arts. 56 and 58), the recognitions under its Art. 33(3) run until 31 December 2026 (Art. 57) and stocks produced under it may be marketed until exhausted (Art. 60); CELLAR still flags it in force",
+      "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32018R0848"
+    },
+    {
       "celex": "31985L0374",
       "inForce": false,
       "repealedBy": "32024L2853",

@@ -126,6 +126,8 @@ import EuLawLean.Migration.PaymentBalanceModels
 import EuLawLean.Migration.PaymentBalanceModelsTests
 import EuLawLean.Migration.ImplementationReports
 import EuLawLean.Migration.ImplementationReportsTests
+import EuLawLean.Migration.IrregularityReporting
+import EuLawLean.Migration.IrregularityReportingTests
 import EuLawLean.Migration.AMIF
 import EuLawLean.Migration.AMIFTests
 import EuLawLean.Migration.AsylumProcedure
